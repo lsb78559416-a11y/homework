@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maxwell方程组 - 电磁场虚拟实验室</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-cyan: #00d4ff;
+            --neon-purple: #bf00ff;
+            --neon-pink: #ff006e;
+            --neon-green: #00ff9d;
+            --neon-yellow: #ffbf00;
+            --dark-bg: #0a0a1a;
+            --dark-card: rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3e 50%, #2d1b69 100%);
+            color: #e0e1dd;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            color: var(--neon-cyan);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(0, 0, 0, 0.4);
+            border-right: 1px solid rgba(0, 212, 255, 0.15);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 14px;
+            color: var(--neon-cyan);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .scene-btn, .source-btn, .tool-btn {
+            padding: 12px 15px;
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 8px;
+            color: #e0e1dd;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+
+        .scene-btn:hover, .source-btn:hover, .tool-btn:hover {
+            background: rgba(0, 212, 255, 0.15);
+            border-color: rgba(0, 212, 255, 0.4);
+        }
+
+        .scene-btn.active, .source-btn.active, .tool-btn.active {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .param-slider {
+            margin-bottom: 15px;
+        }
+
+        .param-label {
+            font-size: 12px;
+            color: #a0a0b0;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .param-label span:last-child {
+            color: var(--neon-cyan);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 212, 255, 0.2);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .equation-display {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .equation-row {
+            font-family: 'Times New Roman', serif;
+            font-size: 16px;
+            color: #fff;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .equation-row:last-child {
+            border-bottom: none;
+        }
+
+        .equation-label {
+            color: var(--neon-cyan);
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .canvas-wrapper {
+            flex: 1;
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        #mainCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .info-overlay {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px 20px;
+            min-width: 250px;
+        }
+
+        .info-title {
+            font-size: 14px;
+            color: var(--neon-cyan);
+            margin-bottom: 10px;
+        }
+
+        .info-content {
+            font-size: 12px;
+            color: #a0a0b0;
+            line-height: 1.6;
+        }
+
+        .probe-data {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .probe-item {
+            font-size: 12px;
+            padding: 8px;
+            background: rgba(0, 212, 255, 0.05);
+            border-radius: 6px;
+        }
+
+        .probe-label {
+            color: #a0a0b0;
+            margin-bottom: 4px;
+        }
+
+        .probe-value {
+            color: var(--neon-cyan);
+            font-weight: bold;
+        }
+
+        .legend {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .legend-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        .legend-color.e-field {
+            background: var(--neon-cyan);
+            box-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+        .legend-color.b-field {
+            background: var(--neon-pink);
+            box-shadow: 0 0 8px var(--neon-pink);
+        }
+
+        .legend-color.positive {
+            background: #ff4444;
+        }
+
+        .legend-color.negative {
+            background: #4444ff;
+        }
+
+        .mode-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 212, 255, 0.15);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 13px;
+            color: var(--neon-cyan);
+        }
+
+        .crosshair {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .crosshair::before, .crosshair::after {
+            content: '';
+            position: absolute;
+            background: rgba(0, 212, 255, 0.5);
+        }
+
+        .crosshair::before {
+            width: 1px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .crosshair::after {
+            width: 100%;
+            height: 1px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">∇ Maxwell 方程组虚拟实验室 ∇</div>
+            <div class="header-right">
+                <button class="back-btn" onclick="window.location.href='index.html'">◀ 返回主页</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="section-title">📐 场景模式</div>
+                <div class="btn-group">
+                    <button class="scene-btn active" onclick="setScene('electrostatic')">静电场模式</button>
+                    <button class="scene-btn" onclick="setScene('magnetic')">静磁场模式</button>
+                    <button class="scene-btn" onclick="setScene('faraday')">法拉第定律</button>
+                    <button class="scene-btn" onclick="setScene('ampere')">安培定律</button>
+                    <button class="scene-btn" onclick="setScene('wave')">波动模式</button>
+                </div>
+
+                <div class="section-title">⚡ 场源库</div>
+                <div class="btn-group">
+                    <button class="source-btn" onclick="addSource('positive')">+ 正电荷</button>
+                    <button class="source-btn" onclick="addSource('negative')">− 负电荷</button>
+                    <button class="source-btn" onclick="addSource('dipole')">⇆ 电偶极子</button>
+                    <button class="source-btn" onclick="addSource('current')">⊗ 电流元</button>
+                    <button class="source-btn" onclick="addSource('magnet')">⊕ 磁偶极子</button>
+                </div>
+
+                <div class="section-title">📏 测量工具</div>
+                <div class="btn-group">
+                    <button class="tool-btn" onclick="toggleProbe()">◉ 场探测器</button>
+                    <button class="tool-btn" onclick="toggleGauss()">∮ 高斯积分</button>
+                    <button class="tool-btn" onclick="toggleCircuit()">∮ 环路积分</button>
+                </div>
+
+                <div class="section-title">🎚️ 参数调节</div>
+                <div class="param-slider">
+                    <div class="param-label">场强缩放 <span id="fieldScaleVal">1.0x</span></div>
+                    <input type="range" id="fieldScale" min="0.1" max="3" step="0.1" value="1">
+                </div>
+                <div class="param-slider">
+                    <div class="param-label">动画速度 <span id="animSpeedVal">1.0x</span></div>
+                    <input type="range" id="animSpeed" min="0.1" max="3" step="0.1" value="1">
+                </div>
+                <div class="param-slider">
+                    <div class="param-label">显示密度 <span id="densityVal">中等</span></div>
+                    <input type="range" id="density" min="1" max="3" step="1" value="2">
+                </div>
+
+                <div class="section-title">📖 方程展示</div>
+                <div class="equation-display" id="equationDisplay">
+                    <div class="equation-row">
+                        <div class="equation-label">高斯定律（电）</div>
+                        ∇·E = ρ/ε₀
+                    </div>
+                    <div class="equation-row">
+                        <div class="equation-label">高斯定律（磁）</div>
+                        ∇·B = 0
+                    </div>
+                    <div class="equation-row">
+                        <div class="equation-label">法拉第定律</div>
+                        ∇×E = -∂B/∂t
+                    </div>
+                    <div class="equation-row">
+                        <div class="equation-label">安培-麦克斯韦定律</div>
+                        ∇×B = μ₀J + μ₀ε₀∂E/∂t
+                    </div>
+                </div>
+            </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="mainCanvas"></canvas>
+                <div class="mode-indicator" id="modeIndicator">静电场模式</div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color e-field"></div>
+                        <span>E场（电场）</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color b-field"></div>
+                        <span>B场（磁场）</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color positive"></div>
+                        <span>正电荷</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color negative"></div>
+                        <span>负电荷</span>
+                    </div>
+                </div>
+                <div class="info-overlay" id="infoOverlay">
+                    <div class="info-title" id="infoTitle">点击画布放置场源</div>
+                    <div class="info-content" id="infoContent">选择左侧场源后，点击画布任意位置放置电荷、电流或磁偶极子</div>
+                    <div class="probe-data" id="probeData"></div>
+                </div>
+                <div class="crosshair" id="crosshair"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let time = 0;
+        let animationId;
+        let currentScene = 'electrostatic';
+        let selectedSource = null;
+        let sources = [];
+        let showProbe = false;
+        let showGauss = false;
+        let showCircuit = false;
+        let probePos = { x: 0, y: 0 };
+        let mousePos = { x: 0, y: 0 };
+        
+        let params = {
+            fieldScale: 1.0,
+            animSpeed: 1.0,
+            density: 2
+        };
+
+        document.getElementById('fieldScale').addEventListener('input', (e) => {
+            params.fieldScale = parseFloat(e.target.value);
+            document.getElementById('fieldScaleVal').textContent = params.fieldScale.toFixed(1) + 'x';
+        });
+
+        document.getElementById('animSpeed').addEventListener('input', (e) => {
+            params.animSpeed = parseFloat(e.target.value);
+            document.getElementById('animSpeedVal').textContent = params.animSpeed.toFixed(1) + 'x';
+        });
+
+        document.getElementById('density').addEventListener('input', (e) => {
+            params.density = parseInt(e.target.value);
+            const labels = ['稀疏', '中等', '密集'];
+            document.getElementById('densityVal').textContent = labels[params.density - 1];
+        });
+
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mousePos.x = e.clientX - rect.left;
+            mousePos.y = e.clientY - rect.top;
+            probePos = mousePos;
+            
+            const crosshair = document.getElementById('crosshair');
+            crosshair.style.left = (mousePos.x - 10) + 'px';
+            crosshair.style.top = (mousePos.y - 10) + 'px';
+            crosshair.style.display = showProbe ? 'block' : 'none';
+        });
+
+        canvas.addEventListener('click', (e) => {
+            if (selectedSource) {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                addSourceAtPosition(selectedSource, x, y);
+            }
+        });
+
+        function setScene(scene) {
+            currentScene = scene;
+            sources = [];
+            
+            document.querySelectorAll('.scene-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const modeNames = {
+                electrostatic: '静电场模式',
+                magnetic: '静磁场模式',
+                faraday: '法拉第定律',
+                ampere: '安培定律',
+                wave: '波动模式'
+            };
+            document.getElementById('modeIndicator').textContent = modeNames[scene];
+            
+            if (scene === 'wave') {
+                sources.push({ type: 'antenna', x: canvas.width / 2, y: canvas.height / 2, amplitude: 1 });
+            } else if (scene === 'faraday') {
+                sources.push({ type: 'coil', x: canvas.width / 2, y: canvas.height / 2, rotation: 0 });
+                sources.push({ type: 'magnet', x: canvas.width / 2, y: canvas.height / 3, strength: 1 });
+            } else if (scene === 'ampere') {
+                sources.push({ type: 'capacitor', x: canvas.width / 2, y: canvas.height / 2, charge: 0 });
+            }
+            
+            updateInfo();
+        }
+
+        function addSource(type) {
+            selectedSource = type;
+            document.querySelectorAll('.source-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('infoTitle').textContent = `放置 ${getTypeName(type)}`;
+            document.getElementById('infoContent').textContent = '点击画布任意位置放置场源';
+        }
+
+        function getTypeName(type) {
+            const names = {
+                positive: '正电荷',
+                negative: '负电荷',
+                dipole: '电偶极子',
+                current: '电流元',
+                magnet: '磁偶极子'
+            };
+            return names[type] || type;
+        }
+
+        function addSourceAtPosition(type, x, y) {
+            if (type === 'dipole') {
+                sources.push(
+                    { type: 'positive', x: x - 20, y, charge: 1 },
+                    { type: 'negative', x: x + 20, y, charge: -1 }
+                );
+            } else {
+                sources.push({ type, x, y, charge: type === 'positive' ? 1 : type === 'negative' ? -1 : 1 });
+            }
+            selectedSource = null;
+            document.querySelectorAll('.source-btn').forEach(btn => btn.classList.remove('active'));
+            updateInfo();
+        }
+
+        function toggleProbe() {
+            showProbe = !showProbe;
+            document.getElementById('crosshair').style.display = showProbe ? 'block' : 'none';
+            event.target.classList.toggle('active');
+        }
+
+        function toggleGauss() {
+            showGauss = !showGauss;
+            event.target.classList.toggle('active');
+        }
+
+        function toggleCircuit() {
+            showCircuit = !showCircuit;
+            event.target.classList.toggle('active');
+        }
+
+        function updateInfo() {
+            if (showProbe) {
+                const field = calculateFieldAt(probePos.x, probePos.y);
+                document.getElementById('probeData').innerHTML = `
+                    <div class="probe-item"><div class="probe-label">E场强度</div><div class="probe-value">${field.E.toFixed(2)} V/m</div></div>
+                    <div class="probe-item"><div class="probe-label">B场强度</div><div class="probe-value">${field.B.toFixed(2)} T</div></div>
+                    <div class="probe-item"><div class="probe-label">散度 ∇·E</div><div class="probe-value">${field.divergence.toFixed(4)}</div></div>
+                    <div class="probe-item"><div class="probe-label">旋度 ∇×B</div><div class="probe-value">${field.curl.toFixed(4)}</div></div>
+                `;
+            } else {
+                document.getElementById('probeData').innerHTML = '';
+            }
+        }
+
+        function calculateFieldAt(x, y) {
+            let Ex = 0, Ey = 0, Bx = 0, By = 0;
+            
+            sources.forEach(source => {
+                const dx = x - source.x;
+                const dy = y - source.y;
+                const r = Math.sqrt(dx * dx + dy * dy);
+                const r3 = r * r * r || 1;
+                
+                if (source.type === 'positive' || source.type === 'negative') {
+                    const charge = source.charge || 1;
+                    Ex += charge * dx / r3 * 1000;
+                    Ey += charge * dy / r3 * 1000;
+                } else if (source.type === 'current') {
+                    const I = source.charge || 1;
+                    Bx += -I * dy / r3 * 500;
+                    By += I * dx / r3 * 500;
+                } else if (source.type === 'magnet') {
+                    const m = source.strength || 1;
+                    const B = (3 * m * dx * dy) / r3;
+                    Bx += B;
+                    By += (m * (3 * dy * dy - r * r)) / r3;
+                }
+            });
+            
+            const scale = params.fieldScale;
+            const divergence = calculateDivergence(x, y);
+            const curl = calculateCurl(x, y);
+            
+            return {
+                E: Math.sqrt(Ex * Ex + Ey * Ey) * scale,
+                B: Math.sqrt(Bx * Bx + By * By) * scale,
+                divergence,
+                curl
+            };
+        }
+
+        function calculateDivergence(x, y) {
+            let div = 0;
+            const eps = 10;
+            
+            sources.forEach(source => {
+                if (source.type === 'positive' || source.type === 'negative') {
+                    const dx = x - source.x;
+                    const dy = y - source.y;
+                    const r = Math.sqrt(dx * dx + dy * dy);
+                    if (r < 50) {
+                        div += source.charge * (1 - r / 50) * 0.1;
+                    }
+                }
+            });
+            return div;
+        }
+
+        function calculateCurl(x, y) {
+            let curl = 0;
+            const eps = 10;
+            
+            sources.forEach(source => {
+                if (source.type === 'current') {
+                    const dx = x - source.x;
+                    const dy = y - source.y;
+                    const r = Math.sqrt(dx * dx + dy * dy);
+                    if (r < 100) {
+                        curl += (100 - r) / 100 * 0.05;
+                    }
+                }
+            });
+            return curl;
+        }
+
+        function drawFieldLines() {
+            const gridSize = params.density === 1 ? 40 : params.density === 2 ? 30 : 20;
+            
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                for (let y = 0; y < canvas.height; y += gridSize) {
+                    const field = getFieldAt(x, y);
+                    
+                    if (Math.abs(field.Ex) > 0.01 || Math.abs(field.Ey) > 0.01) {
+                        drawFieldVector(x, y, field.Ex, field.Ey, '#00d4ff');
+                    }
+                    if (Math.abs(field.Bx) > 0.01 || Math.abs(field.By) > 0.01) {
+                        drawFieldVector(x, y, field.Bx, field.By, '#ff6b9d');
+                    }
+                }
+            }
+        }
+
+        function getFieldAt(x, y) {
+            let Ex = 0, Ey = 0, Bx = 0, By = 0;
+            
+            sources.forEach(source => {
+                const dx = x - source.x;
+                const dy = y - source.y;
+                const r = Math.sqrt(dx * dx + dy * dy);
+                const r3 = r * r * r || 1;
+                
+                if (source.type === 'positive' || source.type === 'negative') {
+                    const charge = source.charge || 1;
+                    Ex += charge * dx / r3 * 1000;
+                    Ey += charge * dy / r3 * 1000;
+                } else if (source.type === 'current') {
+                    const I = source.charge || 1;
+                    Bx += -I * dy / r3 * 500;
+                    By += I * dx / r3 * 500;
+                } else if (source.type === 'magnet') {
+                    const m = source.strength || 1;
+                    const B = (3 * m * dx * dy) / r3;
+                    Bx += B * 50;
+                    By += (m * (3 * dy * dy - r * r)) / r3 * 50;
+                }
+            });
+            
+            const scale = params.fieldScale;
+            return { Ex: Ex * scale, Ey: Ey * scale, Bx: Bx * scale, By: By * scale };
+        }
+
+        function drawFieldVector(x, y, vx, vy, color) {
+            const mag = Math.sqrt(vx * vx + vy * vy);
+            if (mag < 0.01) return;
+            
+            const len = Math.min(mag * 10, 25);
+            const angle = Math.atan2(vy, vx);
+            
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 5;
+            
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+            ctx.stroke();
+            
+            const headLen = 6;
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+            ctx.lineTo(
+                x + Math.cos(angle) * len - Math.cos(angle - 0.4) * headLen,
+                y + Math.sin(angle) * len - Math.sin(angle - 0.4) * headLen
+            );
+            ctx.moveTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+            ctx.lineTo(
+                x + Math.cos(angle) * len - Math.cos(angle + 0.4) * headLen,
+                y + Math.sin(angle) * len - Math.sin(angle + 0.4) * headLen
+            );
+            ctx.stroke();
+            
+            ctx.shadowBlur = 0;
+        }
+
+        function drawSources() {
+            sources.forEach(source => {
+                if (source.type === 'positive') {
+                    drawCharge(source.x, source.y, true);
+                } else if (source.type === 'negative') {
+                    drawCharge(source.x, source.y, false);
+                } else if (source.type === 'current') {
+                    drawCurrent(source.x, source.y);
+                } else if (source.type === 'magnet') {
+                    drawMagnet(source.x, source.y, source.strength || 1);
+                } else if (source.type === 'coil') {
+                    drawCoil(source.x, source.y, source.rotation || 0);
+                } else if (source.type === 'capacitor') {
+                    drawCapacitor(source.x, source.y, source.charge || 0);
+                } else if (source.type === 'antenna') {
+                    drawAntenna(source.x, source.y);
+                }
+            });
+        }
+
+        function drawCharge(x, y, positive) {
+            const color = positive ? '#ff4444' : '#4444ff';
+            const gradient = ctx.createRadialGradient(x, y, 0, x, y, 25);
+            gradient.addColorStop(0, color);
+            gradient.addColorStop(0.5, positive ? 'rgba(255, 68, 68, 0.6)' : 'rgba(68, 68, 255, 0.6)');
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, 25, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = color;
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(positive ? '+' : '−', x, y);
+        }
+
+        function drawCurrent(x, y) {
+            ctx.fillStyle = '#00ff9d';
+            ctx.shadowColor = '#00ff9d';
+            ctx.shadowBlur = 15;
+            
+            ctx.beginPath();
+            ctx.arc(x, y, 12, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#000';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('⊗', x, y);
+            
+            ctx.shadowBlur = 0;
+        }
+
+        function drawMagnet(x, y, strength) {
+            ctx.fillStyle = '#ffbf00';
+            ctx.shadowColor = '#ffbf00';
+            ctx.shadowBlur = 10;
+            
+            ctx.beginPath();
+            ctx.moveTo(x - 15, y - 20);
+            ctx.lineTo(x + 15, y);
+            ctx.lineTo(x - 15, y + 20);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('N', x, y - 8);
+            ctx.fillText('S', x, y + 8);
+            
+            ctx.shadowBlur = 0;
+        }
+
+        function drawCoil(x, y, rotation) {
+            ctx.strokeStyle = '#00d4ff';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = '#00d4ff';
+            ctx.shadowBlur = 10;
+            
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                ctx.arc(0, -30 + i * 15, 20, Math.PI, 0);
+                ctx.stroke();
+            }
+            
+            ctx.restore();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawCapacitor(x, y, charge) {
+            ctx.strokeStyle = charge > 0 ? '#ff4444' : '#4444ff';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = charge > 0 ? '#ff4444' : '#4444ff';
+            ctx.shadowBlur = Math.abs(charge) * 10;
+            
+            ctx.beginPath();
+            ctx.moveTo(x - 30, y - 25);
+            ctx.lineTo(x - 30, y + 25);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(x + 30, y - 25);
+            ctx.lineTo(x + 30, y + 25);
+            ctx.stroke();
+            
+            ctx.fillStyle = charge > 0 ? '#ff4444' : '#4444ff';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(charge > 0 ? '+' : '−', x - 30, y + 40);
+            ctx.fillText(charge > 0 ? '−' : '+', x + 30, y + 40);
+            
+            ctx.shadowBlur = 0;
+        }
+
+        function drawAntenna(x, y) {
+            ctx.strokeStyle = '#00d4ff';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = '#00d4ff';
+            ctx.shadowBlur = 10;
+            
+            ctx.beginPath();
+            ctx.moveTo(x, y - 60);
+            ctx.lineTo(x, y + 60);
+            ctx.stroke();
+            
+            ctx.fillStyle = '#00d4ff';
+            ctx.beginPath();
+            ctx.arc(x, y, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.shadowBlur = 0;
+        }
+
+        function drawWaveAnimation() {
+            sources.forEach(source => {
+                if (source.type === 'antenna') {
+                    const amplitude = Math.sin(time * 2) * 10;
+                    
+                    for (let r = 30; r < 300; r += 20) {
+                        const wavePhase = (time * 3 - r / 30) % (Math.PI * 2);
+                        const alpha = Math.max(0, 1 - r / 300);
+                        
+                        ctx.strokeStyle = `rgba(0, 212, 255, ${alpha * 0.5})`;
+                        ctx.lineWidth = 2;
+                        ctx.shadowColor = '#00d4ff';
+                        ctx.shadowBlur = 10;
+                        
+                        ctx.beginPath();
+                        ctx.arc(source.x, source.y, r, wavePhase, wavePhase + Math.PI * 1.8);
+                        ctx.stroke();
+                        
+                        ctx.strokeStyle = `rgba(255, 107, 157, ${alpha * 0.5})`;
+                        ctx.shadowColor = '#ff6b9d';
+                        ctx.beginPath();
+                        ctx.arc(source.x, source.y, r, wavePhase + Math.PI / 2, wavePhase + Math.PI * 2.3);
+                        ctx.stroke();
+                        
+                        ctx.shadowBlur = 0;
+                    }
+                }
+            });
+        }
+
+        function drawFaradayAnimation() {
+            let magnet = sources.find(s => s.type === 'magnet');
+            let coil = sources.find(s => s.type === 'coil');
+            
+            if (magnet && coil) {
+                magnet.y = canvas.height / 3 + Math.sin(time) * 50;
+                
+                const dist = Math.abs(magnet.y - coil.y);
+                const inducedField = (1 - dist / 200) * Math.sin(time * 5);
+                
+                ctx.strokeStyle = `rgba(255, 0, 110, ${Math.abs(inducedField) * 0.5})`;
+                ctx.lineWidth = 2;
+                ctx.shadowColor = '#ff006e';
+                ctx.shadowBlur = 10;
+                
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(coil.x, coil.y, 30 + i * 15, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                
+                ctx.shadowBlur = 0;
+                
+                ctx.fillStyle = '#ff006e';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`感应电流: ${inducedField.toFixed(2)} A`, coil.x, coil.y + 60);
+            }
+        }
+
+        function drawAmpereAnimation() {
+            let capacitor = sources.find(s => s.type === 'capacitor');
+            
+            if (capacitor) {
+                capacitor.charge = Math.sin(time) * 5;
+                
+                ctx.strokeStyle = `rgba(0, 255, 157, ${Math.abs(capacitor.charge) * 0.1})`;
+                ctx.lineWidth = 2;
+                ctx.shadowColor = '#00ff9d';
+                ctx.shadowBlur = 10;
+                
+                for (let r = 60; r < 150; r += 20) {
+                    ctx.beginPath();
+                    ctx.arc(capacitor.x, capacitor.y, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function drawDensityMap() {
+            const imageData = ctx.createImageData(canvas.width, canvas.height);
+            const data = imageData.data;
+            
+            for (let y = 0; y < canvas.height; y += 2) {
+                for (let x = 0; x < canvas.width; x += 2) {
+                    const field = getFieldAt(x, y);
+                    const intensity = Math.min((Math.abs(field.Ex) + Math.abs(field.Ey) + 
+                                              Math.abs(field.Bx) + Math.abs(field.By)) * 5, 255);
+                    
+                    const idx = (y * canvas.width + x) * 4;
+                    data[idx] = intensity;
+                    data[idx + 1] = intensity * 0.6;
+                    data[idx + 2] = intensity * 0.8;
+                    data[idx + 3] = 30;
+                }
+            }
+            
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+        function animate() {
+            time += 0.02 * params.animSpeed;
+            
+            ctx.fillStyle = 'rgba(10, 10, 26, 0.95)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawDensityMap();
+            drawFieldLines();
+            
+            if (currentScene === 'wave') {
+                drawWaveAnimation();
+            } else if (currentScene === 'faraday') {
+                drawFaradayAnimation();
+            } else if (currentScene === 'ampere') {
+                drawAmpereAnimation();
+            }
+            
+            drawSources();
+            
+            if (showProbe) {
+                updateInfo();
+                ctx.strokeStyle = 'rgba(0, 212, 255, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.arc(probePos.x, probePos.y, 40, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+            
+            animationId = requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

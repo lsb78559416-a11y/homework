@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>托卡马克 - 人造太阳</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #0d1b2a 50%, #1b263b 100%);
+            color: #e0e1dd;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: rgba(0, 150, 255, 0.2);
+            border: 2px solid #0096ff;
+            border-radius: 8px;
+            color: #0096ff;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 150, 255, 0.4);
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #0096ff;
+            text-shadow: 0 0 20px rgba(0, 150, 255, 0.5);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 20px;
+        }
+
+        .control-panel {
+            background: rgba(13, 27, 42, 0.95);
+            border: 2px solid rgba(0, 150, 255, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .section-title {
+            color: #ff6b35;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(0, 150, 255, 0.3);
+        }
+
+        .control-item {
+            margin-bottom: 15px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #778da9;
+            margin-bottom: 5px;
+        }
+
+        .control-value {
+            color: #0096ff;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 150, 255, 0.2);
+            border-radius: 3px;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, #0096ff, #00d4ff);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 150, 255, 0.5);
+        }
+
+        .btn-ignite {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-ignite:hover {
+            box-shadow: 0 0 30px rgba(255, 107, 53, 0.6);
+        }
+
+        .canvas-container {
+            background: rgba(13, 27, 42, 0.95);
+            border: 1px solid rgba(0, 150, 255, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .view-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .view-box {
+            position: relative;
+        }
+
+        .view-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #0096ff;
+            letter-spacing: 1px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .principle-panel {
+            background: rgba(255, 107, 53, 0.1);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .principle-title {
+            color: #ff6b35;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .principle-text {
+            font-size: 12px;
+            color: #778da9;
+            line-height: 1.7;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: rgba(0, 150, 255, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #778da9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 14px;
+            font-weight: bold;
+            color: #0096ff;
+        }
+
+        .energy-flow {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 255, 136, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .energy-item {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .energy-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .energy-label {
+            font-size: 11px;
+            color: #778da9;
+            margin-bottom: 5px;
+        }
+
+        .energy-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #00ff88;
+        }
+
+        .formula-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 150, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 150, 255, 0.2);
+        }
+
+        .formula-title {
+            color: #0096ff;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .formula {
+            font-family: 'Times New Roman', serif;
+            font-size: 14px;
+            color: #c084fc;
+            margin-bottom: 5px;
+            font-style: italic;
+        }
+
+        .formula-desc {
+            font-size: 11px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='index.html'">← 返回主页</button>
+            <h1>☀️ 托卡马克核聚变装置</h1>
+            <div style="width: 150px;"></div>
+        </div>
+
+        <div class="main-grid">
+            <div class="control-panel">
+                <div class="section-title">🎛️ 磁场参数</div>
+                
+                <div class="control-item">
+                    <div class="control-label">
+                        <span>环向场 B<sub>T</sub></span>
+                        <span class="control-value" id="btValue">5.0 T</span>
+                    </div>
+                    <input type="range" id="btSlider" min="1" max="10" value="5">
+                    <div style="font-size: 10px; color: #64748b; margin-top: 3px;">产生环绕甜甜圈的磁场</div>
+                </div>
+
+                <div class="control-item">
+                    <div class="control-label">
+                        <span>极向场 B<sub>P</sub></span>
+                        <span class="control-value" id="bpValue">0.5 T</span>
+                    </div>
+                    <input type="range" id="bpSlider" min="1" max="10" value="5">
+                    <div style="font-size: 10px; color: #64748b; margin-top: 3px;">产生上下环绕的磁场</div>
+                </div>
+
+                <div class="control-item">
+                    <div class="control-label">
+                        <span>等离子体电流 I<sub>p</sub></span>
+                        <span class="control-value" id="ipValue">0 MA</span>
+                    </div>
+                    <input type="range" id="ipSlider" min="0" max="100" value="50">
+                    <div style="font-size: 10px; color: #64748b; margin-top: 3px;">产生极向场并加热等离子体</div>
+                </div>
+
+                <div class="section-title" style="margin-top: 20px;">🌡️ 等离子体状态</div>
+
+                <div class="control-item">
+                    <div class="control-label">
+                        <span>电子温度 T<sub>e</sub></span>
+                        <span class="control-value" id="tempValue">0 keV</span>
+                    </div>
+                    <input type="range" id="tempSlider" min="0" max="150" value="0">
+                    <div style="font-size: 10px; color: #64748b; margin-top: 3px;">需要超过1亿度才能聚变</div>
+                </div>
+
+                <div class="control-item">
+                    <div class="control-label">
+                        <span>粒子密度 n<sub>e</sub></span>
+                        <span class="control-value" id="densityValue">5.0×10¹⁹ m⁻³</span>
+                    </div>
+                    <input type="range" id="densitySlider" min="1" max="10" value="5">
+                </div>
+
+                <button class="btn-ignite" id="igniteBtn">🔥 点火启动聚变</button>
+
+                <div class="principle-panel" style="margin-top: 20px;">
+                    <div class="principle-title">💡 托卡马克工作原理</div>
+                    <div class="principle-text">
+                        <strong>1. 甜甜圈形状</strong><br>
+                        环形真空室，等离子体在其中循环流动<br><br>
+                        <strong>2. 螺旋磁笼子</strong><br>
+                        环向场(B<sub>T</sub>) + 极向场(B<sub>P</sub>) = 螺旋磁力线<br>
+                        等离子体被"无形的牢笼"束缚<br><br>
+                        <strong>3. 聚变反应</strong><br>
+                        D + T → He + n + 17.6 MeV
+                    </div>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <div class="view-row">
+                    <div class="view-box">
+                        <div class="view-label">◉ 3D 结构视图</div>
+                        <canvas id="view3d" width="500" height="350"></canvas>
+                    </div>
+                    <div class="view-box">
+                        <div class="view-label">◎ 极向截面视图</div>
+                        <canvas id="viewCross" width="500" height="350"></canvas>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-label">磁场螺旋度</div>
+                        <div class="stat-value" id="helicity">0.00</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">约束时间</div>
+                        <div class="stat-value" id="confinementTime">0 s</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">聚变功率</div>
+                        <div class="stat-value" id="fusionPower">0 MW</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">能量增益 Q</div>
+                        <div class="stat-value" id="gainQ">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">约束状态</div>
+                        <div class="stat-value" id="status">待机</div>
+                    </div>
+                </div>
+
+                <div class="energy-flow" id="energyFlow" style="display: none;">
+                    <div class="energy-item">
+                        <div class="energy-icon">💧</div>
+                        <div class="energy-label">燃料输入</div>
+                        <div class="energy-value" id="fuelRate">0 g/s</div>
+                    </div>
+                    <div class="energy-item">
+                        <div class="energy-icon">🔥</div>
+                        <div class="energy-label">聚变反应</div>
+                        <div class="energy-value" id="reactionRate">0 /s</div>
+                    </div>
+                    <div class="energy-item">
+                        <div class="energy-icon">⚡</div>
+                        <div class="energy-label">α粒子加热</div>
+                        <div class="energy-value" id="alphaHeat">0 MW</div>
+                    </div>
+                    <div class="energy-item">
+                        <div class="energy-icon">💥</div>
+                        <div class="energy-label">中子输出</div>
+                        <div class="energy-value" id="neutronOut">0 MW</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula-title">📐 关键物理公式</div>
+                    <div class="formula">螺旋磁场：q = (r/R) × (B<sub>P</sub>/B<sub>T</sub>) ≈ 1</div>
+                    <div class="formula-desc">安全因子，决定磁约束稳定性</div>
+                    <div class="formula" style="margin-top: 10px;">聚变功率：P<sub>fus</sub> = n<sub>D</sub>n<sub>T</sub>⟨σv⟩E<sub>fus</sub></div>
+                    <div class="formula-desc">与密度平方和温度相关</div>
+                    <div class="formula" style="margin-top: 10px;">D-T反应：D + T → α(3.5 MeV) + n(14.1 MeV)</div>
+                    <div class="formula-desc">氦核加热等离子体，中子输出能量</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const view3d = document.getElementById('view3d');
+        const ctx3d = view3d.getContext('2d');
+        const viewCross = document.getElementById('viewCross');
+        const ctxCross = viewCross.getContext('2d');
+
+        let bt = 5;
+        let bp = 0.5;
+        let ip = 0;
+        let temp = 0;
+        let density = 5;
+        let isRunning = false;
+        let particles = [];
+        let fusionParticles = [];
+        let animationId;
+
+        function draw3DView() {
+            const cx = view3d.width / 2;
+            const cy = view3d.height / 2;
+
+            ctx3d.fillStyle = '#0a0a1a';
+            ctx3d.fillRect(0, 0, view3d.width, view3d.height);
+
+            ctx3d.strokeStyle = 'rgba(0, 150, 255, 0.2)';
+            ctx3d.lineWidth = 1;
+            for (let i = 0; i < 20; i++) {
+                ctx3d.beginPath();
+                ctx3d.moveTo(0, i * 18);
+                ctx3d.lineTo(view3d.width, i * 18);
+                ctx3d.stroke();
+            }
+
+            ctx3d.strokeStyle = '#4a90d9';
+            ctx3d.lineWidth = 3;
+            ctx3d.beginPath();
+            ctx3d.ellipse(cx, cy, 180, 60, 0, 0, Math.PI * 2);
+            ctx3d.stroke();
+
+            ctx3d.fillStyle = 'rgba(74, 144, 217, 0.15)';
+            ctx3d.beginPath();
+            ctx3d.ellipse(cx, cy, 180, 60, 0, 0, Math.PI * 2);
+            ctx3d.fill();
+
+            const numFieldLines = Math.floor(bt / 2) + 2;
+            for (let i = 0; i < numFieldLines; i++) {
+                const startAngle = (i / numFieldLines) * Math.PI * 2;
+                ctx3d.strokeStyle = `rgba(0, 150, 255, ${0.4 + bp / 20})`;
+                ctx3d.lineWidth = 2;
+                ctx3d.setLineDash([8, 4]);
+
+                ctx3d.beginPath();
+                for (let t = 0; t <= Math.PI * 2; t += 0.05) {
+                    const angle = t + startAngle;
+                    const x = cx + 180 * Math.cos(angle);
+                    const y = cy + 60 * Math.sin(angle);
+                    const wobble = 15 * Math.sin(angle * 3) * (bp / 5);
+
+                    if (t === 0) {
+                        ctx3d.moveTo(x, y + wobble);
+                    } else {
+                        ctx3d.lineTo(x, y + wobble);
+                    }
+                }
+                ctx3d.stroke();
+            }
+            ctx3d.setLineDash([]);
+
+            const numCoils = 8;
+            for (let i = 0; i < numCoils; i++) {
+                const angle = (i / numCoils) * Math.PI * 2;
+                const x = cx + 200 * Math.cos(angle);
+                const y = cy + 65 * Math.sin(angle);
+
+                const gradient = ctx3d.createRadialGradient(x, y, 0, x, y, 20);
+                gradient.addColorStop(0, '#ff9f6b');
+                gradient.addColorStop(1, '#ff6b35');
+                ctx3d.fillStyle = gradient;
+                ctx3d.beginPath();
+                ctx3d.arc(x, y, 15, 0, Math.PI * 2);
+                ctx3d.fill();
+
+                ctx3d.strokeStyle = '#fff';
+                ctx3d.lineWidth = 2;
+                ctx3d.beginPath();
+                ctx3d.arc(x, y, 8, 0, Math.PI * 2);
+                ctx3d.stroke();
+            }
+
+            if (isRunning && temp > 0) {
+                const intensity = temp / 150;
+                const glowGradient = ctx3d.createRadialGradient(cx, cy, 20, cx, cy, 150);
+                glowGradient.addColorStop(0, `rgba(255, 100, 50, ${0.4 * intensity})`);
+                glowGradient.addColorStop(0.5, `rgba(255, 50, 50, ${0.2 * intensity})`);
+                glowGradient.addColorStop(1, 'transparent');
+                ctx3d.fillStyle = glowGradient;
+                ctx3d.beginPath();
+                ctx3d.ellipse(cx, cy, 170, 55, 0, 0, Math.PI * 2);
+                ctx3d.fill();
+            }
+
+            particles.forEach(p => {
+                const x = cx + p.r * Math.cos(p.angle);
+                const y = cy + p.r * 0.33 * Math.sin(p.angle);
+
+                ctx3d.fillStyle = `rgba(255, ${150 - p.speed * 100}, 50, ${p.brightness})`;
+                ctx3d.beginPath();
+                ctx3d.arc(x, y, p.size, 0, Math.PI * 2);
+                ctx3d.fill();
+            });
+
+            fusionParticles.forEach(p => {
+                ctx3d.fillStyle = p.color;
+                ctx3d.globalAlpha = p.life / 60;
+                ctx3d.beginPath();
+                ctx3d.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx3d.fill();
+                ctx3d.globalAlpha = 1;
+            });
+
+            ctx3d.fillStyle = '#778da9';
+            ctx3d.font = '11px Arial';
+            ctx3d.textAlign = 'center';
+            ctx3d.fillText('环形真空室', cx, view3d.height - 15);
+            ctx3d.fillText('环向场线圈 (B_T)', cx + 160, cy + 95);
+        }
+
+        function drawCrossSection() {
+            const cx = viewCross.width / 2;
+            const cy = viewCross.height / 2;
+
+            ctxCross.fillStyle = '#0a0a1a';
+            ctxCross.fillRect(0, 0, viewCross.width, viewCross.height);
+
+            ctxCross.strokeStyle = '#4a90d9';
+            ctxCross.lineWidth = 3;
+            ctxCross.beginPath();
+            ctxCross.arc(cx, cy, 150, 0, Math.PI * 2);
+            ctxCross.stroke();
+
+            ctxCross.fillStyle = 'rgba(74, 144, 217, 0.1)';
+            ctxCross.beginPath();
+            ctxCross.arc(cx, cy, 150, 0, Math.PI * 2);
+            ctxCross.fill();
+
+            ctxCross.strokeStyle = '#ff6b35';
+            ctxCross.lineWidth = 2;
+            ctxCross.setLineDash([5, 3]);
+            const poloidalFieldStrength = (bp / 5) * 0.8;
+            for (let i = 0; i < 6; i++) {
+                const r = 40 + i * 18;
+                ctxCross.strokeStyle = `rgba(255, 107, 53, ${0.3 + poloidalFieldStrength * 0.3})`;
+                ctxCross.beginPath();
+                ctxCross.arc(cx, cy, r, 0, Math.PI * 2);
+                ctxCross.stroke();
+            }
+            ctxCross.setLineDash([]);
+
+            ctxCross.strokeStyle = '#0096ff';
+            ctxCross.lineWidth = 1.5;
+            for (let i = 0; i < 8; i++) {
+                const startAngle = (i / 8) * Math.PI * 2;
+                ctxCross.strokeStyle = `rgba(0, 150, 255, ${0.3 + bt / 20})`;
+                ctxCross.beginPath();
+                for (let t = 0; t <= Math.PI * 2; t += 0.1) {
+                    const angle = t + startAngle;
+                    const x = cx + 150 * Math.cos(angle);
+                    const y = cy + 150 * Math.sin(angle);
+                    const inner = 30 + 15 * Math.sin(angle * 2 + startAngle) * poloidalFieldStrength;
+
+                    if (t === 0) {
+                        ctxCross.moveTo(x, y);
+                    } else {
+                        ctxCross.lineTo(x, y);
+                    }
+                }
+                ctxCross.stroke();
+            }
+
+            if (isRunning && temp > 0) {
+                const plasmaR = 80 * (temp / 150);
+                const gradient = ctxCross.createRadialGradient(cx, cy, 0, cx, cy, plasmaR);
+                gradient.addColorStop(0, `rgba(255, 200, 100, ${0.6 * (temp / 150)})`);
+                gradient.addColorStop(0.5, `rgba(255, 100, 50, ${0.4 * (temp / 150)})`);
+                gradient.addColorStop(1, 'rgba(255, 50, 50, 0)');
+                ctxCross.fillStyle = gradient;
+                ctxCross.beginPath();
+                ctxCross.arc(cx, cy, plasmaR, 0, Math.PI * 2);
+                ctxCross.fill();
+
+                ctxCross.fillStyle = '#fff';
+                ctxCross.font = 'bold 12px Arial';
+                ctxCross.fillText('等离子体', cx, cy);
+                ctxCross.font = '10px Arial';
+                ctxCross.fillStyle = '#778da9';
+                ctxCross.fillText(`${temp} keV`, cx, cy + 15);
+            }
+
+            ctxCross.fillStyle = '#ff6b35';
+            ctxCross.font = '11px Arial';
+            ctxCross.fillText('极向场线圈', cx, cy - 175);
+            ctxCross.fillStyle = '#0096ff';
+            ctxCross.fillText('→ 环向场 B_T', cx + 165, cy);
+            ctxCross.fillStyle = '#778da9';
+            ctxCross.fillText('截面', cx, viewCross.height - 15);
+
+            ctxCross.fillStyle = '#0096ff';
+            ctxCross.font = '10px Arial';
+            ctxCross.fillText('B_T', cx + 10, cy - 10);
+
+            ctxCross.fillStyle = '#ff6b35';
+            ctxCross.fillText('B_P', cx + 60, cy);
+        }
+
+        function createParticles() {
+            particles = [];
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    angle: Math.random() * Math.PI * 2,
+                    r: 40 + Math.random() * 80,
+                    speed: 0.02 + Math.random() * 0.03,
+                    size: 2 + Math.random() * 3,
+                    brightness: 0.5 + Math.random() * 0.5
+                });
+            }
+        }
+
+        function updateParticles() {
+            if (!isRunning) return;
+
+            particles.forEach(p => {
+                p.angle += p.speed * (1 + temp / 50);
+                if (p.angle > Math.PI * 2) p.angle -= Math.PI * 2;
+            });
+        }
+
+        function createFusionParticles() {
+            if (isRunning && temp > 100 && Math.random() < 0.05) {
+                const cx = view3d.width / 2;
+                const cy = view3d.height / 2;
+                const angle = Math.random() * Math.PI * 2;
+                const x = cx + 100 * Math.cos(angle);
+                const y = cy + 30 * Math.sin(angle);
+
+                fusionParticles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: (Math.random() - 0.5) * 6,
+                    size: 4,
+                    life: 60,
+                    color: Math.random() < 0.5 ? '#00ff88' : '#888'
+                });
+            }
+
+            fusionParticles = fusionParticles.filter(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                return p.life > 0;
+            });
+        }
+
+        function updateDisplay() {
+            const helicity = ((bt / 10) * (bp / 5)).toFixed(2);
+            const confinementTime = (0.5 * (bt / 5) * (ip / 50) * (temp / 100)).toFixed(2);
+            
+            let fusionPower = 0;
+            let gainQ = 0;
+            if (isRunning && temp > 100) {
+                fusionPower = Math.round(500 * (bt / 5) * (ip / 50) * Math.pow(temp / 150, 2));
+                gainQ = (fusionPower / 50).toFixed(2);
+            }
+
+            document.getElementById('helicity').textContent = helicity;
+            document.getElementById('confinementTime').textContent = confinementTime + ' s';
+            document.getElementById('fusionPower').textContent = fusionPower + ' MW';
+            document.getElementById('gainQ').textContent = gainQ;
+
+            const statusEl = document.getElementById('status');
+            if (!isRunning) {
+                statusEl.textContent = '待机';
+                statusEl.style.color = '#778da9';
+            } else if (temp < 50) {
+                statusEl.textContent = '欧姆加热';
+                statusEl.style.color = '#0096ff';
+            } else if (temp < 100) {
+                statusEl.textContent = '加热中';
+                statusEl.style.color = '#ff6b35';
+            } else if (temp < 130) {
+                statusEl.textContent = '聚变临界';
+                statusEl.style.color = '#ff6b35';
+            } else {
+                statusEl.textContent = '聚变进行';
+                statusEl.style.color = '#00ff88';
+            }
+
+            if (isRunning && temp > 100) {
+                document.getElementById('energyFlow').style.display = 'grid';
+                document.getElementById('fuelRate').textContent = (ip / 50).toFixed(2) + ' g/s';
+                document.getElementById('reactionRate').textContent = Math.round(fusionPower / 17.6) + ' /s';
+                document.getElementById('alphaHeat').textContent = Math.round(fusionPower * 0.2) + ' MW';
+                document.getElementById('neutronOut').textContent = Math.round(fusionPower * 0.8) + ' MW';
+            } else {
+                document.getElementById('energyFlow').style.display = 'none';
+            }
+        }
+
+        function animate() {
+            draw3DView();
+            drawCrossSection();
+            updateParticles();
+            createFusionParticles();
+            updateDisplay();
+            animationId = requestAnimationFrame(animate);
+        }
+
+        document.getElementById('btSlider').addEventListener('input', (e) => {
+            bt = parseFloat(e.target.value);
+            document.getElementById('btValue').textContent = bt.toFixed(1) + ' T';
+        });
+
+        document.getElementById('bpSlider').addEventListener('input', (e) => {
+            bp = parseFloat(e.target.value) / 10;
+            document.getElementById('bpValue').textContent = bp.toFixed(2) + ' T';
+        });
+
+        document.getElementById('ipSlider').addEventListener('input', (e) => {
+            ip = parseInt(e.target.value);
+            document.getElementById('ipValue').textContent = (ip / 1000).toFixed(2) + ' MA';
+            if (ip > 30 && !isRunning) {
+                isRunning = true;
+                createParticles();
+                document.getElementById('igniteBtn').textContent = '⏹ 停止聚变';
+            }
+        });
+
+        document.getElementById('tempSlider').addEventListener('input', (e) => {
+            temp = parseInt(e.target.value);
+            document.getElementById('tempValue').textContent = temp + ' keV';
+        });
+
+        document.getElementById('densitySlider').addEventListener('input', (e) => {
+            density = parseFloat(e.target.value);
+            document.getElementById('densityValue').textContent = density.toFixed(1) + '×10¹⁹ m⁻³';
+        });
+
+        document.getElementById('igniteBtn').addEventListener('click', () => {
+            isRunning = !isRunning;
+            if (isRunning) {
+                createParticles();
+                document.getElementById('tempSlider').value = 120;
+                temp = 120;
+                document.getElementById('tempValue').textContent = '120 keV';
+                document.getElementById('igniteBtn').textContent = '⏹ 停止聚变';
+            } else {
+                particles = [];
+                fusionParticles = [];
+                document.getElementById('igniteBtn').textContent = '🔥 点火启动聚变';
+            }
+        });
+
+        createParticles();
+        animate();
+    </script>
+</body>
+</html>

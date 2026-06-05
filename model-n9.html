@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电子显微镜 - 虚拟实验</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: rgba(59, 130, 246, 0.2);
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            color: #3b82f6;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .back-btn:hover {
+            background: rgba(59, 130, 246, 0.4);
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #3b82f6;
+            text-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr 350px;
+            gap: 15px;
+        }
+
+        .left-panel {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .center-panel {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .right-panel {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .section-title {
+            color: #3b82f6;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-label {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .control-value {
+            color: #3b82f6;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            background: rgba(59, 130, 246, 0.2);
+            border-radius: 3px;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn.active {
+            background: linear-gradient(135deg, #ef4444, #f97316);
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .info-box {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(6, 182, 212, 0.1);
+            border-radius: 6px;
+            border: 1px solid rgba(6, 182, 212, 0.2);
+        }
+
+        .info-title {
+            color: #06b6d4;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .info-text {
+            font-size: 10px;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .mode-tab {
+            padding: 8px 12px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 4px;
+            font-size: 11px;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+
+        .mode-tab.active {
+            background: rgba(59, 130, 246, 0.3);
+            color: #3b82f6;
+            font-weight: bold;
+        }
+
+        .status-panel {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 6px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .status-label {
+            color: #94a3b8;
+        }
+
+        .status-value {
+            color: #10b981;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='index.html'">← 返回主页</button>
+            <h1>🔬 电子显微镜 - 虚拟实验</h1>
+            <div style="width: 150px;"></div>
+        </div>
+
+        <div class="main-grid">
+            <div class="left-panel">
+                <div class="section-title">🎛️ 镜筒控制</div>
+                
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>加速电压</span>
+                        <span class="control-value" id="voltage">100 kV</span>
+                    </div>
+                    <input type="range" id="voltageSlider" min="20" max="200" value="100" step="10">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>物镜电流</span>
+                        <span class="control-value" id="objective">80 %</span>
+                    </div>
+                    <input type="range" id="objectiveSlider" min="0" max="100" value="80" step="5">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>聚光镜电流</span>
+                        <span class="control-value" id="condenser">60 %</span>
+                    </div>
+                    <input type="range" id="condenserSlider" min="0" max="100" value="60" step="5">
+                </div>
+
+                <div class="section-title">📷 成像模式</div>
+                <div class="mode-tabs">
+                    <div class="mode-tab active" id="brightField" onclick="setMode('bright')">明场</div>
+                    <div class="mode-tab" id="darkField" onclick="setMode('dark')">暗场</div>
+                    <div class="mode-tab" id="diffraction" onclick="setMode('diffraction')">衍射</div>
+                </div>
+
+                <div class="section-title">⚙️ 图像调节</div>
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>焦距</span>
+                        <span class="control-value" id="focus">0.0 μm</span>
+                    </div>
+                    <input type="range" id="focusSlider" min="-5" max="5" value="0" step="0.1">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>像散校正 X</span>
+                        <span class="control-value" id="astigmatismX">0</span>
+                    </div>
+                    <input type="range" id="astigmatismXSlider" min="-10" max="10" value="0" step="1">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>像散校正 Y</span>
+                        <span class="control-value" id="astigmatismY">0</span>
+                    </div>
+                    <input type="range" id="astigmatismYSlider" min="-10" max="10" value="0" step="1">
+                </div>
+
+                <div class="section-title">🎮 练习模式</div>
+                <div class="btn-group">
+                    <button class="btn" onclick="startPractice('focus')">🎯 对焦练习</button>
+                    <button class="btn" onclick="startPractice('astigmatism')">🔧 像散校正</button>
+                </div>
+                <button class="btn" style="margin-top: 8px;" onclick="startPractice('combine')">⚙️ 综合练习</button>
+                
+                <div id="practiceHint" style="display: none; margin-top: 15px; padding: 12px; background: rgba(245, 158, 11, 0.15); border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3);">
+                    <div style="color: #f59e0b; font-weight: bold; margin-bottom: 8px;">� 练习任务</div>
+                    <div id="practiceTask" style="font-size: 11px; color: #94a3b8; line-height: 1.5;"></div>
+                    <div id="practiceProgress" style="margin-top: 10px; font-size: 10px; color: #10b981;"></div>
+                </div>
+            </div>
+
+            <div class="center-panel">
+                <canvas id="temCanvas" width="800" height="600"></canvas>
+                
+                <div class="mode-tabs" style="margin-top: 15px;">
+                    <div class="mode-tab active" id="electronPath" onclick="showElectronPath()">📡 电子束路径</div>
+                    <div class="mode-tab" id="lensView" onclick="showLensView()">🔍 透镜工作</div>
+                    <div class="mode-tab" id="sampleView" onclick="showSampleView()">🧬 样品成像</div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="section-title">📊 实时图像</div>
+                <canvas id="imageCanvas" width="320" height="320"></canvas>
+
+                <div class="status-panel">
+                    <div class="status-item">
+                        <span class="status-label">放大倍数</span>
+                        <span class="status-value" id="magnification">50,000×</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">分辨率</span>
+                        <span class="status-value" id="resolution">0.2 nm</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">对比度</span>
+                        <span class="status-value" id="contrast">75%</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">工作模式</span>
+                        <span class="status-value" id="workingMode">明场成像</span>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-title">🎯 操作指南</div>
+                    <div class="info-text">
+                        <strong>1. 调节加速电压</strong><br>
+                        高电压提高分辨率<br>
+                        <strong>2. 调整物镜电流</strong><br>
+                        控制成像质量<br>
+                        <strong>3. 对焦与像散校正</strong><br>
+                        获得清晰图像<br>
+                        <strong>4. 选择成像模式</strong><br>
+                        明场/暗场/衍射
+                    </div>
+                </div>
+
+                <div class="info-box" style="margin-top: 10px;">
+                    <div class="info-title">📚 核心原理</div>
+                    <div class="info-text">
+                        电子显微镜利用电子束代替光束成像。<br>
+                        电子波长 λ = h/√(2meV)<br>
+                        透镜利用电磁场聚焦电子束。<br>
+                        样品散射电子形成图像。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const temCanvas = document.getElementById('temCanvas');
+        const ctx = temCanvas.getContext('2d');
+        const imageCanvas = document.getElementById('imageCanvas');
+        const imgCtx = imageCanvas.getContext('2d');
+
+        let voltage = 100;
+        let objective = 80;
+        let condenser = 60;
+        let focus = 0;
+        let astigmatismX = 0;
+        let astigmatismY = 0;
+        let currentMode = 'bright';
+        let currentView = 'electron';
+        let practiceMode = null;
+        let practiceTargetFocus = 0;
+        let practiceTargetAstigX = 0;
+        let practiceTargetAstigY = 0;
+        let practiceStartTime = 0;
+
+        let electrons = [];
+        let electronPhase = 0;
+
+        class Electron {
+            constructor() {
+                this.x = 400;
+                this.y = 30;
+                this.speed = 0.5;
+                this.path = [];
+            }
+
+            update() {
+                if (this.y < 570) {
+                    this.y += this.speed;
+                    const lensEffect = Math.sin((this.y - 200) * 0.02) * 0.5;
+                    this.x += lensEffect * (objective / 100);
+                    this.path.push({ x: this.x, y: this.y });
+                    if (this.path.length > 50) this.path.shift();
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = '#00ffff';
+                ctx.shadowColor = '#00ffff';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.strokeStyle = 'rgba(0, 255, 255, 0.3)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                this.path.forEach((p, i) => {
+                    if (i === 0) ctx.moveTo(p.x, p.y);
+                    else ctx.lineTo(p.x, p.y);
+                });
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        function drawTEMStructure() {
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, temCanvas.width, temCanvas.height);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(150, 0, 500, 600);
+
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(150, 0, 500, 600);
+
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(200, 80, 400, 30);
+            ctx.fillStyle = '#3b82f6';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('电子枪 (Electron Gun)', 400, 102);
+
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(250, 200, 300, 40);
+            ctx.fillStyle = '#06b6d4';
+            ctx.fillText('聚光镜 (Condenser Lens)', 400, 228);
+
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(280, 320, 240, 50);
+            ctx.fillStyle = '#f97316';
+            ctx.fillText('样品台 (Sample Stage)', 400, 352);
+
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(250, 420, 300, 40);
+            ctx.fillStyle = '#10b981';
+            ctx.fillText('物镜 (Objective Lens)', 400, 448);
+
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(280, 520, 240, 30);
+            ctx.fillStyle = '#a855f7';
+            ctx.fillText('荧光屏/探测器', 400, 542);
+        }
+
+        function drawLensEffect() {
+            ctx.strokeStyle = 'rgba(6, 182, 212, 0.5)';
+            ctx.lineWidth = 3;
+            for (let i = 0; i < 5; i++) {
+                const y = 200 + i * 30;
+                const width = 150 + Math.sin(y * 0.05) * 50;
+                ctx.beginPath();
+                ctx.arc(400, y, width, 0, Math.PI);
+                ctx.stroke();
+            }
+
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.5)';
+            for (let i = 0; i < 5; i++) {
+                const y = 420 + i * 25;
+                const width = 120 + Math.sin(y * 0.05) * 30;
+                ctx.beginPath();
+                ctx.arc(400, y, width, 0, Math.PI);
+                ctx.stroke();
+            }
+        }
+
+        function drawSampleImage() {
+            imgCtx.fillStyle = '#0f172a';
+            imgCtx.fillRect(0, 0, imageCanvas.width, imageCanvas.height);
+
+            const astigmatismStrength = Math.sqrt(astigmatismX * astigmatismX + astigmatismY * astigmatismY);
+            const hasAstigmatism = practiceMode && astigmatismStrength > 2;
+            
+            if (currentMode === 'bright') {
+                imgCtx.fillStyle = '#1e293b';
+                imgCtx.fillRect(0, 0, imageCanvas.width, imageCanvas.height);
+
+                for (let i = 0; i < 20; i++) {
+                    for (let j = 0; j < 20; j++) {
+                        const x = i * 16 + 8;
+                        const y = j * 16 + 8;
+                        let intensity = 0.3 + Math.sin(i * 0.5 + j * 0.3) * 0.2;
+                        
+                        if (practiceMode) {
+                            const defocus = Math.abs(focus);
+                            const blurFactor = defocus * 0.4;
+                            
+                            if (hasAstigmatism) {
+                                const astigX = astigmatismX / 10;
+                                const astigY = astigmatismY / 10;
+                                const dotProduct = (i - 10) * astigX + (j - 10) * astigY;
+                                const astigEffect = Math.abs(dotProduct) * 0.15;
+                                intensity *= (1 - blurFactor - astigEffect);
+                            } else {
+                                intensity *= (1 - blurFactor * 0.6);
+                            }
+                        }
+                        
+                        imgCtx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.05, intensity)})`;
+                        
+                        if (hasAstigmatism) {
+                            const astigRatio = 1 + astigmatismX / 20;
+                            imgCtx.beginPath();
+                            imgCtx.ellipse(x, y, 6 * astigRatio, 6 / astigRatio, astigmatismY / 30, 0, Math.PI * 2);
+                            imgCtx.fill();
+                        } else {
+                            imgCtx.fillRect(x - 6, y - 6, 12, 12);
+                        }
+                    }
+                }
+
+                imgCtx.fillStyle = '#06b6d4';
+                imgCtx.font = '10px Arial';
+                imgCtx.textAlign = 'center';
+                imgCtx.fillText('明场成像 - 晶体结构', 160, 310);
+            } else if (currentMode === 'dark') {
+                imgCtx.fillStyle = '#0f172a';
+                for (let i = 0; i < 20; i++) {
+                    for (let j = 0; j < 20; j++) {
+                        const x = i * 16 + 8;
+                        const y = j * 16 + 8;
+                        let intensity = 0.1 + Math.sin(i * 0.8 + j * 0.6) * 0.4;
+                        
+                        if (practiceMode) {
+                            const defocus = Math.abs(focus);
+                            intensity *= (1 - defocus * 0.08);
+                            
+                            if (hasAstigmatism) {
+                                const astigX = astigmatismX / 10;
+                                const astigY = astigmatismY / 10;
+                                const dotProduct = (i - 10) * astigX + (j - 10) * astigY;
+                                intensity *= (1 - Math.abs(dotProduct) * 0.1);
+                            }
+                        }
+                        
+                        imgCtx.fillStyle = `rgba(0, 255, 255, ${Math.max(0.05, intensity)})`;
+                        
+                        if (hasAstigmatism) {
+                            const astigRatio = 1 + astigmatismX / 25;
+                            imgCtx.beginPath();
+                            imgCtx.ellipse(x, y, 5 * astigRatio, 5 / astigRatio, astigmatismY / 25, 0, Math.PI * 2);
+                            imgCtx.fill();
+                        } else {
+                            imgCtx.beginPath();
+                            imgCtx.arc(x, y, 5, 0, Math.PI * 2);
+                            imgCtx.fill();
+                        }
+                    }
+                }
+                imgCtx.fillStyle = '#06b6d4';
+                imgCtx.font = '10px Arial';
+                imgCtx.textAlign = 'center';
+                imgCtx.fillText('暗场成像 - 衍射斑点', 160, 310);
+            } else {
+                imgCtx.fillStyle = '#0f172a';
+                imgCtx.fillRect(0, 0, imageCanvas.width, imageCanvas.height);
+                
+                imgCtx.fillStyle = '#fbbf24';
+                for (let i = -2; i <= 2; i++) {
+                    for (let j = -2; j <= 2; j++) {
+                        const x = 160 + i * 60;
+                        const y = 160 + j * 60;
+                        const size = Math.abs(i) + Math.abs(j) === 0 ? 15 : 8;
+                        
+                        let alpha = 1;
+                        if (practiceMode) {
+                            const defocus = Math.abs(focus);
+                            alpha = Math.max(0.2, 1 - defocus * 0.15);
+                            
+                            if (hasAstigmatism) {
+                                alpha *= (1 - astigmatismStrength * 0.03);
+                            }
+                        }
+                        
+                        imgCtx.globalAlpha = alpha;
+                        
+                        if (hasAstigmatism) {
+                            const astigRatio = 1 + astigmatismX / 30;
+                            imgCtx.beginPath();
+                            imgCtx.ellipse(x, y, size * astigRatio, size / astigRatio, astigmatismY / 30, 0, Math.PI * 2);
+                            imgCtx.fill();
+                        } else {
+                            imgCtx.beginPath();
+                            imgCtx.arc(x, y, size, 0, Math.PI * 2);
+                            imgCtx.fill();
+                        }
+                    }
+                }
+                imgCtx.globalAlpha = 1;
+                imgCtx.fillStyle = '#fbbf24';
+                imgCtx.font = '10px Arial';
+                imgCtx.textAlign = 'center';
+                imgCtx.fillText('选区电子衍射 (SAED)', 160, 310);
+            }
+
+            const blur = Math.abs(focus) * 0.4;
+            if (blur > 0) {
+                imgCtx.filter = `blur(${blur}px)`;
+                imgCtx.fillRect(0, 0, imageCanvas.width, imageCanvas.height);
+                imgCtx.filter = 'none';
+            }
+            
+            if (hasAstigmatism && practiceMode === 'astigmatism') {
+                imgCtx.strokeStyle = `rgba(239, 68, 68, ${astigmatismStrength / 20})`;
+                imgCtx.lineWidth = 2;
+                imgCtx.setLineDash([5, 5]);
+                imgCtx.beginPath();
+                imgCtx.ellipse(160, 160, 80 + astigmatismX, 80 - astigmatismX, astigmatismY / 10, 0, Math.PI * 2);
+                imgCtx.stroke();
+                imgCtx.setLineDash([]);
+            }
+        }
+
+        function updateElectrons() {
+            electronPhase += 0.05;
+            if (Math.random() < 0.05) {
+                electrons.push(new Electron());
+            }
+
+            electrons = electrons.filter(e => e.y < 580);
+            electrons.forEach(e => e.update());
+        }
+
+        function drawElectrons() {
+            electrons.forEach(e => e.draw());
+        }
+
+        function animate() {
+            drawTEMStructure();
+
+            if (currentView === 'electron') {
+                updateElectrons();
+                drawElectrons();
+            } else if (currentView === 'lens') {
+                drawLensEffect();
+            }
+
+            drawSampleImage();
+            requestAnimationFrame(animate);
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-tab').forEach(tab => tab.classList.remove('active'));
+            
+            if (mode === 'bright') {
+                document.getElementById('brightField').classList.add('active');
+                document.getElementById('workingMode').textContent = '明场成像';
+            } else if (mode === 'dark') {
+                document.getElementById('darkField').classList.add('active');
+                document.getElementById('workingMode').textContent = '暗场成像';
+            } else {
+                document.getElementById('diffraction').classList.add('active');
+                document.getElementById('workingMode').textContent = '选区电子衍射';
+            }
+        }
+
+        function showElectronPath() {
+            currentView = 'electron';
+            document.getElementById('electronPath').classList.add('active');
+            document.getElementById('lensView').classList.remove('active');
+            document.getElementById('sampleView').classList.remove('active');
+        }
+
+        function showLensView() {
+            currentView = 'lens';
+            document.getElementById('electronPath').classList.remove('active');
+            document.getElementById('lensView').classList.add('active');
+            document.getElementById('sampleView').classList.remove('active');
+        }
+
+        function showSampleView() {
+            currentView = 'sample';
+            document.getElementById('electronPath').classList.remove('active');
+            document.getElementById('lensView').classList.remove('active');
+            document.getElementById('sampleView').classList.add('active');
+        }
+
+        function startPractice(type) {
+            practiceMode = type;
+            practiceStartTime = Date.now();
+            
+            if (type === 'focus') {
+                focus = (Math.random() - 0.5) * 8;
+                practiceTargetFocus = 0;
+                astigmatismX = 0;
+                astigmatismY = 0;
+                
+                document.getElementById('focusSlider').value = focus;
+                document.getElementById('focus').textContent = focus.toFixed(1) + ' μm';
+                document.getElementById('astigmatismXSlider').value = 0;
+                document.getElementById('astigmatismYSlider').value = 0;
+                document.getElementById('astigmatismX').textContent = '0';
+                document.getElementById('astigmatismY').textContent = '0';
+                
+                document.getElementById('practiceTask').innerHTML = 
+                    '<strong style="color:#f59e0b;">任务目标：</strong>调节焦距滑块，将图像调至最清晰状态。<br><br>' +
+                    '<strong style="color:#ef4444;">当前问题：</strong>图像失焦模糊。<br>' +
+                    '<strong style="color:#10b981;">调节方法：</strong>移动焦距滑块，观察图像清晰度变化。';
+            } else if (type === 'astigmatism') {
+                astigmatismX = (Math.random() - 0.5) * 15;
+                astigmatismY = (Math.random() - 0.5) * 15;
+                practiceTargetAstigX = 0;
+                practiceTargetAstigY = 0;
+                focus = 0;
+                
+                document.getElementById('astigmatismXSlider').value = astigmatismX;
+                document.getElementById('astigmatismYSlider').value = astigmatismY;
+                document.getElementById('astigmatismX').textContent = Math.round(astigmatismX);
+                document.getElementById('astigmatismY').textContent = Math.round(astigmatismY);
+                document.getElementById('focusSlider').value = 0;
+                document.getElementById('focus').textContent = '0.0 μm';
+                
+                document.getElementById('practiceTask').innerHTML = 
+                    '<strong style="color:#f59e0b;">任务目标：</strong>调节像散校正X和Y滑块，消除图像的椭圆变形。<br><br>' +
+                    '<strong style="color:#ef4444;">当前问题：</strong>图像存在像散，呈现椭圆形模糊。<br>' +
+                    '<strong style="color:#10b981;">调节方法：</strong>交替调节X和Y滑块，直到图像变圆变清晰。';
+            } else if (type === 'combine') {
+                focus = (Math.random() - 0.5) * 6;
+                astigmatismX = (Math.random() - 0.5) * 12;
+                astigmatismY = (Math.random() - 0.5) * 12;
+                practiceTargetFocus = 0;
+                practiceTargetAstigX = 0;
+                practiceTargetAstigY = 0;
+                
+                document.getElementById('focusSlider').value = focus;
+                document.getElementById('focus').textContent = focus.toFixed(1) + ' μm';
+                document.getElementById('astigmatismXSlider').value = astigmatismX;
+                document.getElementById('astigmatismYSlider').value = astigmatismY;
+                document.getElementById('astigmatismX').textContent = Math.round(astigmatismX);
+                document.getElementById('astigmatismY').textContent = Math.round(astigmatismY);
+                
+                document.getElementById('practiceTask').innerHTML = 
+                    '<strong style="color:#f59e0b;">任务目标：</strong>综合调节焦距和像散，将图像调至最清晰状态。<br><br>' +
+                    '<strong style="color:#ef4444;">当前问题：</strong>图像同时存在失焦和像散问题。<br>' +
+                    '<strong style="color:#10b981;">调节方法：</strong>先粗调焦距，再细调像散，反复迭代直到图像最清晰。';
+            }
+            
+            document.getElementById('practiceHint').style.display = 'block';
+            checkPracticeProgress();
+        }
+
+        function checkPracticeProgress() {
+            if (!practiceMode) return;
+            
+            let progress = 0;
+            
+            if (practiceMode === 'focus') {
+                const error = Math.abs(focus);
+                progress = Math.max(0, 100 - error * 12);
+            } else if (practiceMode === 'astigmatism') {
+                const error = Math.sqrt(astigmatismX * astigmatismX + astigmatismY * astigmatismY);
+                progress = Math.max(0, 100 - error * 5);
+            } else if (practiceMode === 'combine') {
+                const focusError = Math.abs(focus);
+                const astigError = Math.sqrt(astigmatismX * astigmatismX + astigmatismY * astigmatismY);
+                progress = Math.max(0, 100 - focusError * 10 - astigError * 3);
+            }
+            
+            progress = Math.round(progress);
+            document.getElementById('practiceProgress').innerHTML = 
+                `进度：<strong>${progress}%</strong> | 图像质量：${getImageQuality(progress)}`;
+            
+            if (progress >= 95) {
+                const time = Math.round((Date.now() - practiceStartTime) / 1000);
+                document.getElementById('practiceProgress').innerHTML = 
+                    `<strong style="color:#10b981;">🎉 恭喜！练习完成！用时 ${time} 秒</strong>`;
+            }
+        }
+
+        function getImageQuality(progress) {
+            if (progress < 30) return '❌ 严重失焦';
+            if (progress < 50) return '⚠️ 模糊';
+            if (progress < 70) return '⚡ 较清晰';
+            if (progress < 90) return '✅ 清晰';
+            return '🌟 非常清晰';
+        }
+
+        function autoFocus() {
+            if (practiceMode) {
+                focus = 0;
+                document.getElementById('focusSlider').value = 0;
+                document.getElementById('focus').textContent = '0.0 μm';
+                checkPracticeProgress();
+            } else {
+                focus = 0;
+                document.getElementById('focusSlider').value = 0;
+                document.getElementById('focus').textContent = '0.0 μm';
+            }
+        }
+
+        function resetControls() {
+            voltage = 100;
+            objective = 80;
+            condenser = 60;
+            focus = 0;
+            astigmatismX = 0;
+            astigmatismY = 0;
+            practiceMode = null;
+            
+            document.getElementById('voltageSlider').value = 100;
+            document.getElementById('objectiveSlider').value = 80;
+            document.getElementById('condenserSlider').value = 60;
+            document.getElementById('focusSlider').value = 0;
+            document.getElementById('astigmatismXSlider').value = 0;
+            document.getElementById('astigmatismYSlider').value = 0;
+
+            document.getElementById('voltage').textContent = '100 kV';
+            document.getElementById('objective').textContent = '80 %';
+            document.getElementById('condenser').textContent = '60 %';
+            document.getElementById('focus').textContent = '0.0 μm';
+            document.getElementById('astigmatismX').textContent = '0';
+            document.getElementById('astigmatismY').textContent = '0';
+            
+            document.getElementById('practiceHint').style.display = 'none';
+        }
+
+        document.getElementById('voltageSlider').addEventListener('input', (e) => {
+            voltage = parseInt(e.target.value);
+            document.getElementById('voltage').textContent = voltage + ' kV';
+            document.getElementById('resolution').textContent = (0.5 / Math.sqrt(voltage)).toFixed(2) + ' nm';
+        });
+
+        document.getElementById('objectiveSlider').addEventListener('input', (e) => {
+            objective = parseInt(e.target.value);
+            document.getElementById('objective').textContent = objective + ' %';
+        });
+
+        document.getElementById('condenserSlider').addEventListener('input', (e) => {
+            condenser = parseInt(e.target.value);
+            document.getElementById('condenser').textContent = condenser + ' %';
+        });
+
+        document.getElementById('focusSlider').addEventListener('input', (e) => {
+            focus = parseFloat(e.target.value);
+            document.getElementById('focus').textContent = focus.toFixed(1) + ' μm';
+            checkPracticeProgress();
+        });
+
+        document.getElementById('astigmatismXSlider').addEventListener('input', (e) => {
+            astigmatismX = parseInt(e.target.value);
+            document.getElementById('astigmatismX').textContent = astigmatismX;
+            checkPracticeProgress();
+        });
+
+        document.getElementById('astigmatismYSlider').addEventListener('input', (e) => {
+            astigmatismY = parseInt(e.target.value);
+            document.getElementById('astigmatismY').textContent = astigmatismY;
+            checkPracticeProgress();
+        });
+
+        animate();
+    </script>
+</body>
+</html>

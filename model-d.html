@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运动带电粒子的辐射 - 电磁学虚拟实验室 | USTC Physics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #22d3ee;
+            --secondary-color: #3b82f6;
+            --accent-color: #a855f7;
+            --success-color: #22c55e;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.9);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: rgba(34, 211, 238, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: radial-gradient(circle at 30% 20%, rgba(168, 85, 247, 0.06) 0%, transparent 50%),
+                              radial-gradient(circle at 70% 80%, rgba(34, 211, 238, 0.06) 0%, transparent 50%);
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 30px;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 200;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .back-btn {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            color: var(--accent-color);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(168, 85, 247, 0.2);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            display: flex;
+            gap: 25px;
+            padding: 90px 25px 25px;
+            max-width: 2100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .canvas-section {
+            flex: 1.4;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .canvas-wrapper {
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        canvas {
+            width: 100%;
+            display: block;
+            border-radius: 12px;
+            background: #0a0f1a;
+            cursor: crosshair;
+        }
+
+        #mainCanvas { height: 550px; }
+        #patternCanvas { height: 280px; }
+        #waveformCanvas { height: 200px; }
+
+        .info-panel {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 18px;
+            border-radius: 14px;
+            font-size: 13px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .info-panel-title {
+            font-weight: 600;
+            margin-bottom: 14px;
+            font-size: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-panel-accent .info-panel-title { color: var(--accent-color); }
+        .info-panel-primary .info-panel-title { color: var(--primary-color); }
+        .info-panel-success .info-panel-title { color: var(--success-color); }
+        .info-panel-warning .info-panel-title { color: var(--warning-color); }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+        }
+
+        .info-row:hover {
+            background: rgba(168, 85, 247, 0.05);
+            padding-left: 5px;
+            padding-right: 5px;
+        }
+
+        .info-row:last-child { border-bottom: none; }
+
+        .info-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .info-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .info-value.accent { color: var(--accent-color); }
+        .info-value.warning { color: var(--warning-color); }
+        .info-value.success { color: var(--success-color); }
+        .info-value.primary { color: var(--primary-color); }
+
+        .control-panel {
+            width: 420px;
+            padding: 22px;
+            border-radius: 16px;
+            position: sticky;
+            top: 115px;
+            height: fit-content;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-height: calc(100vh - 140px);
+            overflow-y: auto;
+        }
+
+        .control-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .control-panel::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .control-panel::-webkit-scrollbar-thumb {
+            background: rgba(168, 85, 247, 0.3);
+            border-radius: 3px;
+        }
+
+        .panel-title {
+            color: var(--accent-color);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            letter-spacing: 1px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-group {
+            margin-bottom: 18px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 7px;
+            background: rgba(168, 85, 247, 0.2);
+            border-radius: 4px;
+            outline: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.6);
+            transition: all 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.8);
+        }
+
+        .value-display {
+            float: right;
+            font-weight: 600;
+            color: var(--accent-color);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .toggle-group label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 0;
+            flex: 1;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        .view-toggle-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .view-btn {
+            padding: 10px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .view-btn.active {
+            background: rgba(168, 85, 247, 0.2);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .view-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(59, 130, 246, 0.2);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--warning-color);
+        }
+
+        .btn-warning:hover {
+            background: rgba(245, 158, 11, 0.2);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger-color);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .formula-panel {
+            margin-top: 20px;
+            padding: 18px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+        }
+
+        .formula-title {
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .formula-item {
+            margin-bottom: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .formula-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .formula {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-color);
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .formula-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .legend-dot {
+            width: 24px;
+            height: 4px;
+            border-radius: 2px;
+        }
+
+        .legend-pos { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+        .legend-field { background: #22d3ee; }
+        .legend-radiation { background: #a855f7; box-shadow: 0 0 8px #a855f7; }
+        .legend-magnetic { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+        .legend-detector { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+
+        .canvas-label {
+            text-align: center;
+            margin-top: 12px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 1600px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .control-panel {
+                width: 100%;
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-particles"></div>
+
+    <div class="header">
+        <a href="index.html" class="back-btn">← 返回实验室</a>
+        <h1 class="header-title">⚡ 运动带电粒子的辐射</h1>
+        <div style="width: 150px;"></div>
+    </div>
+
+    <div class="main-content">
+        <div class="canvas-section">
+            <div class="canvas-wrapper">
+                <canvas id="mainCanvas"></canvas>
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-dot legend-pos"></div><span>带电粒子</span></div>
+                    <div class="legend-item"><div class="legend-dot legend-field"></div><span>电场线</span></div>
+                    <div class="legend-item"><div class="legend-dot legend-radiation"></div><span>辐射波前</span></div>
+                    <div class="legend-item"><div class="legend-dot legend-magnetic"></div><span>磁场线</span></div>
+                    <div class="legend-item"><div class="legend-dot legend-detector"></div><span>探测器</span></div>
+                </div>
+            </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="patternCanvas"></canvas>
+                <div class="canvas-label">辐射方向图 - 强度角分布</div>
+            </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="waveformCanvas"></canvas>
+                <div class="canvas-label">探测器接收的电场波形</div>
+            </div>
+
+            <div class="info-panel info-panel-accent">
+                <div class="info-panel-title">📊 粒子与辐射参数</div>
+                <div class="info-row">
+                    <span class="info-label">速度 v</span>
+                    <span class="info-value" id="speedDisplay">0.00 c</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">γ 因子</span>
+                    <span class="info-value accent" id="gammaDisplay">1.00</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">加速度 a</span>
+                    <span class="info-value" id="accelDisplay">0.00 m/s²</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">瞬时辐射功率 P</span>
+                    <span class="info-value warning" id="powerDisplay">0.00 W</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">能量损失率 dE/dt</span>
+                    <span class="info-value success" id="energyLossDisplay">0.00 J/s</span>
+                </div>
+            </div>
+
+            <div class="info-panel info-panel-primary">
+                <div class="info-panel-title">📍 探测器测量</div>
+                <div class="info-row">
+                    <span class="info-label">探测器距离</span>
+                    <span class="info-value" id="detectorDistanceDisplay">0.00 m</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">探测器角度</span>
+                    <span class="info-value" id="detectorAngleDisplay">0.00°</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">电场幅值</span>
+                    <span class="info-value accent" id="detectorFieldDisplay">0.00 V/m</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">延迟时间</span>
+                    <span class="info-value" id="delayDisplay">0.00 ns</span>
+                </div>
+            </div>
+
+            <div class="info-panel info-panel-warning" id="synchrotronPanel" style="display: none;">
+                <div class="info-panel-title">🔄 同步辐射</div>
+                <div class="info-row">
+                    <span class="info-label">曲率半径 ρ</span>
+                    <span class="info-value" id="radiusDisplay">0.00 m</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">临界频率 ω_c</span>
+                    <span class="info-value accent" id="criticalFreqDisplay">0.00 Hz</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">每圈能量损失</span>
+                    <span class="info-value warning" id="lossPerTurnDisplay">0.00 J</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">辐射锥半角</span>
+                    <span class="info-value success" id="coneAngleDisplay">0.00°</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="panel-title">🎯 运动模式</div>
+            <div class="view-toggle-group">
+                <button class="view-btn active" onclick="setMode('static')">静止电荷</button>
+                <button class="view-btn" onclick="setMode('uniform')">匀速运动</button>
+                <button class="view-btn" onclick="setMode('impulse')">瞬时加速</button>
+                <button class="view-btn" onclick="setMode('oscillate')">简谐振动</button>
+                <button class="view-btn" onclick="setMode('circular')">圆周运动</button>
+                <button class="view-btn" onclick="setMode('custom')">自定义轨迹</button>
+            </div>
+
+            <div class="panel-title">⚙️ 粒子参数</div>
+            
+            <div class="control-group">
+                <label>速度 v <span class="value-display" id="speedValue">0.00</span> c</label>
+                <input type="range" id="speed" min="0" max="0.999" step="0.01" value="0">
+            </div>
+
+            <div class="control-group">
+                <label>加速度 a <span class="value-display" id="accelValue">0</span> g</label>
+                <input type="range" id="accel" min="0" max="1000" step="10" value="0">
+            </div>
+
+            <div class="control-group">
+                <label>电荷量 q <span class="value-display" id="chargeValue">1</span> e</label>
+                <input type="range" id="charge" min="0.1" max="5" step="0.1" value="1">
+            </div>
+
+            <div class="control-group" id="radiusGroup" style="display: none;">
+                <label>曲率半径 ρ <span class="value-display" id="radiusValue">10</span> m</label>
+                <input type="range" id="radius" min="1" max="100" step="1" value="10">
+            </div>
+
+            <div class="control-group" id="oscFreqGroup" style="display: none;">
+                <label>振荡频率 f <span class="value-display" id="oscFreqValue">1</span> Hz</label>
+                <input type="range" id="oscFreq" min="0.1" max="10" step="0.1" value="1">
+            </div>
+
+            <div class="panel-title">🎨 可视化选项</div>
+            
+            <div class="toggle-group">
+                <input type="checkbox" id="showFieldLines" checked>
+                <label>显示电场线</label>
+            </div>
+
+            <div class="toggle-group">
+                <input type="checkbox" id="showMagnetic">
+                <label>显示磁场线</label>
+            </div>
+
+            <div class="toggle-group">
+                <input type="checkbox" id="showRadiation" checked>
+                <label>显示辐射波前</label>
+            </div>
+
+            <div class="toggle-group">
+                <input type="checkbox" id="showColorMap">
+                <label>显示场强热图</label>
+            </div>
+
+            <div class="toggle-group">
+                <input type="checkbox" id="showTrajectory" checked>
+                <label>显示粒子轨迹</label>
+            </div>
+
+            <div class="panel-title">⏱️ 时间控制</div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="togglePlay()" id="playBtn">▶ 播放</button>
+                <button class="btn btn-secondary" onclick="stepForward()">⏭ 步进</button>
+                <button class="btn btn-warning" onclick="resetTime()">↺ 重置</button>
+            </div>
+
+            <div class="control-group" style="margin-top: 15px;">
+                <label>播放速度 <span class="value-display" id="timeScaleValue">1</span>x</label>
+                <input type="range" id="timeScale" min="0.1" max="5" step="0.1" value="1">
+            </div>
+
+            <div class="panel-title">📡 探测器设置</div>
+            
+            <div class="control-group">
+                <label>探测器距离 r <span class="value-display" id="detectorDistValue">150</span> px</label>
+                <input type="range" id="detectorDist" min="50" max="400" step="10" value="150">
+            </div>
+
+            <div class="control-group">
+                <label>探测器角度 θ <span class="value-display" id="detectorAngleValue">0</span>°</label>
+                <input type="range" id="detectorAngle" min="0" max="360" step="5" value="0">
+            </div>
+
+            <div class="toggle-group">
+                <input type="checkbox" id="enableDetector" checked>
+                <label>启用探测器</label>
+            </div>
+
+            <div class="panel-title">🧪 预设场景</div>
+            <div class="btn-group" style="flex-direction: column;">
+                <button class="btn btn-secondary" style="margin-bottom: 10px;" onclick="loadPreset('impulse')">瞬时脉冲辐射</button>
+                <button class="btn btn-secondary" style="margin-bottom: 10px;" onclick="loadPreset('dipole')">振荡偶极子</button>
+                <button class="btn btn-secondary" style="margin-bottom: 10px;" onclick="loadPreset('synchrotron')">同步辐射 (v=0.9c)</button>
+                <button class="btn btn-secondary" onclick="loadPreset('ultra')">极端相对论 (v=0.999c)</button>
+            </div>
+
+            <div class="formula-panel">
+                <div class="formula-title">📐 核心公式</div>
+                <div class="formula-item">
+                    <div class="formula">P = (q²a²γ⁴)/(6πε₀c³)</div>
+                    <div class="formula-desc">李纳辐射功率公式</div>
+                </div>
+                <div class="formula-item">
+                    <div class="formula">dP/dΩ ∝ sin²θ/(1−βcosθ)⁵</div>
+                    <div class="formula-desc">辐射角分布</div>
+                </div>
+                <div class="formula-item">
+                    <div class="formula">θ₀ ≈ 1/γ</div>
+                    <div class="formula-desc">相对论辐射锥半角</div>
+                </div>
+                <div class="formula-item">
+                    <div class="formula">ω_c = 3γ³c/(2ρ)</div>
+                    <div class="formula-desc">同步辐射临界频率</div>
+                </div>
+            </div>
+
+            <button class="btn btn-danger" style="width: 100%; margin-top: 20px;" onclick="resetSimulation()">🔄 重置仿真</button>
+        </div>
+    </div>
+
+    <script>
+        const mainCanvas = document.getElementById('mainCanvas');
+        const mainCtx = mainCanvas.getContext('2d');
+        const patternCanvas = document.getElementById('patternCanvas');
+        const patternCtx = patternCanvas.getContext('2d');
+        const waveformCanvas = document.getElementById('waveformCanvas');
+        const waveformCtx = waveformCanvas.getContext('2d');
+
+        const CANVAS_WIDTH = 900;
+        const CANVAS_HEIGHT = 550;
+        const PATTERN_HEIGHT = 280;
+        const WAVEFORM_HEIGHT = 200;
+
+        function initCanvas() {
+            mainCanvas.width = CANVAS_WIDTH;
+            mainCanvas.height = CANVAS_HEIGHT;
+            patternCanvas.width = CANVAS_WIDTH;
+            patternCanvas.height = PATTERN_HEIGHT;
+            waveformCanvas.width = CANVAS_WIDTH;
+            waveformCanvas.height = WAVEFORM_HEIGHT;
+        }
+
+        function init() {
+            initCanvas();
+            updateParticlePosition();
+            animate();
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+
+        const c = 299792458;
+        const epsilon0 = 8.8541878128e-12;
+        const e = 1.602176634e-19;
+        const me = 9.1093837015e-31;
+
+        let params = {
+            mode: 'static',
+            speed: 0,
+            accel: 0,
+            charge: 1,
+            radius: 10,
+            oscFreq: 1,
+            timeScale: 1,
+            detectorDist: 150,
+            detectorAngle: 0,
+            showFieldLines: true,
+            showMagnetic: false,
+            showRadiation: true,
+            showColorMap: false,
+            showTrajectory: true,
+            enableDetector: true
+        };
+
+        let state = {
+            time: 0,
+            isPlaying: false,
+            particle: { x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0 },
+            trajectory: [],
+            wavefronts: [],
+            customPath: [],
+            isDrawing: false,
+            detectorData: []
+        };
+
+        const canvasWidth = () => CANVAS_WIDTH;
+        const canvasHeight = () => CANVAS_HEIGHT;
+        const centerX = () => CANVAS_WIDTH / 2;
+        const centerY = () => CANVAS_HEIGHT / 2;
+
+        function gamma(v) {
+            if (v >= 1) return Infinity;
+            return 1 / Math.sqrt(1 - v * v);
+        }
+
+        function larmorPower(q, a, v) {
+            const g = gamma(v);
+            return (q * q * a * a * g * g * g * g) / (6 * Math.PI * epsilon0 * c * c * c);
+        }
+
+        function radiationIntensity(theta, v) {
+            const beta = v;
+            const denom = Math.pow(1 - beta * Math.cos(theta), 5);
+            const numer = Math.sin(theta) * Math.sin(theta);
+            return numer / denom;
+        }
+
+        function updateParticlePosition() {
+            const t = state.time;
+            const v = params.speed;
+            const a = params.accel * 9.8;
+
+            switch (params.mode) {
+                case 'static':
+                    state.particle.x = centerX();
+                    state.particle.y = centerY();
+                    state.particle.vx = 0;
+                    state.particle.vy = 0;
+                    state.particle.ax = 0;
+                    state.particle.ay = 0;
+                    break;
+
+                case 'uniform':
+                    state.particle.x = centerX() + v * 50 * t;
+                    state.particle.y = centerY();
+                    state.particle.vx = v;
+                    state.particle.vy = 0;
+                    state.particle.ax = 0;
+                    state.particle.ay = 0;
+                    break;
+
+                case 'impulse':
+                    if (t < 1) {
+                        state.particle.x = centerX();
+                        state.particle.y = centerY();
+                        state.particle.vx = 0;
+                        state.particle.vy = 0;
+                        state.particle.ax = 0;
+                        state.particle.ay = 0;
+                    } else if (t < 1.2) {
+                        state.particle.ax = a;
+                        state.particle.vx = v * (t - 1) / 0.2;
+                        state.particle.x = centerX() + 0.5 * a * (t - 1) * (t - 1);
+                    } else {
+                        state.particle.ax = 0;
+                        state.particle.vx = v;
+                        state.particle.x = centerX() + v * 50 * (t - 1.2) + 0.5 * a * 0.04;
+                    }
+                    state.particle.y = centerY();
+                    state.particle.vy = 0;
+                    state.particle.ay = 0;
+                    break;
+
+                case 'oscillate':
+                    const omega = 2 * Math.PI * params.oscFreq;
+                    const amplitude = 100;
+                    state.particle.x = centerX() + amplitude * Math.sin(omega * t);
+                    state.particle.y = centerY();
+                    state.particle.vx = amplitude * omega * Math.cos(omega * t) / c;
+                    state.particle.vy = 0;
+                    state.particle.ax = -amplitude * omega * omega * Math.sin(omega * t);
+                    state.particle.ay = 0;
+                    break;
+
+                case 'circular':
+                    const omega_c = v * c / params.radius;
+                    const r = 100;
+                    state.particle.x = centerX() + r * Math.cos(omega_c * t);
+                    state.particle.y = centerY() + r * Math.sin(omega_c * t);
+                    state.particle.vx = -r * omega_c * Math.sin(omega_c * t) / c;
+                    state.particle.vy = r * omega_c * Math.cos(omega_c * t) / c;
+                    state.particle.ax = -r * omega_c * omega_c * Math.cos(omega_c * t);
+                    state.particle.ay = -r * omega_c * omega_c * Math.sin(omega_c * t);
+                    break;
+
+                case 'custom':
+                    if (state.customPath.length > 0) {
+                        const idx = Math.min(Math.floor(t * 2), state.customPath.length - 1);
+                        state.particle.x = state.customPath[idx].x;
+                        state.particle.y = state.customPath[idx].y;
+                    }
+                    break;
+            }
+
+            if (params.mode !== 'custom') {
+                if (state.trajectory.length === 0 || 
+                    Math.hypot(state.particle.x - state.trajectory[state.trajectory.length-1].x,
+                              state.particle.y - state.trajectory[state.trajectory.length-1].y) > 3) {
+                    state.trajectory.push({ x: state.particle.x, y: state.particle.y, t: t });
+                }
+                if (state.trajectory.length > 500) {
+                    state.trajectory.shift();
+                }
+            }
+        }
+
+        function updateWavefronts(dt) {
+            if (params.mode === 'static' || params.mode === 'uniform') return;
+
+            const hasAccel = Math.hypot(state.particle.ax, state.particle.ay) > 1e-6;
+            if (hasAccel && Math.random() < 0.1) {
+                state.wavefronts.push({
+                    x: state.particle.x,
+                    y: state.particle.y,
+                    t: state.time,
+                    radius: 0
+                });
+            }
+
+            for (let wf of state.wavefronts) {
+                wf.radius += 100 * dt * params.timeScale;
+            }
+
+            state.wavefronts = state.wavefronts.filter(wf => wf.radius < 600);
+        }
+
+        function drawGrid() {
+            mainCtx.strokeStyle = 'rgba(34, 211, 238, 0.05)';
+            mainCtx.lineWidth = 1;
+            const gridSize = 40;
+
+            for (let x = 0; x < canvasWidth(); x += gridSize) {
+                mainCtx.beginPath();
+                mainCtx.moveTo(x, 0);
+                mainCtx.lineTo(x, canvasHeight());
+                mainCtx.stroke();
+            }
+
+            for (let y = 0; y < canvasHeight(); y += gridSize) {
+                mainCtx.beginPath();
+                mainCtx.moveTo(0, y);
+                mainCtx.lineTo(canvasWidth(), y);
+                mainCtx.stroke();
+            }
+        }
+
+        function drawColorMap() {
+            if (!params.showColorMap) return;
+
+            const step = 6;
+            const q = params.charge * e;
+            const g = gamma(params.speed);
+
+            for (let y = 0; y < canvasHeight(); y += step) {
+                for (let x = 0; x < canvasWidth(); x += step) {
+                    const dx = x - state.particle.x;
+                    const dy = y - state.particle.y;
+                    const r = Math.hypot(dx, dy);
+                    
+                    if (r < 20) continue;
+
+                    let E = 0;
+                    if (params.mode === 'uniform' && params.speed > 0) {
+                        const beta = params.speed;
+                        const theta = Math.atan2(dy, dx);
+                        const denom = Math.pow(1 - beta * beta * Math.sin(theta) * Math.sin(theta), 1.5);
+                        E = g * q / (4 * Math.PI * epsilon0 * r * r * denom);
+                    } else {
+                        E = q / (4 * Math.PI * epsilon0 * r * r);
+                    }
+
+                    const normE = Math.min(Math.abs(E) * 1e20, 1);
+                    const hue = 200;
+                    mainCtx.fillStyle = `hsla(${hue}, 80%, ${50 + normE * 30}%, ${0.3 + normE * 0.5})`;
+                    mainCtx.fillRect(x, y, step, step);
+                }
+            }
+        }
+
+        function drawFieldLines() {
+            if (!params.showFieldLines) return;
+
+            const numLines = 24;
+            const q = params.charge;
+            const g = gamma(params.speed);
+
+            for (let i = 0; i < numLines; i++) {
+                const angle = (i / numLines) * 2 * Math.PI;
+                let x, y;
+
+                if (params.mode === 'uniform' && params.speed > 0) {
+                    const beta = params.speed;
+                    const r0 = 30;
+                    const adjustedAngle = Math.atan2(Math.sin(angle), g * (Math.cos(angle) - beta));
+                    x = state.particle.x + r0 * Math.cos(adjustedAngle);
+                    y = state.particle.y + r0 * Math.sin(adjustedAngle);
+                } else {
+                    x = state.particle.x + 30 * Math.cos(angle);
+                    y = state.particle.y + 30 * Math.sin(angle);
+                }
+
+                drawFieldLine(x, y, 1);
+                drawFieldLine(x, y, -1);
+            }
+        }
+
+        function drawFieldLine(startX, startY, direction) {
+            const step = 5;
+            const maxSteps = 100;
+            let x = startX;
+            let y = startY;
+
+            mainCtx.beginPath();
+            mainCtx.moveTo(x, y);
+            mainCtx.strokeStyle = 'rgba(34, 211, 238, 0.8)';
+            mainCtx.lineWidth = 2;
+
+            for (let i = 0; i < maxSteps; i++) {
+                const field = computeField(x, y);
+                const E = Math.hypot(field.Ex, field.Ey);
+                
+                if (E < 1e-3) break;
+
+                x += direction * field.Ex / E * step;
+                y += direction * field.Ey / E * step;
+
+                if (x < 0 || x > canvasWidth() || y < 0 || y > canvasHeight()) break;
+
+                const dist = Math.hypot(x - state.particle.x, y - state.particle.y);
+                if (dist < 25) break;
+
+                mainCtx.lineTo(x, y);
+            }
+            mainCtx.stroke();
+        }
+
+        function computeField(x, y) {
+            const dx = x - state.particle.x;
+            const dy = y - state.particle.y;
+            const r = Math.hypot(dx, dy);
+
+            if (r < 1) return { Ex: 0, Ey: 0 };
+
+            let Ex = dx / r / r / r;
+            let Ey = dy / r / r / r;
+
+            if (params.mode === 'uniform' && params.speed > 0) {
+                const beta = params.speed;
+                const g = gamma(beta);
+                const theta = Math.atan2(dy, dx);
+                const denom = Math.pow(1 - beta * beta * Math.sin(theta) * Math.sin(theta), 1.5);
+                const factor = g / denom;
+                Ex *= factor;
+                Ey *= factor;
+            }
+
+            return { Ex, Ey };
+        }
+
+        function drawMagneticField() {
+            if (!params.showMagnetic) return;
+
+            const numCircles = 5;
+            mainCtx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
+            mainCtx.lineWidth = 2;
+            mainCtx.setLineDash([5, 5]);
+
+            for (let i = 0; i < numCircles; i++) {
+                const r = 50 + i * 40;
+                mainCtx.beginPath();
+                mainCtx.arc(state.particle.x, state.particle.y, r, 0, Math.PI * 2);
+                mainCtx.stroke();
+            }
+
+            mainCtx.setLineDash([]);
+        }
+
+        function drawWavefronts() {
+            if (!params.showRadiation) return;
+
+            for (let wf of state.wavefronts) {
+                const alpha = Math.max(0, 1 - wf.radius / 500);
+                mainCtx.beginPath();
+                mainCtx.arc(wf.x, wf.y, wf.radius, 0, Math.PI * 2);
+                mainCtx.strokeStyle = `rgba(168, 85, 247, ${alpha * 0.8})`;
+                mainCtx.lineWidth = 3;
+                mainCtx.stroke();
+
+                if (wf.radius > 20) {
+                    mainCtx.beginPath();
+                    mainCtx.arc(wf.x, wf.y, wf.radius - 20, 0, Math.PI * 2);
+                    mainCtx.strokeStyle = `rgba(168, 85, 247, ${alpha * 0.3})`;
+                    mainCtx.lineWidth = 1;
+                    mainCtx.stroke();
+                }
+            }
+        }
+
+        function drawTrajectory() {
+            if (!params.showTrajectory || state.trajectory.length < 2) return;
+
+            mainCtx.beginPath();
+            mainCtx.moveTo(state.trajectory[0].x, state.trajectory[0].y);
+            for (let i = 1; i < state.trajectory.length; i++) {
+                mainCtx.lineTo(state.trajectory[i].x, state.trajectory[i].y);
+            }
+            mainCtx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            mainCtx.lineWidth = 2;
+            mainCtx.stroke();
+        }
+
+        function drawParticle() {
+            const x = state.particle.x;
+            const y = state.particle.y;
+
+            const gradient = mainCtx.createRadialGradient(x, y, 0, x, y, 25);
+            gradient.addColorStop(0, '#ef4444');
+            gradient.addColorStop(0.5, '#dc2626');
+            gradient.addColorStop(1, 'rgba(220, 38, 38, 0)');
+            mainCtx.beginPath();
+            mainCtx.arc(x, y, 25, 0, Math.PI * 2);
+            mainCtx.fillStyle = gradient;
+            mainCtx.fill();
+
+            mainCtx.beginPath();
+            mainCtx.arc(x, y, 12, 0, Math.PI * 2);
+            mainCtx.fillStyle = '#ef4444';
+            mainCtx.fill();
+            mainCtx.strokeStyle = '#ffffff';
+            mainCtx.lineWidth = 2;
+            mainCtx.stroke();
+
+            mainCtx.fillStyle = '#ffffff';
+            mainCtx.font = 'bold 14px Arial';
+            mainCtx.textAlign = 'center';
+            mainCtx.textBaseline = 'middle';
+            mainCtx.fillText(params.charge > 0 ? '+' : '−', x, y);
+
+            if (Math.hypot(state.particle.vx, state.particle.vy) > 0.01) {
+                const vLen = 40;
+                const vx = state.particle.vx;
+                const vy = state.particle.vy;
+                const vMag = Math.hypot(vx, vy);
+                drawArrow(mainCtx, x, y, x + vx / vMag * vLen, y + vy / vMag * vLen, '#22c55e', 10);
+            }
+
+            if (Math.hypot(state.particle.ax, state.particle.ay) > 1) {
+                const aLen = 30;
+                const ax = state.particle.ax;
+                const ay = state.particle.ay;
+                const aMag = Math.hypot(ax, ay);
+                if (aMag > 0) {
+                    drawArrow(mainCtx, x, y, x + ax / aMag * aLen, y + ay / aMag * aLen, '#f59e0b', 8);
+                }
+            }
+        }
+
+        function drawArrow(ctx, x1, y1, x2, y2, color, headLen) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const nx = dx / len;
+            const ny = dy / len;
+
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 3;
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * nx - headLen * ny * 0.5, y2 - headLen * ny + headLen * nx * 0.5);
+            ctx.lineTo(x2 - headLen * nx + headLen * ny * 0.5, y2 - headLen * ny - headLen * nx * 0.5);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawDetector() {
+            if (!params.enableDetector) return;
+
+            const angle = params.detectorAngle * Math.PI / 180;
+            const x = centerX() + params.detectorDist * Math.cos(angle);
+            const y = centerY() + params.detectorDist * Math.sin(angle);
+
+            mainCtx.beginPath();
+            mainCtx.arc(x, y, 12, 0, Math.PI * 2);
+            mainCtx.fillStyle = 'rgba(34, 197, 94, 0.3)';
+            mainCtx.fill();
+            mainCtx.strokeStyle = '#22c55e';
+            mainCtx.lineWidth = 3;
+            mainCtx.stroke();
+
+            mainCtx.fillStyle = '#ffffff';
+            mainCtx.font = 'bold 12px Arial';
+            mainCtx.textAlign = 'center';
+            mainCtx.textBaseline = 'middle';
+            mainCtx.fillText('D', x, y);
+        }
+
+        function drawRadiationPattern() {
+            const w = CANVAS_WIDTH;
+            const h = PATTERN_HEIGHT;
+            
+            patternCtx.fillStyle = '#0a0f1a';
+            patternCtx.fillRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h / 2;
+            const maxRadius = Math.min(w, h) * 0.35;
+
+            patternCtx.strokeStyle = 'rgba(168, 85, 247, 0.2)';
+            patternCtx.lineWidth = 1;
+            for (let r = maxRadius * 0.25; r <= maxRadius; r += maxRadius * 0.25) {
+                patternCtx.beginPath();
+                patternCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                patternCtx.stroke();
+            }
+
+            for (let angle = 0; angle < 360; angle += 30) {
+                const rad = angle * Math.PI / 180;
+                patternCtx.beginPath();
+                patternCtx.moveTo(cx, cy);
+                patternCtx.lineTo(cx + maxRadius * Math.cos(rad), cy - maxRadius * Math.sin(rad));
+                patternCtx.strokeStyle = 'rgba(168, 85, 247, 0.15)';
+                patternCtx.stroke();
+            }
+
+            let maxIntensity = 0;
+            const intensities = [];
+            for (let angle = 0; angle <= 360; angle += 2) {
+                const rad = angle * Math.PI / 180;
+                let I;
+                if (params.speed > 0) {
+                    I = radiationIntensity(rad, params.speed);
+                } else {
+                    I = Math.sin(rad) * Math.sin(rad);
+                }
+                intensities.push(I);
+                if (I > maxIntensity) maxIntensity = I;
+            }
+
+            const gradient = patternCtx.createRadialGradient(cx, cy, 0, cx, cy, maxRadius);
+            gradient.addColorStop(0, 'rgba(168, 85, 247, 0.4)');
+            gradient.addColorStop(1, 'rgba(168, 85, 247, 0)');
+
+            patternCtx.beginPath();
+            for (let i = 0; i <= 180; i++) {
+                const angle = i * 2;
+                const rad = angle * Math.PI / 180;
+                const I = intensities[i];
+                const r = maxRadius * Math.sqrt(I / maxIntensity);
+                const x = cx + r * Math.cos(rad);
+                const y = cy - r * Math.sin(rad);
+                
+                if (i === 0) patternCtx.moveTo(x, y);
+                else patternCtx.lineTo(x, y);
+            }
+            patternCtx.closePath();
+            patternCtx.fillStyle = gradient;
+            patternCtx.fill();
+
+            patternCtx.beginPath();
+            for (let i = 0; i <= 180; i++) {
+                const angle = i * 2;
+                const rad = angle * Math.PI / 180;
+                const I = intensities[i];
+                const r = maxRadius * Math.sqrt(I / maxIntensity);
+                const x = cx + r * Math.cos(rad);
+                const y = cy - r * Math.sin(rad);
+                
+                if (i === 0) patternCtx.moveTo(x, y);
+                else patternCtx.lineTo(x, y);
+            }
+            patternCtx.closePath();
+            patternCtx.strokeStyle = '#a855f7';
+            patternCtx.lineWidth = 2;
+            patternCtx.stroke();
+
+            patternCtx.beginPath();
+            patternCtx.arc(cx, cy, 6, 0, Math.PI * 2);
+            patternCtx.fillStyle = '#a855f7';
+            patternCtx.fill();
+
+            if (params.enableDetector) {
+                const detRad = params.detectorAngle * Math.PI / 180;
+                patternCtx.beginPath();
+                patternCtx.moveTo(cx, cy);
+                patternCtx.lineTo(cx + maxRadius * 1.1 * Math.cos(detRad), cy - maxRadius * 1.1 * Math.sin(detRad));
+                patternCtx.strokeStyle = '#22c55e';
+                patternCtx.lineWidth = 2;
+                patternCtx.stroke();
+            }
+        }
+
+        function updateWaveform() {
+            if (!params.enableDetector) return;
+
+            const angle = params.detectorAngle * Math.PI / 180;
+            const dist = params.detectorDist;
+            
+            const a = Math.hypot(state.particle.ax, state.particle.ay);
+            const beta = params.speed;
+            
+            let E = 0;
+            if (a > 1e-6) {
+                const theta = Math.atan2(state.particle.y - (centerY() + dist * Math.sin(angle)), 
+                                         state.particle.x - (centerX() + dist * Math.cos(angle)));
+                const factor = Math.sin(theta) / (1 - beta * Math.cos(theta));
+                E = params.charge * e * a * factor * factor / (4 * Math.PI * epsilon0 * c * c * dist / 100);
+            }
+
+            state.detectorData.push({ t: state.time, E: E });
+            if (state.detectorData.length > 200) {
+                state.detectorData.shift();
+            }
+
+            drawWaveform();
+        }
+
+        function drawWaveform() {
+            const w = CANVAS_WIDTH;
+            const h = WAVEFORM_HEIGHT;
+            
+            waveformCtx.fillStyle = '#0a0f1a';
+            waveformCtx.fillRect(0, 0, w, h);
+
+            waveformCtx.strokeStyle = 'rgba(168, 85, 247, 0.2)';
+            waveformCtx.lineWidth = 1;
+            waveformCtx.beginPath();
+            waveformCtx.moveTo(0, h / 2);
+            waveformCtx.lineTo(w, h / 2);
+            waveformCtx.stroke();
+
+            if (state.detectorData.length < 2) return;
+
+            let maxE = 1;
+            for (let d of state.detectorData) {
+                if (Math.abs(d.E) > maxE) maxE = Math.abs(d.E);
+            }
+
+            waveformCtx.beginPath();
+            for (let i = 0; i < state.detectorData.length; i++) {
+                const x = (i / (state.detectorData.length - 1)) * w;
+                const y = h / 2 - (state.detectorData[i].E / maxE) * (h / 3);
+                
+                if (i === 0) waveformCtx.moveTo(x, y);
+                else waveformCtx.lineTo(x, y);
+            }
+            waveformCtx.strokeStyle = '#a855f7';
+            waveformCtx.lineWidth = 2;
+            waveformCtx.stroke();
+        }
+
+        function updateDisplays() {
+            const g = gamma(params.speed);
+            const q = params.charge * e;
+            const a = params.accel * 9.8;
+
+            document.getElementById('speedDisplay').textContent = params.speed.toFixed(3) + ' c';
+            document.getElementById('gammaDisplay').textContent = g.toFixed(3);
+            document.getElementById('accelDisplay').textContent = a.toExponential(2) + ' m/s²';
+
+            const power = larmorPower(q, a, params.speed);
+            document.getElementById('powerDisplay').textContent = power.toExponential(2) + ' W';
+            document.getElementById('energyLossDisplay').textContent = power.toExponential(2) + ' J/s';
+
+            if (params.enableDetector) {
+                const angle = params.detectorAngle * Math.PI / 180;
+                const dist = params.detectorDist;
+                document.getElementById('detectorDistanceDisplay').textContent = dist.toFixed(0) + ' px';
+                document.getElementById('detectorAngleDisplay').textContent = params.detectorAngle.toFixed(0) + '°';
+
+                const a_eff = Math.hypot(state.particle.ax, state.particle.ay);
+                if (a_eff > 1e-6) {
+                    const E = params.charge * e * a_eff / (4 * Math.PI * epsilon0 * c * c * dist / 100);
+                    document.getElementById('detectorFieldDisplay').textContent = E.toExponential(2) + ' V/m';
+                } else {
+                    document.getElementById('detectorFieldDisplay').textContent = '0.00 V/m';
+                }
+
+                document.getElementById('delayDisplay').textContent = (dist / 100 * 1e9 / c).toFixed(2) + ' ns';
+            }
+
+            if (params.mode === 'circular') {
+                document.getElementById('synchrotronPanel').style.display = 'block';
+                document.getElementById('radiusDisplay').textContent = params.radius.toFixed(2) + ' m';
+                
+                const omega_c = 3 * g * g * g * c / (2 * params.radius);
+                document.getElementById('criticalFreqDisplay').textContent = omega_c.toExponential(2) + ' Hz';
+                
+                const energyLoss = (q * q * g * g * g * g * g * g) / (3 * epsilon0 * params.radius);
+                document.getElementById('lossPerTurnDisplay').textContent = energyLoss.toExponential(2) + ' J';
+                
+                const theta0 = 1 / g * 180 / Math.PI;
+                document.getElementById('coneAngleDisplay').textContent = theta0.toExponential(2) + '°';
+            } else {
+                document.getElementById('synchrotronPanel').style.display = 'none';
+            }
+        }
+
+        function draw() {
+            mainCtx.fillStyle = '#0a0f1a';
+            mainCtx.fillRect(0, 0, canvasWidth(), canvasHeight());
+
+            drawGrid();
+            drawColorMap();
+            drawTrajectory();
+            drawWavefronts();
+            drawFieldLines();
+            drawMagneticField();
+            drawParticle();
+            drawDetector();
+            drawRadiationPattern();
+            updateDisplays();
+        }
+
+        function animate() {
+            if (state.isPlaying) {
+                const dt = 0.016 * params.timeScale;
+                state.time += dt;
+                updateParticlePosition();
+                updateWavefronts(dt);
+                updateWaveform();
+            }
+
+            draw();
+            requestAnimationFrame(animate);
+        }
+
+        function setMode(mode) {
+            params.mode = mode;
+            state.trajectory = [];
+            state.wavefronts = [];
+            state.detectorData = [];
+            state.time = 0;
+
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.getElementById('radiusGroup').style.display = mode === 'circular' ? 'block' : 'none';
+            document.getElementById('oscFreqGroup').style.display = mode === 'oscillate' ? 'block' : 'none';
+        }
+
+        function togglePlay() {
+            state.isPlaying = !state.isPlaying;
+            const btn = document.getElementById('playBtn');
+            btn.textContent = state.isPlaying ? '⏸ 暂停' : '▶ 播放';
+            btn.classList.toggle('btn-primary', !state.isPlaying);
+            btn.classList.toggle('btn-warning', state.isPlaying);
+        }
+
+        function stepForward() {
+            const dt = 0.05;
+            state.time += dt;
+            updateParticlePosition();
+            updateWavefronts(dt);
+            updateWaveform();
+        }
+
+        function resetTime() {
+            state.time = 0;
+            state.trajectory = [];
+            state.wavefronts = [];
+            state.detectorData = [];
+            updateParticlePosition();
+        }
+
+        function loadPreset(preset) {
+            switch (preset) {
+                case 'impulse':
+                    params.mode = 'impulse';
+                    params.speed = 0.5;
+                    params.accel = 100;
+                    params.showRadiation = true;
+                    break;
+                case 'dipole':
+                    params.mode = 'oscillate';
+                    params.speed = 0;
+                    params.accel = 0;
+                    params.oscFreq = 2;
+                    params.showRadiation = true;
+                    break;
+                case 'synchrotron':
+                    params.mode = 'circular';
+                    params.speed = 0.9;
+                    params.accel = 0;
+                    params.radius = 20;
+                    params.showRadiation = true;
+                    break;
+                case 'ultra':
+                    params.mode = 'circular';
+                    params.speed = 0.999;
+                    params.accel = 0;
+                    params.radius = 50;
+                    params.showRadiation = true;
+                    break;
+            }
+
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.view-btn[onclick="setMode('${params.mode}')"]`)?.classList.add('active');
+
+            document.getElementById('speed').value = params.speed;
+            document.getElementById('speedValue').textContent = params.speed.toFixed(3);
+            document.getElementById('accel').value = params.accel;
+            document.getElementById('accelValue').textContent = params.accel;
+            document.getElementById('radius').value = params.radius;
+            document.getElementById('radiusValue').textContent = params.radius;
+            document.getElementById('oscFreq').value = params.oscFreq;
+            document.getElementById('oscFreqValue').textContent = params.oscFreq;
+        }
+
+        function resetSimulation() {
+            params = {
+                mode: 'static',
+                speed: 0,
+                accel: 0,
+                charge: 1,
+                radius: 10,
+                oscFreq: 1,
+                timeScale: 1,
+                detectorDist: 150,
+                detectorAngle: 0,
+                showFieldLines: true,
+                showMagnetic: false,
+                showRadiation: true,
+                showColorMap: false,
+                showTrajectory: true,
+                enableDetector: true
+            };
+            state = {
+                time: 0,
+                isPlaying: false,
+                particle: { x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0 },
+                trajectory: [],
+                wavefronts: [],
+                customPath: [],
+                isDrawing: false,
+                detectorData: []
+            };
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.view-btn[onclick="setMode('static')"]`).classList.add('active');
+            document.getElementById('speed').value = 0;
+            document.getElementById('speedValue').textContent = '0.00';
+            document.getElementById('accel').value = 0;
+            document.getElementById('accelValue').textContent = '0';
+            document.getElementById('charge').value = 1;
+            document.getElementById('chargeValue').textContent = '1';
+            document.getElementById('radiusGroup').style.display = 'none';
+            document.getElementById('oscFreqGroup').style.display = 'none';
+            document.getElementById('showFieldLines').checked = true;
+            document.getElementById('showMagnetic').checked = false;
+            document.getElementById('showRadiation').checked = true;
+            document.getElementById('showColorMap').checked = false;
+            document.getElementById('showTrajectory').checked = true;
+            document.getElementById('enableDetector').checked = true;
+            document.getElementById('playBtn').textContent = '▶ 播放';
+            document.getElementById('playBtn').classList.add('btn-primary');
+            document.getElementById('playBtn').classList.remove('btn-warning');
+            updateParticlePosition();
+        }
+
+        document.getElementById('speed').addEventListener('input', (e) => {
+            params.speed = parseFloat(e.target.value);
+            document.getElementById('speedValue').textContent = params.speed.toFixed(3);
+        });
+
+        document.getElementById('accel').addEventListener('input', (e) => {
+            params.accel = parseFloat(e.target.value);
+            document.getElementById('accelValue').textContent = params.accel;
+        });
+
+        document.getElementById('charge').addEventListener('input', (e) => {
+            params.charge = parseFloat(e.target.value);
+            document.getElementById('chargeValue').textContent = params.charge;
+        });
+
+        document.getElementById('radius').addEventListener('input', (e) => {
+            params.radius = parseFloat(e.target.value);
+            document.getElementById('radiusValue').textContent = params.radius;
+        });
+
+        document.getElementById('oscFreq').addEventListener('input', (e) => {
+            params.oscFreq = parseFloat(e.target.value);
+            document.getElementById('oscFreqValue').textContent = params.oscFreq;
+        });
+
+        document.getElementById('timeScale').addEventListener('input', (e) => {
+            params.timeScale = parseFloat(e.target.value);
+            document.getElementById('timeScaleValue').textContent = params.timeScale;
+        });
+
+        document.getElementById('detectorDist').addEventListener('input', (e) => {
+            params.detectorDist = parseFloat(e.target.value);
+            document.getElementById('detectorDistValue').textContent = params.detectorDist;
+        });
+
+        document.getElementById('detectorAngle').addEventListener('input', (e) => {
+            params.detectorAngle = parseFloat(e.target.value);
+            document.getElementById('detectorAngleValue').textContent = params.detectorAngle;
+        });
+
+        document.getElementById('showFieldLines').addEventListener('change', (e) => {
+            params.showFieldLines = e.target.checked;
+        });
+
+        document.getElementById('showMagnetic').addEventListener('change', (e) => {
+            params.showMagnetic = e.target.checked;
+        });
+
+        document.getElementById('showRadiation').addEventListener('change', (e) => {
+            params.showRadiation = e.target.checked;
+        });
+
+        document.getElementById('showColorMap').addEventListener('change', (e) => {
+            params.showColorMap = e.target.checked;
+        });
+
+        document.getElementById('showTrajectory').addEventListener('change', (e) => {
+            params.showTrajectory = e.target.checked;
+        });
+
+        document.getElementById('enableDetector').addEventListener('change', (e) => {
+            params.enableDetector = e.target.checked;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电磁波传播演示</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a1a;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        .main {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #00d4ff;
+            margin-bottom: 20px;
+        }
+        canvas {
+            width: 100%;
+            height: 400px;
+            border: 2px solid #00d4ff;
+            border-radius: 10px;
+            background: #020208;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #7c3aed, #00d4ff);
+            color: white;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        .info {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .info-box {
+            padding: 15px;
+            background: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 8px;
+            text-align: center;
+        }
+        .info-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #00d4ff;
+            font-family: monospace;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #7c3aed;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="main">
+        <h1>🌐 电磁波传播演示</h1>
+        
+        <canvas id="waveCanvas"></canvas>
+        
+        <div class="controls">
+            <button onclick="setWaveType('sine')">🔷 正弦波</button>
+            <button onclick="setWaveType('square')">🔶 方波</button>
+            <button onclick="setWaveType('gaussian')">🔸 高斯波包</button>
+        </div>
+        
+        <div class="info">
+            <div class="info-box"><div class="info-label">波长 λ</div><div class="info-value">500 nm</div></div>
+            <div class="info-box"><div class="info-label">频率 f</div><div class="info-value">600 THz</div></div>
+            <div class="info-box"><div class="info-label">传播速度</div><div class="info-value">c = 3×10⁸ m/s</div></div>
+            <div class="info-box"><div class="info-label">波形类型</div><div class="info-value" id="waveTypeDisplay">正弦波</div></div>
+        </div>
+        
+        <a href="index.html" class="back-link">← 返回实验室主页</a>
+    </div>
+
+    <script>
+        var canvas = document.getElementById('waveCanvas');
+        canvas.width = 900;
+        canvas.height = 400;
+        var ctx = canvas.getContext('2d');
+        
+        var time = 0;
+        var waveType = 'sine';
+        
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(0, 212, 255, 0.08)';
+            ctx.lineWidth = 1;
+            for (var x = 0; x < canvas.width; x += 40) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (var y = 0; y < canvas.height; y += 40) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+        
+        function getWaveValue(x, t) {
+            var k = 0.05;
+            var omega = 0.12;
+            var phase = k * x - omega * t;
+            
+            if (waveType === 'sine') {
+                return Math.sin(phase);
+            } else if (waveType === 'square') {
+                return Math.sign(Math.sin(phase));
+            } else if (waveType === 'gaussian') {
+                var gauss = Math.exp(-Math.pow(x - canvas.width / 2, 2) / 4000);
+                return gauss * Math.sin(phase);
+            }
+            return Math.sin(phase);
+        }
+        
+        function draw() {
+            ctx.fillStyle = '#020208';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawGrid();
+            
+            var centerY = canvas.height / 2;
+            
+            // Draw electric field (vertical arrows)
+            ctx.strokeStyle = '#00d4ff';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#00d4ff';
+            ctx.shadowBlur = 8;
+            
+            for (var x = 30; x < canvas.width - 30; x += 25) {
+                var eValue = getWaveValue(x, time);
+                var eLength = 50 * eValue;
+                
+                ctx.beginPath();
+                ctx.moveTo(x, centerY + eLength);
+                ctx.lineTo(x, centerY - eLength);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.arc(x, centerY - eLength, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#00d4ff';
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+            
+            // Draw magnetic field (horizontal arrows)
+            ctx.strokeStyle = '#22c55e';
+            ctx.shadowColor = '#22c55e';
+            ctx.shadowBlur = 8;
+            
+            for (var x = 30; x < canvas.width - 30; x += 25) {
+                var bValue = getWaveValue(x, time + Math.PI / 2);
+                var bLength = 35 * bValue;
+                
+                ctx.beginPath();
+                ctx.moveTo(x - bLength, centerY);
+                ctx.lineTo(x + bLength, centerY);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.arc(x + bLength, centerY, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#22c55e';
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+            
+            // Draw wavefronts
+            ctx.strokeStyle = 'rgba(124, 58, 237, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([10, 5]);
+            
+            for (var n = -3; n <= 6; n++) {
+                var frontX = 150 + n * 60 - time * 0.8;
+                ctx.beginPath();
+                ctx.moveTo(frontX, centerY - 80);
+                ctx.lineTo(frontX, centerY + 80);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            
+            // Draw direction arrow
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width - 80, centerY);
+            ctx.lineTo(canvas.width - 20, centerY);
+            ctx.stroke();
+            
+            var arrowSize = 10;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width - 20, centerY);
+            ctx.lineTo(canvas.width - 30, centerY - arrowSize);
+            ctx.lineTo(canvas.width - 30, centerY + arrowSize);
+            ctx.closePath();
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('传播方向', canvas.width - 75, centerY - 20);
+            
+            time += 1;
+            requestAnimationFrame(draw);
+        }
+        
+        function setWaveType(type) {
+            waveType = type;
+            var displayName = '正弦波';
+            if (type === 'square') displayName = '方波';
+            if (type === 'gaussian') displayName = '高斯波包';
+            document.getElementById('waveTypeDisplay').textContent = displayName;
+        }
+        
+        draw();
+    </script>
+</body>
+</html>

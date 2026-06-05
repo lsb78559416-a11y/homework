@@ -1,0 +1,3449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>诺贝尔物理学奖 - 电磁学荣光</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            background: #000;
+            color: #f1f5f9;
+            font-family: 'Orbitron', 'Segoe UI', Arial, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        .cosmic-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            perspective: 2000px;
+            overflow: hidden;
+        }
+        .nebula {
+            position: absolute;
+            width: 300%; height: 300%;
+            top: -100%; left: -100%;
+            background: 
+                radial-gradient(ellipse at 10% 20%, rgba(255,215,0,0.4) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 30%, rgba(236,72,153,0.35) 0%, transparent 60%),
+                radial-gradient(ellipse at 40% 70%, rgba(168,85,247,0.4) 0%, transparent 55%),
+                radial-gradient(ellipse at 70% 80%, rgba(0,240,255,0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.05) 0%, transparent 70%);
+            animation: nebulaRotate 120s linear infinite, nebulaPulse 8s ease-in-out infinite;
+            transform-style: preserve-3d;
+        }
+        @keyframes nebulaRotate {
+            from { transform: rotateY(0deg) rotateX(15deg); }
+            to { transform: rotateY(360deg) rotateX(15deg); }
+        }
+        @keyframes nebulaPulse {
+            0%, 100% { opacity: 0.6; transform: rotateY(0deg) rotateX(15deg) scale(1); }
+            50% { opacity: 1; transform: rotateY(0deg) rotateX(15deg) scale(1.1); }
+        }
+        .stars-layer {
+            position: absolute;
+            width: 300%; height: 300%;
+            top: -100%; left: -100%;
+            transform-style: preserve-3d;
+        }
+        .stars-1 {
+            background-image: 
+                radial-gradient(4px 4px at 80px 150px, #fff, transparent),
+                radial-gradient(3px 3px at 250px 180px, #ffd700, transparent),
+                radial-gradient(5px 5px at 400px 250px, #f59e0b, transparent),
+                radial-gradient(3px 3px at 600px 120px, #ec4899, transparent),
+                radial-gradient(4px 4px at 750px 300px, #00f0ff, transparent),
+                radial-gradient(3px 3px at 900px 80px, #fff, transparent),
+                radial-gradient(5px 5px at 1050px 200px, #a855f7, transparent);
+            background-size: 1200px 700px;
+            animation: starsFloat 100s linear infinite;
+        }
+        .stars-2 {
+            background-image: 
+                radial-gradient(2px 2px at 60px 120px, rgba(255,255,255,0.8), transparent),
+                radial-gradient(3px 3px at 200px 200px, rgba(245,158,11,0.9), transparent),
+                radial-gradient(4px 4px at 350px 70px, #fff, transparent),
+                radial-gradient(2px 2px at 500px 180px, rgba(168,85,247,0.8), transparent),
+                radial-gradient(3px 3px at 650px 280px, rgba(236,72,153,0.8), transparent);
+            background-size: 900px 600px;
+            animation: starsFloat 150s linear infinite reverse;
+        }
+        .stars-3 {
+            position: absolute;
+            width: 400%; height: 400%;
+            top: -150%; left: -150%;
+            background-image: 
+                radial-gradient(2px 2px at 50px 80px, rgba(255,255,255,0.6), transparent),
+                radial-gradient(2px 2px at 180px 150px, rgba(0,240,255,0.7), transparent),
+                radial-gradient(1px 1px at 300px 50px, rgba(255,215,0,0.6), transparent);
+            background-size: 600px 400px;
+            animation: starsFloat 80s linear infinite;
+        }
+        @keyframes starsFloat {
+            from { transform: translateZ(-800px) translateX(0) translateY(0); }
+            to { transform: translateZ(-800px) translateX(-1200px) translateY(-700px); }
+        }
+        .tunnel-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+            perspective: 1200px;
+            pointer-events: none;
+        }
+        .tunnel-lines {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 3000px; height: 3000px;
+            transform: translate(-50%, -50%) rotateX(80deg);
+            background: 
+                repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(245,158,11,0.2) 60px),
+                repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(245,158,11,0.2) 60px);
+            background-size: 60px 60px;
+            animation: tunnelMove 1.5s linear infinite, tunnelPulse 4s ease-in-out infinite;
+            transform-style: preserve-3d;
+        }
+        @keyframes tunnelMove {
+            from { transform: translate(-50%, -50%) rotateX(80deg) translateZ(0); }
+            to { transform: translate(-50%, -50%) rotateX(80deg) translateZ(-60px); }
+        }
+        @keyframes tunnelPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        .aurora {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2;
+            background: 
+                linear-gradient(180deg, transparent 0%, rgba(168,85,247,0.1) 30%, transparent 60%),
+                linear-gradient(0deg, transparent 0%, rgba(236,72,153,0.08) 40%, transparent 70%);
+            animation: auroraFlow 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes auroraFlow {
+            0%, 100% { opacity: 0.5; transform: translateY(0); }
+            25% { opacity: 0.8; transform: translateY(-20px); }
+            50% { opacity: 0.6; transform: translateY(10px); }
+            75% { opacity: 0.7; transform: translateY(-10px); }
+        }
+        .lightning {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 3;
+            pointer-events: none;
+            opacity: 0;
+            animation: lightningFlash 7s infinite;
+        }
+        @keyframes lightningFlash {
+            0%, 8%, 10%, 90%, 100% { opacity: 0; }
+            9%, 11% { opacity: 0.3; background: radial-gradient(circle at 30% 20%, rgba(245,158,11,0.4) 0%, transparent 50%); }
+        }
+        .lightning-2 {
+            animation-delay: 3s;
+            animation: lightningFlash2 9s infinite;
+        }
+        @keyframes lightningFlash2 {
+            0%, 20%, 22%, 95%, 100% { opacity: 0; }
+            21%, 23% { opacity: 0.25; background: radial-gradient(circle at 70% 30%, rgba(168,85,247,0.4) 0%, transparent 50%); }
+        }
+        .progress-bar {
+            position: fixed;
+            top: 85px; left: 0;
+            width: 0%; height: 5px;
+            background: linear-gradient(90deg, #ffd700, #f59e0b, #ec4899, #a855f7, #06b6d4, #00f0ff, #ffd700);
+            background-size: 300% 100%;
+            animation: progressGradient 3s linear infinite;
+            z-index: 999;
+            box-shadow: 0 0 40px rgba(245,158,11,0.9), 0 0 80px rgba(236,72,153,0.5);
+        }
+        @keyframes progressGradient {
+            from { background-position: 300% 0; }
+            to { background-position: 0% 0; }
+        }
+        header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            padding: 20px 40px;
+            background: rgba(0,0,0,0.97);
+            border-bottom: 3px solid rgba(245,158,11,0.8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10000;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.9), 0 0 80px rgba(245,158,11,0.3);
+        }
+        .logo {
+            font-size: 26px;
+            color: #ffd700;
+            text-shadow: 0 0 40px rgba(255,215,0,0.9), 0 0 80px rgba(245,158,11,0.6);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%, 100% { filter: drop-shadow(0 0 40px rgba(255,215,0,0.9)); }
+            50% { filter: drop-shadow(0 0 70px rgba(255,215,0,1)); }
+        }
+        .back-btn {
+            color: #ffd700;
+            text-decoration: none;
+            border: 3px solid rgba(245,158,11,0.9);
+            padding: 14px 32px;
+            border-radius: 12px;
+            transition: all 0.4s;
+            font-weight: 700;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, rgba(0,0,0,0.9), rgba(245,158,11,0.1));
+            box-shadow: 0 0 30px rgba(245,158,11,0.5), inset 0 0 20px rgba(255,215,0,0.1);
+            position: relative;
+            z-index: 10001;
+        }
+        .back-btn:hover {
+            background: linear-gradient(135deg, rgba(245,158,11,0.25));
+            box-shadow: 0 0 60px rgba(245,158,11,0.9), inset 0 0 40px rgba(255,215,0,0.2);
+            transform: scale(1.1);
+        }
+        main {
+            position: relative;
+            z-index: 10;
+            padding: 150px 60px 100px;
+        }
+        .hero {
+            text-align: center;
+            padding: 80px 0 120px;
+            position: relative;
+        }
+        .hero-crown {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+        .crown-left, .crown-right {
+            font-size: 24px;
+            color: #ffd700;
+            animation: crownPulse 2s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(255,215,0,0.8);
+        }
+        .crown-center {
+            font-size: 48px;
+            animation: crownBounce 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 40px rgba(255,215,0,0.9));
+        }
+        @keyframes crownPulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        @keyframes crownBounce {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+        .hero-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(36px);
+            font-weight: 900;
+            letter-spacing: 12px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .title-word {
+            display: inline-block;
+            background: linear-gradient(135deg, #ffd700, #f59e0b, #ec4899, #a855f7, #06b6d4, #ffd700);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: titleGradient 5s ease-in-out infinite;
+            margin: 0 8px;
+            text-shadow: 0 0 40px rgba(255,215,0,0.5);
+        }
+        @keyframes titleGradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .hero-subtitle {
+            font-size: 22px;
+            letter-spacing: 8px;
+            margin-bottom: 35px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .subtitle-part {
+            color: #a855f7;
+            text-shadow: 0 0 20px rgba(168,85,247,0.8);
+            animation: subtitleGlow 3s ease-in-out infinite;
+        }
+        @keyframes subtitleGlow {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        .hero-description {
+            font-size: 20px;
+            color: #cbd5e1;
+            line-height: 2.2;
+            max-width: 950px;
+            margin: 0 auto 40px;
+            text-shadow: 0 0 20px rgba(168,85,247,0.4);
+        }
+        .hero-divider {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+        .divider-star {
+            font-size: 24px;
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255,215,0,0.9);
+            animation: starRotate 10s linear infinite;
+        }
+        @keyframes starRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .divider-line {
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(255,215,0,0.8), transparent);
+            box-shadow: 0 0 20px rgba(245,158,11,0.5);
+        }
+        .section-header {
+            text-align: center;
+            margin: 100px 0 80px;
+            position: relative;
+        }
+        .section-title {
+            font-size: 52px;
+            color: #ffd700;
+            letter-spacing: 12px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 50px rgba(255,215,0,0.8), 0 0 100px rgba(245,158,11,0.5);
+            animation: sectionPulse 4s ease-in-out infinite;
+        }
+        @keyframes sectionPulse {
+            0%, 100% { filter: drop-shadow(0 0 50px rgba(255,215,0,0.8)); }
+            50% { filter: drop-shadow(0 0 80px rgba(255,215,0,1)); }
+        }
+        .section-subtitle {
+            font-size: 18px;
+            color: #a855f7;
+            letter-spacing: 6px;
+            text-shadow: 0 0 30px rgba(168,85,247,0.7);
+        }
+        .era {
+            display: flex;
+            margin: 80px 0;
+            position: relative;
+            padding-left: 120px;
+        }
+        .era-node {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 85px;
+            height: 85px;
+            background: radial-gradient(circle, #ffd700, #f59e0b, #ec4899);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            color: #000;
+            box-shadow: 0 0 60px rgba(255,215,0,0.9), 0 0 100px rgba(245,158,11,0.5);
+            z-index: 5;
+            animation: nodePulse 3s ease-in-out infinite;
+        }
+        @keyframes nodePulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(255,215,0,0.9), 0 0 100px rgba(245,158,11,0.5); }
+            50% { transform: scale(1.15); box-shadow: 0 0 80px rgba(255,215,0,1), 0 0 150px rgba(245,158,11,0.7); }
+        }
+        .era-line {
+            position: absolute;
+            left: 41px;
+            top: 85px;
+            width: 3px;
+            height: calc(100% - 85px);
+            background: linear-gradient(180deg, rgba(255,215,0,1), rgba(168,85,247,0.3));
+            box-shadow: 0 0 20px rgba(245,158,11,0.5);
+        }
+        .era-card {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(0,0,0,0.95), rgba(245,158,11,0.08));
+            border: 3px solid rgba(245,158,11,0.5);
+            border-radius: 24px;
+            padding: 50px;
+            transition: all 0.5s;
+            position: relative;
+            overflow: hidden;
+        }
+        .era-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 5px;
+            background: linear-gradient(90deg, #ffd700, #ec4899, #a855f7, #06b6d4, #ffd700);
+            background-size: 300% 100%;
+            animation: borderGradient 4s linear infinite;
+        }
+        @keyframes borderGradient {
+            from { background-position: 300% 0; }
+            to { background-position: 0% 0; }
+        }
+        .era-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(245,158,11,0.05), transparent 60%);
+            animation: cardShine 6s ease-in-out infinite;
+        }
+        @keyframes cardShine {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        .era-card:hover {
+            border-color: rgba(255,215,0,1);
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 30px 80px rgba(245,158,11,0.4), 0 0 60px rgba(255,215,0,0.2);
+        }
+        .era-year {
+            font-size: 44px;
+            font-weight: 900;
+            color: #ffd700;
+            margin-bottom: 12px;
+            text-shadow: 0 0 40px rgba(255,215,0,0.8);
+        }
+        .era-laureates {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 18px;
+            text-shadow: 0 0 20px rgba(168,85,247,0.6);
+        }
+        .era-country {
+            font-size: 16px;
+            color: #a855f7;
+            margin-bottom: 25px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(168,85,247,0.7);
+        }
+        .era-description {
+            color: #cbd5e1;
+            line-height: 2.3;
+            font-size: 17px;
+            margin-bottom: 30px;
+        }
+        .era-contributions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        .contribution-item {
+            background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(245,158,11,0.08));
+            padding: 18px;
+            border-radius: 14px;
+            border-left: 4px solid #ffd700;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+        .contribution-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 30px rgba(245,158,11,0.3);
+            border-left-color: #ec4899;
+        }
+        .contribution-item h4 {
+            color: #ffd700;
+            margin-bottom: 10px;
+            font-size: 16px;
+            text-shadow: 0 0 15px rgba(255,215,0,0.6);
+        }
+        .contribution-item p {
+            color: #cbd5e1;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 35px;
+            margin: 100px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(0,0,0,0.92), rgba(245,158,11,0.12));
+            border: 3px solid rgba(245,158,11,0.5);
+            border-radius: 22px;
+            padding: 55px 35px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,215,0,0.12), transparent);
+            animation: statShine 4s ease-in-out infinite;
+        }
+        @keyframes statShine {
+            from { transform: translateX(-100%) rotate(45deg); }
+            to { transform: translateX(100%) rotate(45deg); }
+        }
+        .stat-card:hover {
+            transform: translateY(-18px) scale(1.06);
+            border-color: rgba(255,215,0,1);
+            box-shadow: 0 25px 70px rgba(245,158,11,0.45), 0 0 50px rgba(255,215,0,0.2);
+        }
+        .stat-number {
+            font-size: 60px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffd700, #ec4899, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 18px;
+            text-shadow: 0 0 35px rgba(255,215,0,0.6);
+        }
+        .stat-label {
+            font-size: 17px;
+            color: #a855f7;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            text-shadow: 0 0 25px rgba(168,85,247,0.7);
+        }
+        footer {
+            text-align: center;
+            padding: 100px 40px;
+            position: relative;
+        }
+        .footer-content {
+            border-top: 3px solid rgba(245,158,11,0.4);
+            padding-top: 40px;
+            position: relative;
+        }
+        .footer-content::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ffd700, transparent);
+            box-shadow: 0 0 20px rgba(255,215,0,0.5);
+        }
+        .footer-text {
+            color: rgba(255,255,255,0.5);
+            font-size: 14px;
+            letter-spacing: 5px;
+            text-shadow: 0 0 20px rgba(168,85,247,0.4);
+        }
+        .footer-glow {
+            margin-top: 20px;
+            font-size: 12px;
+            color: rgba(168,85,247,0.6);
+            letter-spacing: 3px;
+            animation: footerGlow 3s ease-in-out infinite;
+        }
+        @keyframes footerGlow {
+            0%, 100% { opacity: 0.6; text-shadow: 0 0 10px rgba(168,85,247,0.4); }
+            50% { opacity: 1; text-shadow: 0 0 30px rgba(255,215,0,0.8), 0 0 50px rgba(168,85,247,0.5); }
+        }
+        @media (max-width: 1200px) {
+            .era { flex-direction: column; padding-left: 0; }
+            .era-card { margin-left: 0; margin-top: 30px; }
+            .era-node { position: static; margin-bottom: 20px; }
+            .era-line { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cosmic-bg">
+        <div class="nebula"></div>
+        <div class="stars-layer stars-1"></div>
+        <div class="stars-layer stars-2"></div>
+        <div class="stars-layer stars-3"></div>
+    </div>
+    <div class="tunnel-grid">
+        <div class="tunnel-lines"></div>
+    </div>
+    <div class="aurora"></div>
+    <div class="lightning"></div>
+    <div class="lightning lightning-2"></div>
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <header>
+        <span class="logo">⚡ EM LAB</span>
+        <a href="index.html" class="back-btn">◀ RETURN</a>
+    </header>
+
+    <main>
+        <div class="hero">
+            <div class="hero-crown">
+                <div class="crown-left">✦</div>
+                <div class="crown-center">👑</div>
+                <div class="crown-right">✦</div>
+            </div>
+            <h1 class="hero-title" id="heroTitle">
+                <span class="title-word">🏆</span>
+                <span class="title-word">NOBEL</span>
+                <span class="title-word">LAUREATES</span>
+                <span class="title-word">IN</span>
+                <span class="title-word">PHYSICS</span>
+            </h1>
+            <div class="hero-subtitle">
+                <span class="subtitle-part">THE</span>
+                <span class="subtitle-part">GREATEST</span>
+                <span class="subtitle-part">MINDS</span>
+                <span class="subtitle-part">IN</span>
+                <span class="subtitle-part">HISTORY</span>
+            </div>
+            <p class="hero-description">
+                从1901年伦琴发现X射线<br>
+                到2024年人工智能革命<br>
+                125年的辉煌史诗，人类智慧的不朽丰碑
+            </p>
+            <div class="hero-divider">
+                <span class="divider-star">★</span>
+                <span class="divider-line"></span>
+                <span class="divider-star">★</span>
+                <span class="divider-line"></span>
+                <span class="divider-star">★</span>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-number">123</div>
+                <div class="stat-label">颁发次数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">222</div>
+                <div class="stat-label">获奖科学家</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">125</div>
+                <div class="stat-label">年历史进程</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">∞</div>
+                <div class="stat-label">改变人类的力量</div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h2 class="section-title">CLASSICAL ERA</h2>
+            <div class="section-subtitle">经典电磁学奠基时期</div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1901</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1901</div>
+                <div class="era-laureates">Wilhelm C. Röntgen</div>
+                <div class="era-country">🇩🇪 GERMANY</div>
+                <div class="era-description">
+                    威廉·伦琴发现了X射线，这一发现不仅开创了医学影像学新纪元，也为电磁辐射的本质研究奠定了基础。X射线揭示了原子内部的奥秘，成为20世纪最重要的科学发现之一。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>X射线发现</h4>
+                        <p>发现了一种穿透力极强的新型电磁辐射</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>医学革命</h4>
+                        <p>开创了放射医学和医学影像学领域</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1902</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1902</div>
+                <div class="era-laureates">Hendrik A. Lorentz & Pieter Zeeman</div>
+                <div class="era-country">🇳🇱 NETHERLANDS</div>
+                <div class="era-description">
+                    洛伦兹的电子理论和塞曼效应（磁场对光谱线的分裂）深刻揭示了电磁相互作用的本质。洛伦兹变换为爱因斯坦相对论奠定了数学基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>电子理论</h4>
+                        <p>创立了经典电子论和洛伦兹力公式</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>塞曼效应</h4>
+                        <p>发现磁场对原子光谱线的分裂作用</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1903</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1903</div>
+                <div class="era-laureates">Henri Becquerel, Pierre & Marie Curie</div>
+                <div class="era-country">🇫🇷 FRANCE</div>
+                <div class="era-description">
+                    贝克勒尔发现了放射性现象，居里夫妇对放射性进行了系统研究并分离出镭和钋。他们的工作开创了核物理学的新纪元。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>放射性发现</h4>
+                        <p>发现铀的天然放射性</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>放射性元素</h4>
+                        <p>分离并研究镭和钋元素</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1904</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1904</div>
+                <div class="era-laureates">John William Strutt (Lord Rayleigh)</div>
+                <div class="era-country">🇬🇧 UNITED KINGDOM</div>
+                <div class="era-description">
+                    瑞利勋爵通过精确测量气体密度发现了氩元素，他的工作奠定了现代气体研究和大气成分分析的基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>氩的发现</h4>
+                        <p>通过密度测量发现惰性气体氩</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>声学研究</h4>
+                        <p>对声音传播和散射的开创性研究</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1905</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1905</div>
+                <div class="era-laureates">Philipp Lenard</div>
+                <div class="era-country">🇦🇹 / 🇩🇪 AUSTRIA/GERMANY</div>
+                <div class="era-description">
+                    勒纳德对阴极射线进行了深入研究，发现了光电效应的关键特性，为爱因斯坦的光子理论提供了重要实验依据。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>阴极射线</h4>
+                        <p>研究阴极射线的穿透特性</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>光电效应</h4>
+                        <p>发现光电效应的基本规律</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1906</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1906</div>
+                <div class="era-laureates">J.J. Thomson</div>
+                <div class="era-country">🇬🇧 UNITED KINGDOM</div>
+                <div class="era-description">
+                    汤姆逊通过阴极射线实验发现了电子，证明了原子的可分性，打破了原子是最小粒子的传统观念。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>电子发现</h4>
+                        <p>通过实验证实电子的存在</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>原子结构</h4>
+                        <p>提出葡萄干布丁原子模型</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1907</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1907</div>
+                <div class="era-laureates">Albert A. Michelson</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    迈克尔逊发明了精密的光学干涉仪，进行了著名的迈克尔逊-莫雷实验，为相对论的诞生提供了重要实验基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>光学测量</h4>
+                        <p>开发高精度光学干涉测量技术</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>光速测量</h4>
+                        <p>精确测定光速数值</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1908</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1908</div>
+                <div class="era-laureates">Gabriel Lippmann</div>
+                <div class="era-country">🇫🇷 FRANCE</div>
+                <div class="era-description">
+                    李普曼发明了彩色摄影的干涉法，利用光的干涉现象记录色彩，是现代全息技术的先驱，展示了电磁波干涉在实际应用中的巨大潜力。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>彩色摄影</h4>
+                        <p>利用光的干涉现象实现彩色摄影</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>光学技术</h4>
+                        <p>为全息术和三维成像奠定基础</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1910</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1910</div>
+                <div class="era-laureates">Johannes D. van der Waals</div>
+                <div class="era-country">🇳🇱 NETHERLANDS</div>
+                <div class="era-description">
+                    范德华提出了考虑分子间作用力的气体和液体状态方程，解释了气体的液化现象，为现代热力学和物质状态研究奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>范德华方程</h4>
+                        <p>描述气体和液体行为的状态方程</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>分子间力</h4>
+                        <p>揭示分子间弱相互作用</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1914</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1914</div>
+                <div class="era-laureates">Max von Laue</div>
+                <div class="era-country">🇩🇪 GERMANY</div>
+                <div class="era-description">
+                    劳厄发现了X射线在晶体中的衍射现象，证明了X射线的波动性和晶体的周期性结构，开创了X射线晶体学领域。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>X射线衍射</h4>
+                        <p>发现X射线在晶体中的衍射</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>晶体结构</h4>
+                        <p>开创晶体结构分析方法</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1915</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1915</div>
+                <div class="era-laureates">William H. Bragg & William L. Bragg</div>
+                <div class="era-country">🇬🇧 UNITED KINGDOM</div>
+                <div class="era-description">
+                    布拉格父子利用X射线衍射技术研究晶体结构，提出了布拉格定律，为晶体结构分析提供了强大工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>布拉格定律</h4>
+                        <p>定量描述X射线衍射条件</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>晶体分析</h4>
+                        <p>建立X射线晶体学方法</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1917</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1917</div>
+                <div class="era-laureates">Charles G. Barkla</div>
+                <div class="era-country">🇬🇧 UNITED KINGDOM</div>
+                <div class="era-description">
+                    巴克拉研究了X射线的散射和吸收，发现了元素的特征X射线光谱，为原子结构研究提供了重要工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>X射线散射</h4>
+                        <p>研究X射线与物质的相互作用</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>特征光谱</h4>
+                        <p>发现元素的特征X射线</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1911</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1911</div>
+                <div class="era-laureates">Wilhelm Wien</div>
+                <div class="era-country">🇩🇪 GERMANY</div>
+                <div class="era-description">
+                    维恩发现了热辐射定律，描述了黑体辐射的波长与温度的关系，为量子理论的发展提供了重要实验基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>热辐射定律</h4>
+                        <p>建立黑体辐射的位移定律</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>光谱研究</h4>
+                        <p>推动原子光谱学发展</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1912</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1912</div>
+                <div class="era-laureates">Niels Gustaf Dalén</div>
+                <div class="era-country">🇸🇪 SWEDEN</div>
+                <div class="era-description">
+                    达伦发明了用于灯塔的自动太阳阀，利用光电效应控制光源，是太阳能技术和自动控制的早期应用。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>光电控制</h4>
+                        <p>开发了光控自动调节装置</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>灯塔技术</h4>
+                        <p>提升了海上航行的安全性</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1913</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1913</div>
+                <div class="era-laureates">Heike Kamerlingh Onnes</div>
+                <div class="era-country">🇳🇱 NETHERLANDS</div>
+                <div class="era-description">
+                    昂内斯成功实现了氦的液化，开创了低温物理学领域，为超导现象的发现奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>氦液化</h4>
+                        <p>实现氦气的极低温液化</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>低温物理</h4>
+                        <p>开创低温物理学研究领域</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h2 class="section-title">QUANTUM ERA</h2>
+            <div class="section-subtitle">量子电磁学革命</div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1918</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1918</div>
+                <div class="era-laureates">Max K. E. L. Planck</div>
+                <div class="era-country">🇩🇪 GERMANY</div>
+                <div class="era-description">
+                    普朗克创立了量子理论，提出能量量子化假说，这一发现彻底改变了人类对电磁辐射和能量本质的理解，开启了量子时代。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>能量量子化</h4>
+                        <p>提出E = hν公式，量子理论诞生</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>黑体辐射</h4>
+                        <p>解决了紫外灾难问题</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1919</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1919</div>
+                <div class="era-laureates">Johannes Stark</div>
+                <div class="era-country">🇩🇪 GERMANY</div>
+                <div class="era-description">
+                    斯塔克发现了斯塔克效应，即电场对原子光谱线的分裂作用，为原子结构研究提供了重要工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>斯塔克效应</h4>
+                        <p>发现电场对光谱线的分裂</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>原子结构</h4>
+                        <p>深化对原子能级的理解</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1920</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1920</div>
+                <div class="era-laureates">Charles Guillaume</div>
+                <div class="era-country">🇨🇭 SWITZERLAND</div>
+                <div class="era-description">
+                    纪尧姆发现了镍钢合金的异常热膨胀特性，这种合金被广泛用于精密仪器制造，为计量学奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>镍钢合金</h4>
+                        <p>发现恒弹性合金材料</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>精密计量</h4>
+                        <p>推动精密仪器制造发展</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1921</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1921</div>
+                <div class="era-laureates">Albert Einstein</div>
+                <div class="era-country">🇩🇪 / 🇺🇸 GERMANY/USA</div>
+                <div class="era-description">
+                    爱因斯坦因光电效应的理论解释获奖，他提出光子概念，证明了光的波粒二象性，为量子电动力学打下了坚实基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>光子理论</h4>
+                        <p>解释了光电效应的量子本质</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>波粒二象性</h4>
+                        <p>揭示了光的双重性质</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1922</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1922</div>
+                <div class="era-laureates">Niels Bohr</div>
+                <div class="era-country">🇩🇰 DENMARK</div>
+                <div class="era-description">
+                    玻尔提出了原子结构的量子模型，解释了氢原子光谱，为量子力学的发展奠定了重要基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>玻尔模型</h4>
+                        <p>建立原子结构的量子化模型</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>对应原理</h4>
+                        <p>连接经典与量子力学</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1923</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1923</div>
+                <div class="era-laureates">Robert A. Millikan</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    密立根通过油滴实验精确测定了电子电荷，证明了电荷的量子化特性，为基本电荷研究奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>油滴实验</h4>
+                        <p>精确测量电子电荷值</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>电荷量子化</h4>
+                        <p>证明电荷的离散性</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1924</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1924</div>
+                <div class="era-laureates">Karl M.G. Siegbahn</div>
+                <div class="era-country">🇸🇪 SWEDEN</div>
+                <div class="era-description">
+                    西格班发展了X射线光谱学，精确测量了各种元素的X射线波长，为原子结构研究提供了重要数据。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>X射线光谱</h4>
+                        <p>精确测量元素的特征X射线</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>光谱仪器</h4>
+                        <p>开发高精度光谱测量设备</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1925</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1925</div>
+                <div class="era-laureates">James Franck & Gustav Hertz</div>
+                <div class="era-country">🇩🇪 GERMANY</div>
+                <div class="era-description">
+                    弗兰克和赫兹通过电子与原子碰撞实验，直接证明了原子能级的存在，验证了玻尔的量子理论。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>碰撞实验</h4>
+                        <p>实验证明原子能级量子化</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>量子跃迁</h4>
+                        <p>验证玻尔理论的正确性</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1926</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1926</div>
+                <div class="era-laureates">Jean B. Perrin</div>
+                <div class="era-country">🇫🇷 FRANCE</div>
+                <div class="era-description">
+                    佩兰通过布朗运动实验验证了分子的存在，精确测定了阿伏伽德罗常数，为原子理论提供了决定性证据。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>布朗运动</h4>
+                        <p>实验验证分子运动论</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>阿伏伽德罗常数</h4>
+                        <p>精确测定NA数值</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1927</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1927</div>
+                <div class="era-laureates">Arthur H. Compton & Charles T.R. Wilson</div>
+                <div class="era-country">🇺🇸 / 🇬🇧 USA/UK</div>
+                <div class="era-description">
+                    康普顿发现了康普顿效应，证明了光子的动量；威尔逊发明了云室，使粒子轨迹可视化。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>康普顿效应</h4>
+                        <p>证明光子具有动量</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>云室技术</h4>
+                        <p>发明粒子径迹探测方法</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1928</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1928</div>
+                <div class="era-laureates">Owen Richardson</div>
+                <div class="era-country">🇬🇧 UNITED KINGDOM</div>
+                <div class="era-description">
+                    理查森发现了热电子发射定律，描述了金属表面电子发射与温度的关系，为电子管和真空电子器件的发展奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>热电子发射</h4>
+                        <p>建立理查森定律</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>电子器件</h4>
+                        <p>推动真空电子技术发展</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1929</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1929</div>
+                <div class="era-laureates">Louis de Broglie</div>
+                <div class="era-country">🇫🇷 FRANCE</div>
+                <div class="era-description">
+                    德布罗意提出了物质波理论，认为所有粒子都具有波动性，为量子力学的发展开辟了新方向。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>物质波假说</h4>
+                        <p>提出粒子的波动性</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>德布罗意关系</h4>
+                        <p>建立波长与动量的联系</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1930</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1930</div>
+                <div class="era-laureates">C.V. Raman</div>
+                <div class="era-country">🇮🇳 INDIA</div>
+                <div class="era-description">
+                    拉曼发现了拉曼散射效应，即光通过介质时频率发生改变的现象，为分子结构分析提供了重要工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>拉曼效应</h4>
+                        <p>发现光的非弹性散射</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>光谱分析</h4>
+                        <p>建立分子结构光谱方法</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1932</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1932</div>
+                <div class="era-laureates">Werner K. Heisenberg</div>
+                <div class="era-country">🇩🇪 GERMANY</div>
+                <div class="era-description">
+                    海森堡创立量子力学，建立矩阵力学形式体系，其不确定性原理深刻改变了我们对电磁相互作用和测量本质的理解。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>矩阵力学</h4>
+                        <p>建立了量子力学的矩阵形式</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>不确定原理</h4>
+                        <p>发现了量子测量的根本限制</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1933</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1933</div>
+                <div class="era-laureates">Paul A. M. Dirac & Erwin Schrödinger</div>
+                <div class="era-country">🇬🇧 / 🇦🇹 UK/AUSTRIA</div>
+                <div class="era-description">
+                    薛定谔建立波动力学，狄拉克提出狄拉克方程并预言正电子。他们的工作为量子电动力学和量子场论开辟了道路。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>狄拉克方程</h4>
+                        <p>统一量子力学与狭义相对论</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>反物质预言</h4>
+                        <p>理论预言了正电子的存在</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1935</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1935</div>
+                <div class="era-laureates">James Chadwick</div>
+                <div class="era-country">🇬🇧 UNITED KINGDOM</div>
+                <div class="era-description">
+                    查德威克发现了中子，这一发现揭示了原子核的结构，为核物理学的发展开辟了道路，也为核能的利用奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>中子发现</h4>
+                        <p>证实中子的存在</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>核结构</h4>
+                        <p>揭示原子核的组成</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h2 class="section-title">TECHNOLOGY ERA</h2>
+            <div class="section-subtitle">技术应用革命时期</div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1909</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1909</div>
+                <div class="era-laureates">Guglielmo Marconi & Karl F. Braun</div>
+                <div class="era-country">🇮🇹 / 🇩🇪 ITALY/GERMANY</div>
+                <div class="era-description">
+                    马可尼开发了无线电报技术，布劳恩改进了阴极射线管。他们的发明开创了现代通信和电子显示技术的新纪元。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>无线电通信</h4>
+                        <p>实现了跨大西洋无线电信号传输</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>阴极射线管</h4>
+                        <p>为电视和显示技术奠定基础</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1936</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1936</div>
+                <div class="era-laureates">Victor Hess & Carl Anderson</div>
+                <div class="era-country">🇦🇹 / 🇺🇸 AUSTRIA/USA</div>
+                <div class="era-description">
+                    赫斯发现了宇宙射线，安德森发现了正电子。他们的工作为粒子物理学和宇宙线研究奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>宇宙射线</h4>
+                        <p>发现来自太空的高能粒子辐射</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>正电子发现</h4>
+                        <p>实验证实反物质的存在</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1937</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1937</div>
+                <div class="era-laureates">Clinton Davisson & George P. Thomson</div>
+                <div class="era-country">🇺🇸 / 🇬🇧 USA/UK</div>
+                <div class="era-description">
+                    戴维森和汤姆逊通过电子衍射实验证实了德布罗意的物质波假说，证明了电子的波动性。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>电子衍射</h4>
+                        <p>实验验证电子的波动性</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>物质波理论</h4>
+                        <p>证实德布罗意假说</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1938</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1938</div>
+                <div class="era-laureates">Enrico Fermi</div>
+                <div class="era-country">🇮🇹 / 🇺🇸 ITALY/USA</div>
+                <div class="era-description">
+                    费米通过中子辐照实验产生了新元素，开创了核反应研究的新领域，为核裂变和核能利用奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>中子辐照</h4>
+                        <p>通过中子轰击产生新元素</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>核反应</h4>
+                        <p>推动核物理学发展</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1939</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1939</div>
+                <div class="era-laureates">Ernest O. Lawrence</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    劳伦斯发明了回旋加速器，这一设备能够加速带电粒子到高能状态，为核物理研究提供了强大工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>回旋加速器</h4>
+                        <p>发明粒子加速设备</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>核物理研究</h4>
+                        <p>推动原子核结构研究</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1943</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1943</div>
+                <div class="era-laureates">Otto Stern</div>
+                <div class="era-country">🇩🇪 / 🇺🇸 GERMANY/USA</div>
+                <div class="era-description">
+                    斯特恩开发了分子束方法，精确测量了质子和中子的磁矩，为原子物理和核物理研究提供了重要工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>分子束方法</h4>
+                        <p>开发分子束实验技术</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>磁矩测量</h4>
+                        <p>精确测量粒子磁矩</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1944</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1944</div>
+                <div class="era-laureates">Isidor I. Rabi</div>
+                <div class="era-country">🇵🇱 / 🇺🇸 POLAND/USA</div>
+                <div class="era-description">
+                    拉比发明了分子束磁共振技术，开创了磁共振领域，为后来的核磁共振成像（MRI）奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>分子束磁共振</h4>
+                        <p>开创磁共振研究方法</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>精密测量</h4>
+                        <p>实现原子磁矩的精确测量</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1945</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1945</div>
+                <div class="era-laureates">Wolfgang Pauli</div>
+                <div class="era-country">🇦🇹 / 🇨🇭 AUSTRIA/SWITZERLAND</div>
+                <div class="era-description">
+                    泡利提出了泡利不相容原理，即每个量子态最多只能容纳一个电子，这一原理是理解原子结构和元素周期表的关键。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>不相容原理</h4>
+                        <p>建立电子排布规则</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>原子结构</h4>
+                        <p>解释元素周期律</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1946</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1946</div>
+                <div class="era-laureates">Percy Bridgman</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    布里奇曼在高压物理领域做出了开创性贡献，开发了产生极高压力的技术，研究了物质在高压下的性质。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>高压物理</h4>
+                        <p>开发高压实验技术</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>物质相变</h4>
+                        <p>研究高压下物质性质</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1947</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1947</div>
+                <div class="era-laureates">Edward V. Appleton</div>
+                <div class="era-country">🇬🇧 UNITED KINGDOM</div>
+                <div class="era-description">
+                    阿普尔顿通过研究电离层反射无线电波，证明了电离层的存在，为无线电通信奠定了理论基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>电离层研究</h4>
+                        <p>发现F层和E层结构</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>无线电通信</h4>
+                        <p>奠定远距离通信理论</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1948</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1948</div>
+                <div class="era-laureates">Patrick Blackett</div>
+                <div class="era-country">🇬🇧 UNITED KINGDOM</div>
+                <div class="era-description">
+                    布莱克特在核物理和宇宙射线领域做出了重要贡献，开发了云室技术并用于研究宇宙射线粒子。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>核物理</h4>
+                        <p>研究原子核反应</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>宇宙射线</h4>
+                        <p>探索高能宇宙粒子</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1949</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1949</div>
+                <div class="era-laureates">Hideki Yukawa</div>
+                <div class="era-country">🇯🇵 JAPAN</div>
+                <div class="era-description">
+                    汤川秀树提出了介子理论，预言了介子的存在，解释了核力的本质，开创了粒子物理学的新领域。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>介子理论</h4>
+                        <p>预言介子的存在</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>核力</h4>
+                        <p>解释强相互作用</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1950</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1950</div>
+                <div class="era-laureates">Cecil F. Powell</div>
+                <div class="era-country">🇬🇧 UNITED KINGDOM</div>
+                <div class="era-description">
+                    鲍威尔开发了核乳胶技术，能够记录高能粒子的径迹，为粒子物理学研究提供了重要工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>核乳胶技术</h4>
+                        <p>开发粒子径迹记录方法</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>π介子发现</h4>
+                        <p>确认π介子的存在</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1951</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1951</div>
+                <div class="era-laureates">John Cockcroft & Ernest Walton</div>
+                <div class="era-country">🇬🇧 UNITED KINGDOM</div>
+                <div class="era-description">
+                    考克饶夫和沃尔顿实现了人工核嬗变，通过加速质子轰击锂原子核，首次实现了人工核反应，为核能利用开辟了道路。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>人工核嬗变</h4>
+                        <p>实现第一个人工核反应</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>粒子加速</h4>
+                        <p>开发高压加速技术</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1952</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1952</div>
+                <div class="era-laureates">Felix Bloch & Edward M. Purcell</div>
+                <div class="era-country">🇨🇭 / 🇺🇸 SWITZERLAND/USA</div>
+                <div class="era-description">
+                    布洛赫和珀塞尔独立发现了核磁共振现象，这一发现为医学影像和化学分析带来了革命性技术。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>核磁共振</h4>
+                        <p>发现物质的核磁共振现象</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>分子结构分析</h4>
+                        <p>建立NMR光谱分析方法</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1953</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1953</div>
+                <div class="era-laureates">Frits Zernike</div>
+                <div class="era-country">🇳🇱 NETHERLANDS</div>
+                <div class="era-description">
+                    泽尼克发明了相衬显微镜，能够观察透明物体的细节，为生物医学研究提供了重要工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>相衬显微镜</h4>
+                        <p>发明相位对比成像技术</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>生物医学</h4>
+                        <p>推动细胞生物学研究</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1954</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1954</div>
+                <div class="era-laureates">Max Born & Walther Bothe</div>
+                <div class="era-country">🇩🇪 GERMANY</div>
+                <div class="era-description">
+                    玻恩对量子力学的统计解释做出了贡献，博特开发了粒子探测技术，他们的工作推动了量子理论和实验物理的发展。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>量子力学</h4>
+                        <p>建立波函数的统计解释</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>粒子探测</h4>
+                        <p>开发符合计数技术</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1955</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1955</div>
+                <div class="era-laureates">Willis E. Lamb & Polykarp Kusch</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    兰姆发现了氢原子光谱的兰姆位移，库什精确测量了电子的磁矩，他们的工作验证了量子电动力学的准确性。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>兰姆位移</h4>
+                        <p>发现氢原子能级的微小偏移</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>电子磁矩</h4>
+                        <p>精确测量电子g因子</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1957</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1957</div>
+                <div class="era-laureates">Chen-Ning Yang & Tsung-Dao Lee</div>
+                <div class="era-country">🇨🇳 CHINA</div>
+                <div class="era-description">
+                    杨振宁和李政道发现了弱相互作用中的宇称不守恒，这一发现震惊了物理学界，改变了人们对对称性的理解。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>宇称不守恒</h4>
+                        <p>发现弱相互作用对称性破缺</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>粒子物理</h4>
+                        <p>推动弱相互作用研究</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1958</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1958</div>
+                <div class="era-laureates">Pavel Cherenkov, Ilya Frank, Igor Tamm</div>
+                <div class="era-country">🇷🇺 USSR</div>
+                <div class="era-description">
+                    切仑科夫发现了切仑科夫辐射，弗兰克和塔姆给出了理论解释，这一现象在粒子探测器中得到广泛应用。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>切仑科夫辐射</h4>
+                        <p>发现超光速粒子的发光现象</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>辐射理论</h4>
+                        <p>建立切仑科夫辐射的理论解释</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1959</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1959</div>
+                <div class="era-laureates">Emilio Segrè & Owen Chamberlain</div>
+                <div class="era-country">🇮🇹 / 🇺🇸 ITALY/USA</div>
+                <div class="era-description">
+                    塞格雷和张伯伦发现了反质子，证实了反物质的存在，为粒子物理学研究开辟了新方向。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>反质子发现</h4>
+                        <p>实验证实反质子存在</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>反物质研究</h4>
+                        <p>推动反物质物理发展</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1960</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1960</div>
+                <div class="era-laureates">Donald A. Glaser</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    格拉泽发明了气泡室，这一设备能够可视化高能粒子的轨迹，为粒子物理学研究提供了重要工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>气泡室</h4>
+                        <p>发明粒子径迹可视化设备</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>粒子探测</h4>
+                        <p>推动高能物理实验发展</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1961</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1961</div>
+                <div class="era-laureates">Robert Hofstadter & Rudolf Mössbauer</div>
+                <div class="era-country">🇺🇸 / 🇩🇪 USA/GERMANY</div>
+                <div class="era-description">
+                    霍夫施塔特研究了原子核的结构，穆斯堡尔发现了无反冲γ射线共振吸收效应，他们的工作推动了核物理研究。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>核结构</h4>
+                        <p>研究原子核内部结构</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>穆斯堡尔效应</h4>
+                        <p>发现γ射线共振吸收</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1962</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1962</div>
+                <div class="era-laureates">Lev Landau</div>
+                <div class="era-country">🇷🇺 USSR</div>
+                <div class="era-description">
+                    朗道对凝聚态物理做出了开创性贡献，包括液氦的超流理论和费米液体理论，为理解物质的宏观量子现象奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>凝聚态物理</h4>
+                        <p>建立液氦超流理论</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>费米液体理论</h4>
+                        <p>描述强相互作用费米子系统</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1963</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1963</div>
+                <div class="era-laureates">Eugene Wigner, Maria Goeppert-Mayer, J. Hans D. Jensen</div>
+                <div class="era-country">🇺🇸 / 🇩🇪 USA/GERMANY</div>
+                <div class="era-description">
+                    维格纳对原子核理论做出贡献，迈耶和延森提出了原子核壳层模型，解释了原子核的稳定性和结构。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>核壳层模型</h4>
+                        <p>建立原子核结构模型</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>核稳定性</h4>
+                        <p>解释幻数现象</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1965</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1965</div>
+                <div class="era-laureates">Richard Feynman, Julian Schwinger, Sin-Itiro Tomonaga</div>
+                <div class="era-country">🇺🇸 / 🇯🇵 USA/JAPAN</div>
+                <div class="era-description">
+                    费曼、施温格和朝永振一郎独立建立了量子电动力学的重整化理论，精确描述了光与物质的相互作用。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>量子电动力学</h4>
+                        <p>建立电磁场的量子理论</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>重整化方法</h4>
+                        <p>解决量子场论的发散问题</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1966</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1966</div>
+                <div class="era-laureates">Alfred Kastler</div>
+                <div class="era-country">🇫🇷 FRANCE</div>
+                <div class="era-description">
+                    卡斯特勒发明了光抽运技术，能够将原子激发到特定的量子态，为激光技术和精密测量奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>光抽运技术</h4>
+                        <p>开发光泵浦原子方法</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>激光物理</h4>
+                        <p>推动激光技术发展</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1967</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1967</div>
+                <div class="era-laureates">Hans Bethe</div>
+                <div class="era-country">🇩🇪 / 🇺🇸 GERMANY/USA</div>
+                <div class="era-description">
+                    贝特提出了恒星能量产生的理论，解释了恒星内部通过核聚变释放能量的机制。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>恒星能量</h4>
+                        <p>建立恒星核合成理论</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>天体物理</h4>
+                        <p>解释太阳能源机制</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1968</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1968</div>
+                <div class="era-laureates">Luis Alvarez</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    阿尔瓦雷斯在粒子物理和宇宙学领域做出了重要贡献，包括发现共振态粒子和提出恐龙灭绝的小行星撞击理论。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>粒子物理</h4>
+                        <p>发现共振态粒子</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>宇宙学</h4>
+                        <p>提出小行星撞击假说</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1969</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1969</div>
+                <div class="era-laureates">Murray Gell-Mann</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    盖尔曼提出了夸克模型，认为强子是由夸克组成的，这一模型成为粒子物理学标准模型的基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>夸克模型</h4>
+                        <p>建立强子结构理论</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>粒子分类</h4>
+                        <p>提出八重态分类法</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1970</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1970</div>
+                <div class="era-laureates">Hannes Alfvén & Louis Néel</div>
+                <div class="era-country">🇸🇪 / 🇫🇷 SWEDEN/FRANCE</div>
+                <div class="era-description">
+                    阿尔文创立了磁流体力学，奈尔研究了固体磁性，他们的工作在等离子体物理和材料科学领域具有重要意义。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>磁流体力学</h4>
+                        <p>研究等离子体与磁场相互作用</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>固体磁性</h4>
+                        <p>解释铁磁体行为</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1971</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1971</div>
+                <div class="era-laureates">Dennis Gabor</div>
+                <div class="era-country">🇭🇺 / 🇬🇧 HUNGARY/UK</div>
+                <div class="era-description">
+                    伽博发明了全息术，利用光的干涉记录三维图像，为三维成像和信息存储开辟了新领域。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>全息术</h4>
+                        <p>发明三维成像技术</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>光学存储</h4>
+                        <p>开创高密度信息存储方法</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1956</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1956</div>
+                <div class="era-laureates">John Bardeen, Walter H. Brattain, William Shockley</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    巴丁、布拉顿和肖克利发明晶体管，这一发明引发了电子学革命，从巨型计算机到智能手机，晶体管改变了整个世界。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>晶体管发明</h4>
+                        <p>开启了半导体电子时代</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>固态电子</h4>
+                        <p>奠定了现代计算机技术基础</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1964</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1964</div>
+                <div class="era-laureates">Charles H. Townes, Nikolay G. Basov, Alexander M. Prokhorov</div>
+                <div class="era-country">🇺🇸 / 🇷🇺 USA/USSR</div>
+                <div class="era-description">
+                    汤斯、巴索夫和普罗霍罗夫创立了量子电子学，开发了微波激射器（Maser）和激光器（Laser）。激光技术从医疗到通信无所不在。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>激光技术</h4>
+                        <p>发明了光的受激辐射放大器</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>量子电子学</h4>
+                        <p>开创了相干辐射研究领域</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1972</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1972</div>
+                <div class="era-laureates">John Bardeen, Leon Cooper, Robert Schrieffer</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    巴丁、库珀和施里弗提出了BCS超导理论，解释了常规超导体的零电阻现象，为超导技术的应用奠定了理论基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>BCS理论</h4>
+                        <p>解释超导电性的微观机制</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>库珀对</h4>
+                        <p>提出电子配对的物理图像</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1973</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1973</div>
+                <div class="era-laureates">Leo Esaki, Ivar Giaever, Brian Josephson</div>
+                <div class="era-country">🇯🇵 / 🇳🇴 / 🇬🇧 JAPAN/NORWAY/UK</div>
+                <div class="era-description">
+                    江崎玲於奈发现隧道二极管，贾埃弗发现超导体隧道效应，约瑟夫森预言了约瑟夫森效应，开创了超导电子学领域。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>隧道效应</h4>
+                        <p>研究电子的量子隧穿现象</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>约瑟夫森结</h4>
+                        <p>预言超导结的量子效应</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1974</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1974</div>
+                <div class="era-laureates">Martin Ryle & Antony Hewish</div>
+                <div class="era-country">🇬🇧 UNITED KINGDOM</div>
+                <div class="era-description">
+                    赖尔和休伊什在射电天文学领域做出了重要贡献，赖尔开发了综合孔径射电望远镜，休伊什发现了脉冲星。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>射电天文学</h4>
+                        <p>开发综合孔径技术</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>脉冲星</h4>
+                        <p>发现脉冲星</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1975</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1975</div>
+                <div class="era-laureates">Aage Bohr, Ben Mottelson, James Rainwater</div>
+                <div class="era-country">🇩🇰 / 🇺🇸 DENMARK/USA</div>
+                <div class="era-description">
+                    玻尔、莫特森和雷恩沃特提出了原子核的集体模型，解释了原子核的形状和转动特性，深化了对核结构的理解。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>原子核结构</h4>
+                        <p>提出原子核集体模型</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>核转动</h4>
+                        <p>解释原子核的转动光谱</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1976</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1976</div>
+                <div class="era-laureates">Burton Richter & Samuel Ting</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    里克特和丁肇中独立发现了J/ψ粒子，证实了粲夸克的存在，为粒子物理学标准模型提供了重要证据。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>J/ψ粒子</h4>
+                        <p>发现新的介子共振态</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>粲夸克</h4>
+                        <p>证实粲夸克存在</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1977</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1977</div>
+                <div class="era-laureates">Philip Anderson, Nevill Mott, John Van Vleck</div>
+                <div class="era-country">🇺🇸 / 🇬🇧 USA/UK</div>
+                <div class="era-description">
+                    安德森、莫特和范弗莱克在凝聚态物理领域做出了开创性贡献，研究了电子在固体中的行为。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>凝聚态物理</h4>
+                        <p>研究电子在固体中的行为</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>磁性理论</h4>
+                        <p>解释物质的磁性</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1978</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1978</div>
+                <div class="era-laureates">Peter Kapitza, Arno Penzias, Robert Wilson</div>
+                <div class="era-country">🇷🇺 / 🇺🇸 USSR/USA</div>
+                <div class="era-description">
+                    卡皮查在低温物理领域做出贡献，彭齐亚斯和威尔逊发现了宇宙微波背景辐射，为大爆炸理论提供了重要证据。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>低温物理</h4>
+                        <p>研究低温下物质性质</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>宇宙微波背景</h4>
+                        <p>发现宇宙背景辐射</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1980</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1980</div>
+                <div class="era-laureates">James Cronin & Val Fitch</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    克罗宁和费奇发现了CP对称性破缺，这一发现揭示了粒子物理中的基本不对称性，对理解宇宙演化具有重要意义。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>CP破坏</h4>
+                        <p>发现电荷共轭宇称对称性破缺</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>粒子物理</h4>
+                        <p>深化对弱相互作用的理解</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1981</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1981</div>
+                <div class="era-laureates">Nicolaas Bloembergen, Arthur Schawlow, Kai Siegbahn</div>
+                <div class="era-country">🇳🇱 / 🇺🇸 / 🇸🇪 NETHERLANDS/USA/SWEDEN</div>
+                <div class="era-description">
+                    布洛姆伯根和肖洛在激光光谱学方面做出贡献，西格班发展了高分辨率电子能谱学，推动了原子分子研究。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>激光光谱学</h4>
+                        <p>开发高分辨率光谱技术</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>电子能谱</h4>
+                        <p>精确测量电子结合能</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1982</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1982</div>
+                <div class="era-laureates">Kenneth Wilson</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    威尔逊提出了重整化群理论，为理解不同尺度下的物理现象提供了统一框架，在凝聚态物理和粒子物理中具有重要应用。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>重整化群</h4>
+                        <p>建立尺度变换理论</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>临界现象</h4>
+                        <p>解释相变行为</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1983</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1983</div>
+                <div class="era-laureates">Subrahmanyan Chandrasekhar & William Fowler</div>
+                <div class="era-country">🇮🇳 / 🇺🇸 INDIA/USA</div>
+                <div class="era-description">
+                    钱德拉塞卡研究了恒星结构和演化，福勒研究了恒星核合成，他们的工作揭示了恒星生命循环的奥秘。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>恒星演化</h4>
+                        <p>建立恒星结构理论</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>核合成</h4>
+                        <p>解释元素形成</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1984</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1984</div>
+                <div class="era-laureates">Carlo Rubbia & Simon van der Meer</div>
+                <div class="era-country">🇮🇹 / 🇳🇱 ITALY/NETHERLANDS</div>
+                <div class="era-description">
+                    卢比亚和范德米尔发现了W和Z玻色子，证实了电弱统一理论的正确性，为粒子物理学标准模型提供了重要支持。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>W/Z玻色子</h4>
+                        <p>发现中间玻色子</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>加速器技术</h4>
+                        <p>开发粒子加速方法</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1985</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1985</div>
+                <div class="era-laureates">Klaus von Klitzing</div>
+                <div class="era-country">🇩🇪 GERMANY</div>
+                <div class="era-description">
+                    冯·克利青发现了量子霍尔效应，这一发现揭示了二维电子气的量子特性，为凝聚态物理研究开辟了新方向。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>量子霍尔效应</h4>
+                        <p>发现电阻的量子化现象</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>二维电子气</h4>
+                        <p>研究受限电子系统</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1986</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1986</div>
+                <div class="era-laureates">Ernst Ruska, Gerd Binnig, Heinrich Rohrer</div>
+                <div class="era-country">🇩🇪 GERMANY</div>
+                <div class="era-description">
+                    鲁斯卡发明了电子显微镜，宾尼希和罗雷尔发明了扫描隧道显微镜，这些工具使人类能够观察原子级结构。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>电子显微镜</h4>
+                        <p>实现高分辨率显微成像</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>扫描隧道显微镜</h4>
+                        <p>观察原子级表面结构</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1987</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1987</div>
+                <div class="era-laureates">Johannes Bednorz & Arthur Müller</div>
+                <div class="era-country">🇩🇪 / 🇨🇭 GERMANY/SWITZERLAND</div>
+                <div class="era-description">
+                    贝德诺尔茨和穆勒发现了高温超导材料，突破了液氮温度的障碍，为超导技术的广泛应用带来希望。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>高温超导</h4>
+                        <p>发现铜氧化物超导体</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>超导材料</h4>
+                        <p>推动超导应用研究</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1988</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1988</div>
+                <div class="era-laureates">Leon Lederman, Melvin Schwartz, Jack Steinberger</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    莱德曼、施瓦茨和斯坦伯格通过实验发现了μ中微子，证实了中微子有不同类型，为粒子物理研究开辟了新方向。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>μ中微子</h4>
+                        <p>发现第二种中微子</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>中微子振荡</h4>
+                        <p>推动中微子物理发展</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1989</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1989</div>
+                <div class="era-laureates">Norman Ramsey, Hans Dehmelt, Wolfgang Paul</div>
+                <div class="era-country">🇺🇸 / 🇩🇪 USA/GERMANY</div>
+                <div class="era-description">
+                    拉姆齐开发了分离振荡场方法用于原子钟，德梅尔特和保罗开发了离子阱技术，实现了对单个离子的囚禁和操控。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>原子钟</h4>
+                        <p>开发高精度时间测量技术</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>离子阱</h4>
+                        <p>实现离子的囚禁和操控</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1979</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1979</div>
+                <div class="era-laureates">Sheldon L. Glashow, Abdus Salam, Steven Weinberg</div>
+                <div class="era-country">🇺🇸 / 🇵🇰 USA/PAKISTAN</div>
+                <div class="era-description">
+                    格拉肖、萨拉姆和温伯格统一了电磁相互作用和弱相互作用，提出电弱统一理论，这是继麦克斯韦后的又一次伟大统一。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>电弱统一</h4>
+                        <p>统一了电磁力和弱核力</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>规范理论</h4>
+                        <p>建立了标准模型的核心框架</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1990</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1990</div>
+                <div class="era-laureates">Jerome Friedman, Henry Kendall, Richard Taylor</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    弗里德曼、肯德尔和泰勒通过实验验证了夸克的存在，为粒子物理学标准模型提供了重要证据。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>夸克验证</h4>
+                        <p>实验证实夸克存在</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>深度非弹性散射</h4>
+                        <p>研究质子内部结构</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1991</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1991</div>
+                <div class="era-laureates">Pierre-Gilles de Gennes</div>
+                <div class="era-country">🇫🇷 FRANCE</div>
+                <div class="era-description">
+                    德热纳在软物质物理领域做出了开创性贡献，研究了液晶、聚合物等复杂流体的行为。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>软物质物理</h4>
+                        <p>研究复杂流体行为</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>液晶</h4>
+                        <p>解释液晶相行为</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1992</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1992</div>
+                <div class="era-laureates">Georges Charpak</div>
+                <div class="era-country">🇵🇱 / 🇫🇷 POLAND/FRANCE</div>
+                <div class="era-description">
+                    沙尔帕克发明了多丝正比室，极大地提高了粒子探测器的精度和效率，为粒子物理实验提供了重要工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>多丝正比室</h4>
+                        <p>发明粒子探测设备</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>粒子追踪</h4>
+                        <p>提高粒子探测精度</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1993</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1993</div>
+                <div class="era-laureates">Russell Hulse & Joseph Taylor</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    赫尔塞和泰勒发现了脉冲双星，通过观测其轨道衰减间接验证了引力波的存在，为爱因斯坦广义相对论提供了重要证据。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>脉冲双星</h4>
+                        <p>发现脉冲星双星系统</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>引力波验证</h4>
+                        <p>间接证实引力波</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1994</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1994</div>
+                <div class="era-laureates">Bertram Brockhouse & Clifford Shull</div>
+                <div class="era-country">🇨🇦 / 🇺🇸 CANADA/USA</div>
+                <div class="era-description">
+                    布罗克豪斯和舒尔在中子散射技术领域做出了重要贡献，为研究物质结构提供了强大工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>中子散射</h4>
+                        <p>开发中子衍射技术</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>物质结构</h4>
+                        <p>研究材料微观结构</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1995</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1995</div>
+                <div class="era-laureates">Martin Perl & Frederick Reines</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    珀尔发现了τ轻子，莱因斯探测到了中微子，他们的工作为粒子物理研究做出了重要贡献。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>τ轻子</h4>
+                        <p>发现第三种轻子</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>中微子探测</h4>
+                        <p>实验证实中微子存在</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1996</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1996</div>
+                <div class="era-laureates">David Lee, Douglas Osheroff, Robert Richardson</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    李、奥谢罗夫和理查森发现了氦-3的超流现象，揭示了量子流体的新特性。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>氦-3超流</h4>
+                        <p>发现量子流体现象</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>低温物理</h4>
+                        <p>研究极低温物质性质</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h2 class="section-title">MODERN ERA</h2>
+            <div class="section-subtitle">现代量子信息时代</div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1997</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1997</div>
+                <div class="era-laureates">Steven Chu, Claude Cohen-Tannoudji, William Phillips</div>
+                <div class="era-country">🇺🇸 / 🇫🇷 USA/FRANCE</div>
+                <div class="era-description">
+                    朱棣文、科恩-塔诺季和菲利普斯开发了激光冷却和捕获原子的方法，能够将原子冷却到接近绝对零度，为精密测量和量子信息研究提供了新工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>激光冷却</h4>
+                        <p>实现原子的极低温冷却</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>原子捕获</h4>
+                        <p>开发磁光阱技术</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1998</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1998</div>
+                <div class="era-laureates">Robert Laughlin, Horst Störmer, Daniel Tsui</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    劳克林、施特默和崔琦发现了分数量子霍尔效应，揭示了二维电子气在强磁场下的奇异量子行为，为凝聚态物理开辟了新领域。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>分数量子霍尔效应</h4>
+                        <p>发现分数化的量子霍尔态</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>复合费米子</h4>
+                        <p>解释分数霍尔效应的理论框架</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">1999</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">1999</div>
+                <div class="era-laureates">Gerard 't Hooft & Martinus Veltman</div>
+                <div class="era-country">🇳🇱 NETHERLANDS</div>
+                <div class="era-description">
+                    特霍夫特和韦尔特曼在量子场论重整化方面做出了重要贡献，为粒子物理学标准模型奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>量子场论</h4>
+                        <p>建立规范理论重整化方法</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>标准模型</h4>
+                        <p>完善粒子物理理论框架</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2000</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2000</div>
+                <div class="era-laureates">Jack Kilby, Zhores Alferov, Herbert Kroemer</div>
+                <div class="era-country">🇺🇸 / 🇷🇺 / 🇩🇪 USA/RUSSIA/GERMANY</div>
+                <div class="era-description">
+                    基尔比发明了集成电路，阿尔费罗夫和克罗默开发了异质结半导体技术，为现代电子设备奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>集成电路</h4>
+                        <p>发明集成电路芯片</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>半导体</h4>
+                        <p>推动半导体技术发展</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2001</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2001</div>
+                <div class="era-laureates">Eric Cornell, Carl Wieman, Wolfgang Ketterle</div>
+                <div class="era-country">🇺🇸 / 🇩🇪 USA/GERMANY</div>
+                <div class="era-description">
+                    康奈尔、维曼和克特勒实现了玻色-爱因斯坦凝聚，这是物质的一种新状态，大量原子在极低温度下凝聚到同一个量子态。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>玻色-爱因斯坦凝聚</h4>
+                        <p>实现物质的量子简并态</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>量子模拟</h4>
+                        <p>利用BEC模拟量子系统</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2002</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2002</div>
+                <div class="era-laureates">Raymond Davis Jr., Masatoshi Koshiba, Riccardo Giacconi</div>
+                <div class="era-country">🇺🇸 / 🇯🇵 / 🇮🇹 USA/JAPAN/ITALY</div>
+                <div class="era-description">
+                    戴维斯和小柴昌俊在中微子天文学方面做出贡献，贾科尼开创了X射线天文学，他们的工作开创了观测宇宙的新窗口。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>中微子天文学</h4>
+                        <p>探测太阳中微子</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>X射线天文学</h4>
+                        <p>开创X射线观测</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2003</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2003</div>
+                <div class="era-laureates">Alexei Abrikosov, Vitaly Ginzburg, Anthony Leggett</div>
+                <div class="era-country">🇷🇺 / 🇬🇧 RUSSIA/UK</div>
+                <div class="era-description">
+                    阿布里科索夫、金兹堡和莱格特在超导和超流理论方面做出了开创性贡献，深化了对量子凝聚现象的理解。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>超导理论</h4>
+                        <p>建立超导微观理论</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>超流理论</h4>
+                        <p>解释量子流体行为</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2004</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2004</div>
+                <div class="era-laureates">David Gross, David Politzer, Frank Wilczek</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    格罗斯、波利策和威尔切克发现了量子色动力学的渐近自由特性，为强相互作用理论奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>渐近自由</h4>
+                        <p>发现强相互作用特性</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>量子色动力学</h4>
+                        <p>完善强相互作用理论</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2005</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2005</div>
+                <div class="era-laureates">John Hall & Theodor Hänsch</div>
+                <div class="era-country">🇺🇸 / 🇩🇪 USA/GERMANY</div>
+                <div class="era-description">
+                    霍尔和汉施开发了光学频率梳技术，极大地提高了光频率测量的精度，为精密光谱学和原子钟带来革命性进展。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>光学频率梳</h4>
+                        <p>开发高精度频率测量技术</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>精密光谱</h4>
+                        <p>实现超高分辨率光谱测量</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2006</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2006</div>
+                <div class="era-laureates">John Mather & George Smoot</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    马瑟和斯穆特通过COBE卫星测量了宇宙微波背景辐射的微小温度涨落，为宇宙大爆炸理论提供了重要证据。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>宇宙微波背景</h4>
+                        <p>测量背景辐射涨落</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>宇宙学</h4>
+                        <p>支持大爆炸理论</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2007</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2007</div>
+                <div class="era-laureates">Albert Fert & Peter Grünberg</div>
+                <div class="era-country">🇫🇷 / 🇩🇪 FRANCE/GERMANY</div>
+                <div class="era-description">
+                    费尔和格林贝格发现了巨磁阻效应，这一发现使得硬盘驱动器的存储密度得到了极大提升，推动了信息技术的发展。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>巨磁阻效应</h4>
+                        <p>发现磁性多层膜的电阻变化</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>磁存储</h4>
+                        <p>推动硬盘存储技术进步</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2008</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2008</div>
+                <div class="era-laureates">Yoichiro Nambu, Makoto Kobayashi, Toshihide Maskawa</div>
+                <div class="era-country">🇯🇵 JAPAN</div>
+                <div class="era-description">
+                    南部阳一郎发现了自发对称性破缺机制，小林诚和益川敏英解释了CP破坏的起源，为粒子物理标准模型做出了重要贡献。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>自发对称性破缺</h4>
+                        <p>建立对称性破缺理论</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>CP破坏</h4>
+                        <p>解释CP对称性破缺</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2009</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2009</div>
+                <div class="era-laureates">Charles Kao, Willard Boyle, George Smith</div>
+                <div class="era-country">🇭🇰 / 🇺🇸 HONG KONG/USA</div>
+                <div class="era-description">
+                    高锟在光纤通信领域做出开创性贡献，博伊尔和史密斯发明了电荷耦合器件（CCD），为数字成像和光纤通信奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>光纤通信</h4>
+                        <p>推动光导纤维通信技术</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>CCD传感器</h4>
+                        <p>发明数字成像器件</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2010</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2010</div>
+                <div class="era-laureates">Andre Geim & Konstantin Novoselov</div>
+                <div class="era-country">🇷🇺 / 🇬🇧 RUSSIA/UK</div>
+                <div class="era-description">
+                    海姆和诺沃肖洛夫成功分离并研究了石墨烯，这是一种由单层碳原子组成的二维材料，具有优异的电学和力学性能。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>石墨烯</h4>
+                        <p>分离并研究二维碳材料</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>二维材料</h4>
+                        <p>开创二维材料研究领域</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2011</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2011</div>
+                <div class="era-laureates">Saul Perlmutter, Brian Schmidt, Adam Riess</div>
+                <div class="era-country">🇺🇸 USA</div>
+                <div class="era-description">
+                    珀尔马特、施密特和里斯通过观测超新星发现了宇宙正在加速膨胀，这一发现揭示了宇宙中存在暗能量。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>宇宙加速膨胀</h4>
+                        <p>发现宇宙膨胀加速</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>暗能量</h4>
+                        <p>揭示暗能量存在</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2013</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2013</div>
+                <div class="era-laureates">François Englert & Peter Higgs</div>
+                <div class="era-country">🇧🇪 / 🇬🇧 BELGIUM/UK</div>
+                <div class="era-description">
+                    恩格勒和希格斯理论预言了希格斯玻色子的存在，这一粒子被称为"上帝粒子"，是粒子物理学标准模型的最后一块拼图。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>希格斯机制</h4>
+                        <p>提出对称性破缺机制</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>希格斯玻色子</h4>
+                        <p>理论预言希格斯粒子</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2014</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2014</div>
+                <div class="era-laureates">Isamu Akasaki, Hiroshi Amano, Shuji Nakamura</div>
+                <div class="era-country">🇯🇵 JAPAN</div>
+                <div class="era-description">
+                    赤崎勇、天野浩和中村修二发明了高效的蓝光发光二极管（LED），使得白光LED照明成为可能，为节能环保做出巨大贡献。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>蓝光LED</h4>
+                        <p>实现高效蓝色发光二极管</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>白光照明</h4>
+                        <p>推动固态照明技术发展</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2015</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2015</div>
+                <div class="era-laureates">Takaaki Kajita & Arthur McDonald</div>
+                <div class="era-country">🇯🇵 / 🇨🇦 JAPAN/CANADA</div>
+                <div class="era-description">
+                    梶田隆章和麦克唐纳通过实验证实了中微子振荡现象，证明中微子具有质量，这一发现改变了我们对粒子物理的理解。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>中微子振荡</h4>
+                        <p>证实中微子质量存在</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>中微子物理</h4>
+                        <p>推动中微子研究发展</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2016</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2016</div>
+                <div class="era-laureates">David Thouless, Duncan Haldane, Michael Kosterlitz</div>
+                <div class="era-country">🇬🇧 / 🇺🇸 UK/USA</div>
+                <div class="era-description">
+                    索利斯、霍尔丹和科斯特利茨发现了物质的拓扑相变和拓扑相，揭示了物质的新状态，为凝聚态物理开辟了新方向。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>拓扑相变</h4>
+                        <p>发现二维系统的拓扑转变</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>拓扑物态</h4>
+                        <p>建立拓扑相的理论框架</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2017</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2017</div>
+                <div class="era-laureates">Rainer Weiss, Barry Barish, Kip Thorne</div>
+                <div class="era-country">🇩🇪 / 🇺🇸 GERMANY/USA</div>
+                <div class="era-description">
+                    韦斯、巴里什和索恩因直接探测到引力波而获奖，这一发现验证了爱因斯坦广义相对论的预言，开启了引力波天文学的新时代。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>引力波探测</h4>
+                        <p>直接观测到引力波信号</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>LIGO探测器</h4>
+                        <p>开发激光干涉引力波天文台</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2019</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2019</div>
+                <div class="era-laureates">James Peebles, Michel Mayor, Didier Queloz</div>
+                <div class="era-country">🇨🇦 / 🇨🇭 CANADA/SWITZERLAND</div>
+                <div class="era-description">
+                    皮布尔斯对物理宇宙学做出了开创性贡献，马约尔和奎洛兹发现了首个围绕类太阳恒星运行的系外行星，开启了系外行星研究的新时代。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>宇宙学理论</h4>
+                        <p>建立现代宇宙学理论框架</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>系外行星</h4>
+                        <p>发现第一颗类太阳恒星的行星</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2020</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2020</div>
+                <div class="era-laureates">Roger Penrose, Reinhard Genzel, Andrea Ghez</div>
+                <div class="era-country">🇬🇧 / 🇩🇪 / 🇺🇸 UK/GERMANY/USA</div>
+                <div class="era-description">
+                    彭罗斯证明了黑洞是广义相对论的必然结果，根策尔和盖兹通过观测银河系中心证实了超大质量黑洞的存在。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>黑洞理论</h4>
+                        <p>证明黑洞形成的必然性</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>银心黑洞</h4>
+                        <p>观测证实银河系中心黑洞</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2012</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2012</div>
+                <div class="era-laureates">Serge Haroche & David J. Wineland</div>
+                <div class="era-country">🇫🇷 / 🇺🇸 FRANCE/USA</div>
+                <div class="era-description">
+                    阿罗什和维因兰德实现了对单个量子系统的测量和操作，他们的实验技术为量子计算和量子通信开辟了道路。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>量子操控</h4>
+                        <p>实现了对单个光子和离子的精确控制</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>量子计算</h4>
+                        <p>奠定了量子信息科学实验基础</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2018</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2018</div>
+                <div class="era-laureates">Arthur Ashkin, Gérard Mourou, Donna Strickland</div>
+                <div class="era-country">🇺🇸 / 🇫🇷 USA/FRANCE</div>
+                <div class="era-description">
+                    阿什金发明了光镊子，穆鲁和斯特里克兰发明了啁啾脉冲放大技术，这些技术使我们能够用激光操作微观世界。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>光镊技术</h4>
+                        <p>用光捕获和操纵微小粒子</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>超强激光</h4>
+                        <p>实现了极端高峰值功率脉冲</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2021</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2021</div>
+                <div class="era-laureates">Syukuro Manabe, Klaus Hasselmann, Giorgio Parisi</div>
+                <div class="era-country">🇯🇵 / 🇩🇪 / 🇮🇹 JAPAN/GERMANY/ITALY</div>
+                <div class="era-description">
+                    真锅淑郎和哈塞尔曼在气候科学领域做出开创性贡献，帕里西研究了复杂系统的无序现象，他们的工作揭示了复杂系统的普遍规律。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>气候科学</h4>
+                        <p>建立气候模型</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>复杂系统</h4>
+                        <p>解释无序现象</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2022</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2022</div>
+                <div class="era-laureates">Alain Aspect, John Clauser, Anton Zeilinger</div>
+                <div class="era-country">🇫🇷 / 🇺🇸 / 🇦🇹 FRANCE/USA/AUSTRIA</div>
+                <div class="era-description">
+                    阿斯佩、克劳泽和塞林格用实验验证了贝尔不等式的违反，证明了量子纠缠的非局域性，为量子信息科学革命奠定了基础。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>贝尔实验</h4>
+                        <p>实验验证量子纠缠的非局域性</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>量子密码</h4>
+                        <p>开创了量子通信加密领域</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2023</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2023</div>
+                <div class="era-laureates">Pierre Agostini, Ferenc Krausz, Anne L'Huillier</div>
+                <div class="era-country">🇫🇷 / 🇭🇺 FRANCE/HUNGARY</div>
+                <div class="era-description">
+                    阿戈斯蒂尼、克劳斯和勒胡利耶开发了阿秒激光技术，能够产生极短的激光脉冲，为研究电子的快速运动提供了新工具。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>阿秒激光</h4>
+                        <p>产生极短激光脉冲</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>电子动力学</h4>
+                        <p>研究电子快速运动</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="era">
+            <div class="era-node">2024</div>
+            <div class="era-line"></div>
+            <div class="era-card">
+                <div class="era-year">2024</div>
+                <div class="era-laureates">John J. Hopfield & Geoffrey E. Hinton</div>
+                <div class="era-country">🇺🇸 / 🇨🇦 USA/CANADA</div>
+                <div class="era-description">
+                    霍普菲尔德和辛顿在人工智能和深度学习领域做出了开创性贡献，他们的工作推动了神经网络和机器学习的发展。
+                </div>
+                <div class="era-contributions">
+                    <div class="contribution-item">
+                        <h4>深度学习</h4>
+                        <p>推动神经网络发展</p>
+                    </div>
+                    <div class="contribution-item">
+                        <h4>人工智能</h4>
+                        <p>开创机器学习方法</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <p class="footer-text">⚡ ELECTROMAGNETIC LAB | NOBEL PRIZE EXHIBITION ⚡</p>
+                <p class="footer-glow">✦ TRUTH IN THE LIGHT OF KNOWLEDGE ✦</p>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        });
+
+        const observerOptions = {
+            threshold: 0.15,
+            rootMargin: '0px 0px -80px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateX(0) scale(1)';
+                    entry.target.style.filter = 'blur(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.era-card').forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateX(80px) scale(0.95)';
+            card.style.filter = 'blur(8px)';
+            card.style.transition = `all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) ${index * 0.12}s`;
+            observer.observe(card);
+        });
+
+        const statObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('.stat-card').forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(40px)';
+            card.style.transition = `all 0.7s ease-out ${index * 0.15}s`;
+            statObserver.observe(card);
+        });
+
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('.section-header').forEach((header, index) => {
+            header.style.opacity = '0';
+            header.style.transform = 'translateY(-20px)';
+            header.style.transition = `all 0.6s ease-out ${index * 0.2}s`;
+            sectionObserver.observe(header);
+        });
+    </script>
+</body>
+</html>

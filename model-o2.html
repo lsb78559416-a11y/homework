@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>范德格拉夫起电机 - 静电发生器</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: #000;
+            color: #f1f5f9;
+            font-family: 'Orbitron', 'Segoe UI', Arial, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .cosmic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: 
+                radial-gradient(ellipse at 40% 10%, rgba(139,92,246,0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 90%, rgba(59,130,246,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(236,72,153,0.1) 0%, transparent 60%);
+            animation: bgPulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(139,92,246,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139,92,246,0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 1;
+            animation: gridMove 3s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            from { transform: translateY(0); }
+            to { transform: translateY(40px); }
+        }
+        
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 40px;
+            background: rgba(0,0,0,0.95);
+            border-bottom: 2px solid rgba(139,92,246,0.6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10000;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 5px 30px rgba(0,0,0,0.8);
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            color: #8b5cf6;
+            text-shadow: 0 0 30px rgba(139,92,246,0.8);
+            letter-spacing: 4px;
+        }
+        
+        .back-btn {
+            color: #8b5cf6;
+            text-decoration: none;
+            border: 2px solid rgba(139,92,246,0.6);
+            padding: 12px 24px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: rgba(0,0,0,0.8);
+            box-shadow: 0 0 20px rgba(139,92,246,0.3);
+            position: relative;
+            z-index: 10001;
+        }
+        
+        .back-btn:hover {
+            background: rgba(139,92,246,0.2);
+            box-shadow: 0 0 40px rgba(139,92,246,0.6);
+            transform: scale(1.05);
+        }
+        
+        main {
+            position: relative;
+            z-index: 10;
+            padding: 120px 50px 50px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 80px 0;
+        }
+        
+        .hero h1 {
+            font-size: 72px;
+            font-weight: 900;
+            color: transparent;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            margin-bottom: 20px;
+            letter-spacing: 8px;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            from { filter: drop-shadow(0 0 30px rgba(139,92,246,0.8)); }
+            to { filter: drop-shadow(0 0 50px rgba(236,72,153,0.8)); }
+        }
+        
+        .hero-subtitle {
+            font-size: 24px;
+            color: #ec4899;
+            letter-spacing: 6px;
+            margin-bottom: 30px;
+        }
+        
+        .hero-info {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 40px;
+        }
+        
+        .info-badge {
+            padding: 15px 30px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(139,92,246,0.5);
+            border-radius: 8px;
+        }
+        
+        .info-badge .label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+        
+        .info-badge .value {
+            font-size: 20px;
+            color: #8b5cf6;
+            font-weight: 700;
+        }
+        
+        .simulation-section {
+            margin: 80px 0;
+            padding: 60px;
+            background: rgba(0,0,0,0.8);
+            border: 2px solid rgba(139,92,246,0.5);
+            border-radius: 20px;
+        }
+        
+        .section-title {
+            font-size: 36px;
+            color: #8b5cf6;
+            margin-bottom: 40px;
+            letter-spacing: 6px;
+            text-align: center;
+        }
+        
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        
+        canvas {
+            border: 2px solid rgba(139,92,246,0.5);
+            border-radius: 10px;
+            background: rgba(0,0,0,0.5);
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .control-group {
+            padding: 25px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(139,92,246,0.3);
+            border-radius: 10px;
+        }
+        
+        .control-label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.6);
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            background: rgba(139,92,246,0.3);
+            border-radius: 4px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            width: 20px;
+            height: 20px;
+            background: #8b5cf6;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(139,92,246,0.8);
+        }
+        
+        .slider-value {
+            font-size: 18px;
+            color: #8b5cf6;
+            font-weight: 700;
+            min-width: 80px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            background: rgba(139,92,246,0.2);
+            border: 1px solid rgba(139,92,246,0.6);
+            border-radius: 8px;
+            color: #8b5cf6;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: rgba(139,92,246,0.4);
+            box-shadow: 0 0 40px rgba(139,92,246,0.6);
+            transform: translateY(-3px);
+        }
+        
+        .btn.active {
+            background: rgba(139,92,246,0.5);
+            box-shadow: 0 0 50px rgba(139,92,246,0.8);
+        }
+        
+        .info-section {
+            margin: 80px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 40px;
+        }
+        
+        .info-card {
+            padding: 40px;
+            background: rgba(0,0,0,0.8);
+            border: 1px solid rgba(139,92,246,0.4);
+            border-radius: 15px;
+            transition: all 0.5s;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(139,92,246,0.8);
+            box-shadow: 0 20px 50px rgba(139,92,246,0.3);
+        }
+        
+        .info-card h3 {
+            font-size: 28px;
+            color: #8b5cf6;
+            margin-bottom: 25px;
+            letter-spacing: 4px;
+        }
+        
+        .info-card p {
+            color: #94a3b8;
+            line-height: 2;
+            font-size: 16px;
+        }
+        
+        .formula-box {
+            padding: 20px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .formula {
+            font-family: 'Courier New', monospace;
+            color: #fff;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .stat-item {
+            padding: 20px;
+            background: rgba(139,92,246,0.1);
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            color: #8b5cf6;
+            font-weight: 700;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 50px;
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+            letter-spacing: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="cosmic-bg"></div>
+    <div class="grid-overlay"></div>
+    
+    <header>
+        <span class="logo">⚡ EM LAB</span>
+        <a href="index.html" class="back-btn">◀ 返回</a>
+    </header>
+    
+    <main>
+        <div class="hero">
+            <h1>⚡ 范德格拉夫 VAN DE GRAAFF ⚡</h1>
+            <div class="hero-subtitle">STATIC ELECTRICITY GENERATOR - 1929</div>
+            <div class="hero-info">
+                <div class="info-badge">
+                    <div class="label">发明年份</div>
+                    <div class="value">1929</div>
+                </div>
+                <div class="info-badge">
+                    <div class="label">发明者</div>
+                    <div class="value">ROBERT VAN DE GRAAFF</div>
+                </div>
+                <div class="info-badge">
+                    <div class="label">核心原理</div>
+                    <div class="value">静电感应</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="simulation-section">
+            <div class="section-title">◈ 交互式静电发生器演示 ◈</div>
+            <div class="canvas-container">
+                <canvas id="generatorCanvas" width="800" height="500"></canvas>
+            </div>
+            <div class="controls">
+                <div class="control-group">
+                    <div class="control-label">◆ 转速 (RPM)</div>
+                    <div class="slider-container">
+                        <input type="range" id="rpmSlider" min="0" max="2000" value="1000">
+                        <span class="slider-value" id="rpmValue">1000</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <div class="control-label">◆ 电极间距 (cm)</div>
+                    <div class="slider-container">
+                        <input type="range" id="gapSlider" min="5" max="50" value="20">
+                        <span class="slider-value" id="gapValue">20</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <div class="control-label">◆ 球体直径 (cm)</div>
+                    <div class="slider-container">
+                        <input type="range" id="sphereSlider" min="30" max="100" value="60">
+                        <span class="slider-value" id="sphereValue">60</span>
+                    </div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn active" id="startBtn">▶ 启动</button>
+                <button class="btn" id="stopBtn">■ 停止</button>
+                <button class="btn" id="resetBtn">↺ 重置</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">输出电压</div>
+                    <div class="stat-value" id="voltageStat">0 kV</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">表面电荷</div>
+                    <div class="stat-value" id="chargeStat">0 μC</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">电场强度</div>
+                    <div class="stat-value" id="fieldStat">0 kV/cm</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">火花长度</div>
+                    <div class="stat-value" id="sparkStat">0 cm</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-card">
+                <h3>📚 历史背景</h3>
+                <p>
+                    1929年，罗伯特·范德格拉夫在美国普林斯顿大学发明了以他名字命名的静电起电机。
+                    这台机器能够产生数百万伏特的高压静电，使头发竖立、产生闪电般的火花。
+                    最初设计用于粒子加速器，如今成为科技馆最受欢迎的互动展品之一。
+                    范德格拉夫起电机的出现，让普通人也能直观感受到静电的威力。
+                </p>
+            </div>
+            
+            <div class="info-card">
+                <h3>⚙️ 工作原理</h3>
+                <p>
+                    范德格拉夫起电机基于静电感应和电晕放电原理。橡胶传送带通过底部的金属梳状电极时，
+                    获得电荷并向上输送。顶部的金属梳状电极将电荷收集到金属球上。
+                    由于金属球表面曲率大，电荷不断积累，产生极高的电势差。
+                </p>
+                <div class="formula-box">
+                    <div class="formula">V = k · Q / r (球体电势)</div>
+                    <div class="formula">E_max = V / r = k · Q / r² (表面电场)</div>
+                    <div class="formula">V_breakdown ≈ 30 kV/cm (空气击穿电压)</div>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h3>🌍 应用场景</h3>
+                <p>
+                    范德格拉夫起电机的应用包括：<br>
+                    • 科技馆互动展品（头发竖立效果）<br>
+                    • 粒子加速器电源<br>
+                    • 静电喷漆设备<br>
+                    • 静电除尘系统<br>
+                    • 科学研究中的高压电源<br>
+                    • 电子元件测试
+                </p>
+            </div>
+            
+            <div class="info-card">
+                <h3>🔬 技术演进</h3>
+                <p>
+                    1929年：原始范德格拉夫起电机（1 MV）<br>
+                    1933年：改进型（5 MV）<br>
+                    现代：粒子加速器用（>100 MV）<br>
+                    科技馆展品：安全电压（50-100 kV）<br>
+                    关键改进：材料改进、绝缘设计、放电控制
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 EM LAB | VAN DE GRAAFF - STATIC ELECTRICITY GENERATOR</p>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('generatorCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let rpm = 1000;
+        let gap = 20;
+        let sphereSize = 60;
+        let running = true;
+        let beltAngle = 0;
+        let charge = 0;
+        let sparks = [];
+        
+        const rpmSlider = document.getElementById('rpmSlider');
+        const gapSlider = document.getElementById('gapSlider');
+        const sphereSlider = document.getElementById('sphereSlider');
+        
+        rpmSlider.addEventListener('input', (e) => {
+            rpm = parseInt(e.target.value);
+            document.getElementById('rpmValue').textContent = rpm;
+        });
+        
+        gapSlider.addEventListener('input', (e) => {
+            gap = parseInt(e.target.value);
+            document.getElementById('gapValue').textContent = gap;
+        });
+        
+        sphereSlider.addEventListener('input', (e) => {
+            sphereSize = parseInt(e.target.value);
+            document.getElementById('sphereValue').textContent = sphereSize;
+        });
+        
+        document.getElementById('startBtn').addEventListener('click', () => {
+            running = true;
+            document.getElementById('startBtn').classList.add('active');
+            document.getElementById('stopBtn').classList.remove('active');
+        });
+        
+        document.getElementById('stopBtn').addEventListener('click', () => {
+            running = false;
+            document.getElementById('startBtn').classList.remove('active');
+            document.getElementById('stopBtn').classList.add('active');
+        });
+        
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            running = true;
+            rpm = 1000;
+            gap = 20;
+            sphereSize = 60;
+            charge = 0;
+            sparks = [];
+            rpmSlider.value = 1000;
+            gapSlider.value = 20;
+            sphereSlider.value = 60;
+            document.getElementById('rpmValue').textContent = '1000';
+            document.getElementById('gapValue').textContent = '20';
+            document.getElementById('sphereValue').textContent = '60';
+            document.getElementById('startBtn').classList.add('active');
+            document.getElementById('stopBtn').classList.remove('active');
+        });
+        
+        function drawGenerator() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const leftSphereX = 250;
+            const rightSphereX = 550;
+            const sphereY = 250;
+            const sphereRadius = sphereSize / 2;
+            const beltWidth = 20;
+            
+            ctx.fillStyle = '#8b5cf6';
+            ctx.font = '14px Orbitron';
+            ctx.fillText('VAN DE GRAAFF', 320, 480);
+            
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(leftSphereX - 5, 400, 10, 80);
+            ctx.fillRect(rightSphereX - 5, 400, 10, 80);
+            
+            ctx.fillStyle = '#ef4444';
+            ctx.font = '12px Orbitron';
+            ctx.fillText('CHARGE SOURCE', leftSphereX - 50, 495);
+            ctx.fillStyle = '#22c55e';
+            ctx.fillText('COLLECTOR', rightSphereX - 45, 495);
+            
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(leftSphereX, sphereY, sphereRadius, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            const gradient = ctx.createRadialGradient(rightSphereX, sphereY, 0, rightSphereX, sphereY, sphereRadius);
+            gradient.addColorStop(0, `rgba(139,92,246,${0.3 + charge * 0.005})`);
+            gradient.addColorStop(1, '#8b5cf6');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(rightSphereX, sphereY, sphereRadius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#8b5cf6';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#8b5cf6';
+            ctx.shadowBlur = 20;
+            ctx.beginPath();
+            ctx.arc(rightSphereX, sphereY, sphereRadius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(leftSphereX - beltWidth / 2, 150, beltWidth, 200);
+            
+            if (running) {
+                beltAngle += (rpm / 60) * 0.1;
+                if (beltAngle > Math.PI * 2) beltAngle = 0;
+            }
+            
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 20; i++) {
+                const y = 150 + (i / 20) * 200;
+                const offset = Math.sin(beltAngle + i * 0.5) * 3;
+                ctx.beginPath();
+                ctx.moveTo(leftSphereX - beltWidth / 2 + offset, y);
+                ctx.lineTo(leftSphereX + beltWidth / 2 + offset, y);
+                ctx.stroke();
+            }
+            
+            ctx.fillStyle = '#f59e0b';
+            ctx.font = '10px Orbitron';
+            ctx.fillText('BELT', leftSphereX - 15, 130);
+            
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(leftSphereX - beltWidth / 2 - 15, 340);
+            ctx.lineTo(leftSphereX + beltWidth / 2 + 15, 340);
+            ctx.lineTo(leftSphereX + beltWidth / 2 + 10, 350);
+            ctx.lineTo(leftSphereX - beltWidth / 2 - 10, 350);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillText('COMB', leftSphereX - 15, 365);
+            
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.moveTo(rightSphereX - beltWidth / 2 - 15, 160);
+            ctx.lineTo(rightSphereX + beltWidth / 2 + 15, 160);
+            ctx.lineTo(rightSphereX + beltWidth / 2 + 10, 150);
+            ctx.lineTo(rightSphereX - beltWidth / 2 - 10, 150);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillText('COLLECTOR', rightSphereX - 25, 140);
+        }
+        
+        function drawSparks() {
+            const maxVoltage = sphereSize * 0.8;
+            const sparkLength = Math.min(gap, charge / 2);
+            
+            if (running && charge > 50 && sparkLength > 5) {
+                sparks.push({
+                    x: 550 - sphereSize / 2,
+                    y: 250 + (Math.random() - 0.5) * 60,
+                    length: sparkLength,
+                    life: 1
+                });
+            }
+            
+            sparks.forEach((spark, index) => {
+                spark.life -= 0.05;
+                
+                if (spark.life <= 0) {
+                    sparks.splice(index, 1);
+                    return;
+                }
+                
+                ctx.strokeStyle = `rgba(245,158,11,${spark.life})`;
+                ctx.lineWidth = 2;
+                ctx.shadowColor = '#f59e0b';
+                ctx.shadowBlur = 15;
+                
+                ctx.beginPath();
+                ctx.moveTo(spark.x, spark.y);
+                ctx.lineTo(spark.x - spark.length * 4, spark.y + (Math.random() - 0.5) * 20);
+                ctx.stroke();
+                
+                ctx.shadowBlur = 0;
+            });
+        }
+        
+        function updateStats() {
+            if (running) {
+                charge += rpm / 500;
+                if (charge > 100) charge = 100;
+            }
+            
+            const voltage = charge * (sphereSize / 60) * 0.8;
+            const field = voltage / (sphereSize / 2);
+            const sparkLength = Math.min(gap, charge / 2);
+            
+            document.getElementById('voltageStat').textContent = voltage.toFixed(1) + ' kV';
+            document.getElementById('chargeStat').textContent = (charge * 0.5).toFixed(1) + ' μC';
+            document.getElementById('fieldStat').textContent = field.toFixed(2) + ' kV/cm';
+            document.getElementById('sparkStat').textContent = sparkLength.toFixed(1) + ' cm';
+        }
+        
+        function animate() {
+            drawGenerator();
+            drawSparks();
+            updateStats();
+            
+            requestAnimationFrame(animate);
+        }
+        
+        function resizeCanvas() {
+            const rect = generatorCanvas.getBoundingClientRect();
+            generatorCanvas.width = rect.width * window.devicePixelRatio;
+            generatorCanvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        animate();
+    </script>
+</body>
+</html>

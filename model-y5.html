@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>量子密钥分发 BB84</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0a0a1a; color:#fff; font-family:'Segoe UI',Arial,sans-serif; }
+        
+        header { padding:20px 30px; background:linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-bottom:2px solid #6366f1; display:flex; justify-content:space-between; align-items:center; }
+        .logo { font-size:24px; color:#6366f1; font-weight:bold; text-shadow:0 0 20px rgba(99,102,241,0.5); }
+        .back-btn { padding:12px 24px; background:linear-gradient(135deg, #6366f1, #8b5cf6); color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:bold; transition:transform 0.2s; }
+        .back-btn:hover { transform:scale(1.05); }
+        
+        .main { display:flex; height:calc(100vh - 80px); }
+        
+        .visual-area { flex:1; padding:20px; display:flex; flex-direction:column; gap:15px; }
+        .canvas-wrap { flex:1; background:rgba(0,0,0,0.5); border:2px solid #6366f1; border-radius:15px; overflow:hidden; position:relative; }
+        canvas { width:100%; height:100%; }
+        
+        .info-panel { background:rgba(0,0,0,0.5); border:1px solid #6366f1; border-radius:10px; padding:15px; }
+        .info-title { color:#6366f1; font-size:14px; font-weight:bold; margin-bottom:10px; }
+        .info-content { font-size:12px; color:#aaa; line-height:1.6; }
+        
+        .control-panel { width:450px; background:linear-gradient(180deg, #1a1a2e 0%, #0f0f1a 100%); border-left:2px solid #6366f1; padding:20px; overflow-y:auto; }
+        
+        .section { margin-bottom:25px; }
+        .section-title { color:#6366f1; font-size:18px; font-weight:bold; margin-bottom:15px; padding-bottom:10px; border-bottom:1px solid rgba(99,102,241,0.3); }
+        
+        .btn-group { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .btn { padding:14px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; transition:all 0.3s; font-size:14px; }
+        .btn-primary { background:linear-gradient(135deg, #6366f1, #8b5cf6); color:#fff; }
+        .btn-primary:hover { transform:scale(1.02); box-shadow:0 5px 20px rgba(99,102,241,0.4); }
+        .btn-warning { background:linear-gradient(135deg, #f59e0b, #fbbf24); color:#000; }
+        .btn-danger { background:linear-gradient(135deg, #ef4444, #f87171); color:#fff; }
+        .btn-info { background:linear-gradient(135deg, #06b6d4, #22d3ee); color:#000; }
+        .btn.active { transform:scale(1.02); box-shadow:0 0 15px currentColor; }
+        
+        .slider-group { margin-bottom:15px; }
+        .slider-label { display:flex; justify-content:space-between; font-size:13px; color:#aaa; margin-bottom:5px; }
+        .slider-value { color:#6366f1; font-weight:bold; }
+        input[type="range"] { width:100%; height:6px; background:#333; border-radius:3px; outline:none; cursor:pointer; }
+        input[type="range"]::-webkit-slider-thumb { width:18px; height:18px; background:#6366f1; border-radius:50%; cursor:pointer; }
+        
+        .stats-grid { display:grid; grid-template-columns:2fr 2fr; gap:12px; }
+        .stat-card { background:rgba(99,102,241,0.1); border-radius:10px; padding:15px; text-align:center; }
+        .stat-label { font-size:11px; color:#aaa; margin-bottom:5px; }
+        .stat-value { font-size:24px; font-weight:bold; color:#6366f1; }
+        .stat-value.green { color:#22c55e; }
+        .stat-value.red { color:#ef4444; }
+        
+        .principle-box { background:rgba(0,0,0,0.5); border-left:4px solid #6366f1; border-radius:0 10px 10px 0; padding:15px; margin-bottom:10px; }
+        .principle-title { color:#6366f1; font-size:14px; font-weight:bold; margin-bottom:8px; }
+        .principle-text { font-size:12px; color:#aaa; line-height:1.6; }
+        
+        .warning-box { background:rgba(239,68,68,0.1); border-left:4px solid #ef4444; border-radius:0 10px 10px 0; padding:15px; }
+        .warning-title { color:#ef4444; font-size:14px; font-weight:bold; margin-bottom:8px; }
+        .warning-text { font-size:12px; color:#fca5a5; line-height:1.6; }
+        
+        .phase-indicator { display:flex; justify-content:space-between; margin-bottom:15px; }
+        .phase { flex:1; text-align:center; padding:10px; background:rgba(0,0,0,0.5); border-radius:8px; margin:0 5px; transition:all 0.3s; }
+        .phase.active { background:rgba(99,102,241,0.3); border-color:#6366f1; }
+        .phase.completed { background:rgba(34,197,94,0.2); }
+        .phase-number { font-size:16px; font-weight:bold; color:#6366f1; }
+        .phase-name { font-size:10px; color:#aaa; margin-top:5px; }
+        
+        .lightbox { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,0.95); border:2px solid #6366f1; border-radius:15px; padding:30px; max-width:600px; z-index:100; display:none; }
+        .lightbox.active { display:block; }
+        .lightbox-title { color:#6366f1; font-size:20px; font-weight:bold; margin-bottom:20px; }
+        .lightbox-content { font-size:14px; color:#aaa; line-height:1.8; margin-bottom:20px; }
+        .lightbox-close { padding:10px 20px; background:#6366f1; color:#fff; border:none; border-radius:5px; cursor:pointer; }
+        
+        .particle { position:absolute; width:4px; height:4px; background:#6366f1; border-radius:50%; pointer-events:none; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">🔐 量子密钥分发 (BB84)</div>
+        <button class="back-btn" onclick="window.location.href='index.html'">返回主页</button>
+    </header>
+    
+    <div class="main">
+        <div class="visual-area">
+            <div class="canvas-wrap">
+                <canvas id="canvas"></canvas>
+                
+                <!-- 原理揭示弹窗 -->
+                <div class="lightbox" id="principleLightbox">
+                    <h2 class="lightbox-title">⚛️ 海森堡不确定性原理</h2>
+                    <div class="lightbox-content">
+                        <p>在量子力学中，某些物理量是"共轭"的，例如位置和动量。你无法同时精确测量这两个量。</p>
+                        <p>在QKD中，这意味着：如果你测量一个光子的水平/垂直偏振(Z基)，就无法同时知道它的对角偏振(X基)。</p>
+                        <p><strong>安全关键</strong>：如果Eve尝试测量光子来窃听，她必须选择一个基。如果她选错了基，就会破坏原始量子态，引入约25%的误码，从而被发现！</p>
+                    </div>
+                    <button class="lightbox-close" onclick="closeLightbox()">关闭</button>
+                </div>
+                
+                <div class="lightbox" id="misconceptionLightbox">
+                    <h2 class="lightbox-title">⚠️ 常见误区澄清</h2>
+                    <div class="lightbox-content">
+                        <p><strong>误区一：QKD直接传输数据</strong></p>
+                        <p>❌ 错误：QKD仅生成密钥，不传输数据。</p>
+                        <p>✅ 正确：生成密钥后，需要配合"一次一密"加密算法才能传输信息。</p>
+                        
+                        <p><strong>误区二：QKD取代所有加密</strong></p>
+                        <p>❌ 错误：QKD是密钥分发技术，不是加密算法。</p>
+                        <p>✅ 正确：QKD生成的密钥用于对称加密（如一次一密）。</p>
+                        
+                        <p><strong>误区三：安全性来自复杂性</strong></p>
+                        <p>❌ 错误：QKD安全性不依赖计算复杂性。</p>
+                        <p>✅ 正确：安全性基于物理定律（海森堡不确定性原理）。</p>
+                    </div>
+                    <button class="lightbox-close" onclick="closeLightbox()">关闭</button>
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <div class="info-title">📡 当前状态</div>
+                <div class="info-content" id="statusText">准备开始量子密钥分发...</div>
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <div class="section">
+                <div class="section-title">🎬 协议阶段</div>
+                <div class="phase-indicator">
+                    <div class="phase" id="phase1"><div class="phase-number">1</div><div class="phase-name">态制备</div></div>
+                    <div class="phase" id="phase2"><div class="phase-number">2</div><div class="phase-name">量子传输</div></div>
+                    <div class="phase" id="phase3"><div class="phase-number">3</div><div class="phase-name">测量比对</div></div>
+                    <div class="phase" id="phase4"><div class="phase-number">4</div><div class="phase-name">密钥生成</div></div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">🎮 角色选择</div>
+                <div class="btn-group">
+                    <button class="btn btn-primary active" id="aliceBtn" onclick="setRole('alice')">👩‍🔬 Alice</button>
+                    <button class="btn btn-info" id="bobBtn" onclick="setRole('bob')">👨‍🔬 Bob</button>
+                    <button class="btn btn-danger" id="eveBtn" onclick="setRole('eve')">🎭 Eve</button>
+                    <button class="btn btn-warning" id="allBtn" onclick="setRole('all')">🎬 全视角</button>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">🎛️ 参数控制</div>
+                <div class="slider-group">
+                    <div class="slider-label">光子数量: <span class="slider-value" id="photonVal">50</span></div>
+                    <input type="range" id="photonSlider" min="10" max="100" value="50">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">信道噪声: <span class="slider-value" id="noiseVal">5%</span></div>
+                    <input type="range" id="noiseSlider" min="0" max="30" value="5">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">窃听概率: <span class="slider-value" id="eveProbVal">0%</span></div>
+                    <input type="range" id="eveProbSlider" min="0" max="100" value="0">
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">⏯️ 控制操作</div>
+                <button class="btn btn-primary" id="startBtn" onclick="startSimulation()" style="width:100%; margin-bottom:10px;">▶️ 开始传输</button>
+                <div class="btn-group">
+                    <button class="btn btn-warning" onclick="pauseSimulation()">⏸️ 暂停</button>
+                    <button class="btn btn-danger" onclick="resetSimulation()">↺ 重置</button>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">📊 实时数据</div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-label">原始比特</div><div class="stat-value" id="rawBits">0</div></div>
+                    <div class="stat-card"><div class="stat-label">匹配基矢</div><div class="stat-value" id="matchedBases">0</div></div>
+                    <div class="stat-card"><div class="stat-label">QBER</div><div class="stat-value" id="qber">0%</div></div>
+                    <div class="stat-card"><div class="stat-label">安全性</div><div class="stat-value green" id="security">安全</div></div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">💡 原理揭示</div>
+                <button class="btn btn-info" onclick="openLightbox('principleLightbox')" style="width:100%; margin-bottom:10px;">🔬 海森堡不确定性原理</button>
+                <button class="btn btn-warning" onclick="openLightbox('misconceptionLightbox')" style="width:100%;">⚠️ 常见误区</button>
+                
+                <div class="principle-box">
+                    <div class="principle-title">🔑 BB84协议核心</div>
+                    <div class="principle-text">Alice和Bob使用两组非正交基矢：Z基(|0⟩水平, |1⟩垂直)和X基(|+⟩对角, |-⟩反对角)。只有基矢匹配时，测量结果才一致。</div>
+                </div>
+                
+                <div class="principle-box">
+                    <div class="principle-title">🛡️ 安全保障</div>
+                    <div class="principle-text">根据量子不可克隆定理，无法完美复制未知量子态。任何窃听尝试都会改变量子态，引入可检测的误码。</div>
+                </div>
+                
+                <div class="warning-box">
+                    <div class="warning-title">⚠️ 重要提示</div>
+                    <div class="warning-text">QKD生成的是密钥，而非直接传输数据。需要配合"一次一密"加密才能实现无条件安全通信。</div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">📜 物理公式</div>
+                <div class="principle-box">
+                    <div class="principle-title">基矢表示</div>
+                    <div class="principle-text">Z基：|0⟩(水平偏振), |1⟩(垂直偏振)<br>X基：|+⟩=(|0⟩+|1⟩)/√2, |-⟩=(|0⟩-|1⟩)/√2</div>
+                </div>
+                <div class="principle-box">
+                    <div class="principle-title">安全阈值</div>
+                    <div class="principle-text">当QBER ≤ 11%时，通信安全；否则检测到窃听。</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            const wrap = document.querySelector('.canvas-wrap');
+            canvas.width = wrap.clientWidth;
+            canvas.height = wrap.clientHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        let photonCount = 50;
+        let noise = 5;
+        let eveProb = 0;
+        let role = 'all';
+        let running = false;
+        let time = 0;
+        let phase = 0;
+        
+        let aliceBits = [];
+        let aliceBases = [];
+        let bobBases = [];
+        let bobBits = [];
+        let siftedKey = [];
+        let photons = [];
+        
+        function init() {
+            aliceBits = [];
+            aliceBases = [];
+            bobBases = [];
+            bobBits = [];
+            siftedKey = [];
+            photons = [];
+            
+            for (let i = 0; i < photonCount; i++) {
+                aliceBits.push(Math.random() > 0.5 ? 1 : 0);
+                aliceBases.push(Math.random() > 0.5 ? 0 : 1);
+                bobBases.push(Math.random() > 0.5 ? 0 : 1);
+                photons.push({
+                    x: 80,
+                    y: 100 + (i % 5) * 50,
+                    sent: false,
+                    received: false,
+                    eveCaught: false,
+                    measured: false,
+                    basis: aliceBases[i],
+                    bit: aliceBits[i],
+                    bobBit: null,
+                    timeOffset: i * 0.6
+                });
+            }
+            
+            updateStats();
+            updatePhases();
+        }
+        
+        function draw() {
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawBackgroundEffects();
+            drawAlice();
+            drawBob();
+            if (eveProb > 0 || role === 'eve') drawEve();
+            drawChannels();
+            drawPhotons();
+            drawKeyDisplay();
+            drawLegend();
+            
+            if (running) update();
+            requestAnimationFrame(draw);
+        }
+        
+        function drawBackgroundEffects() {
+            for (let i = 0; i < 30; i++) {
+                const x = (Math.sin(time * 2 + i) * 0.5 + 0.5) * canvas.width;
+                const y = (Math.cos(time * 1.5 + i) * 0.5 + 0.5) * canvas.height;
+                ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(99,102,241,${0.3 + Math.sin(time + i) * 0.2})`;
+                ctx.fill();
+            }
+        }
+        
+        function drawAlice() {
+            const x = 80, y = 150;
+            
+            ctx.beginPath(); ctx.arc(x, y, 50, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(99,102,241,0.2)'; ctx.fill();
+            ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.strokeStyle = 'rgba(99,102,241,0.5)'; ctx.lineWidth = 1;
+            for (let i = 0; i < 6; i++) {
+                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 70 * Math.cos(i * Math.PI / 3), y + 70 * Math.sin(i * Math.PI / 3)); ctx.stroke();
+            }
+            
+            ctx.fillStyle = '#6366f1'; ctx.font = 'bold 18px Arial'; ctx.textAlign = 'center';
+            ctx.fillText('Alice', x, y + 80);
+            
+            for (let i = 0; i < Math.min(4, aliceBits.length); i++) {
+                const by = y - 100 + i * 35;
+                const color = aliceBases[i] === 0 ? '#6366f1' : '#a855f7';
+                ctx.fillStyle = color; ctx.font = '14px Arial';
+                ctx.fillText(`${aliceBits[i]}`, x - 30, by);
+                ctx.fillText(aliceBases[i] === 0 ? 'Z' : 'X', x + 30, by);
+            }
+        }
+        
+        function drawBob() {
+            const x = canvas.width - 80, y = 150;
+            
+            ctx.beginPath(); ctx.arc(x, y, 50, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(34,197,94,0.2)'; ctx.fill();
+            ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3; ctx.stroke();
+            
+            ctx.fillStyle = '#22c55e'; ctx.font = 'bold 18px Arial'; ctx.textAlign = 'center';
+            ctx.fillText('Bob', x, y + 80);
+            
+            for (let i = 0; i < Math.min(4, bobBits.length); i++) {
+                const by = y - 100 + i * 35;
+                const color = bobBases[i] === 0 ? '#22c55e' : '#10b981';
+                ctx.fillStyle = color; ctx.font = '14px Arial'; ctx.textAlign = 'right';
+                ctx.fillText(bobBases[i] === 0 ? 'Z' : 'X', x - 30, by);
+                ctx.fillText(`${bobBits[i]}`, x + 30, by);
+            }
+        }
+        
+        function drawEve() {
+            const x = canvas.width / 2, y = canvas.height - 120;
+            
+            ctx.beginPath(); ctx.arc(x, y, 40, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(239,68,68,0.2)'; ctx.fill();
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.stroke();
+            
+            ctx.fillStyle = '#ef4444'; ctx.font = 'bold 16px Arial'; ctx.textAlign = 'center';
+            ctx.fillText('Eve', x, y + 60);
+            
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+            for (let i = 0; i < 3; i++) {
+                const angle = time * 2 + i * Math.PI * 2 / 3;
+                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 55 * Math.cos(angle), y + 55 * Math.sin(angle)); ctx.stroke();
+            }
+        }
+        
+        function drawChannels() {
+            ctx.strokeStyle = 'rgba(99,102,241,0.3)'; ctx.lineWidth = 2;
+            for (let i = -2; i <= 2; i++) {
+                const offset = Math.sin(time * 2 + i) * 5;
+                ctx.beginPath();
+                ctx.moveTo(130, 150 + offset);
+                ctx.lineTo(canvas.width - 130, 150 + offset);
+                ctx.stroke();
+            }
+            
+            ctx.fillStyle = '#6366f1'; ctx.font = '11px Arial'; ctx.textAlign = 'center';
+            ctx.fillText('量子信道 (单光子)', canvas.width / 2, 130);
+            ctx.fillText('公开经典信道', canvas.width / 2, canvas.height - 30);
+        }
+        
+        function drawPhotons() {
+            photons.forEach((p, i) => {
+                if (!p.sent) return;
+                
+                let px;
+                if (p.received) {
+                    px = canvas.width - 90;
+                } else {
+                    const prog = Math.min((time * 3 - p.timeOffset) % 1, 1);
+                    px = 90 + (canvas.width - 180) * prog;
+                    
+                    if (prog > 0.4 && prog < 0.6 && eveProb > 0 && !p.eveCaught && Math.random() < eveProb / 1000) {
+                        p.eveCaught = true;
+                    }
+                }
+                
+                ctx.beginPath(); ctx.arc(px, p.y, 8, 0, Math.PI*2);
+                const color = p.eveCaught ? '#ef4444' : (p.basis === 0 ? '#6366f1' : '#a855f7');
+                ctx.fillStyle = color; ctx.fill();
+                
+                ctx.beginPath(); ctx.arc(px, p.y, 12, 0, Math.PI*2);
+                ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+                
+                if (p.eveCaught) {
+                    ctx.beginPath(); ctx.moveTo(px - 18, p.y - 18); ctx.lineTo(px + 18, p.y + 18);
+                    ctx.moveTo(px + 18, p.y - 18); ctx.lineTo(px - 18, p.y + 18);
+                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.stroke();
+                }
+                
+                if (p.measured && p.bobBit !== null) {
+                    ctx.fillStyle = p.bit === p.bobBit ? '#22c55e' : '#ef4444';
+                    ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center';
+                    ctx.fillText(`${p.bobBit}`, px, p.y + 25);
+                }
+            });
+        }
+        
+        function drawKeyDisplay() {
+            const x = 50, y = canvas.height - 100;
+            const width = canvas.width - 100;
+            
+            ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(x, y, width, 80);
+            ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 2; ctx.strokeRect(x, y, width, 80);
+            
+            ctx.fillStyle = '#6366f1'; ctx.font = '14px Arial'; ctx.fillText('筛选密钥:', x + 15, y + 25);
+            
+            siftedKey.forEach((k, i) => {
+                const bitX = x + 15 + (i % 25) * 22;
+                const bitY = y + 50 + Math.floor(i / 25) * 25;
+                ctx.fillStyle = k.alice === k.bob ? '#22c55e' : '#ef4444';
+                ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
+                ctx.fillText(`${k.alice}`, bitX, bitY);
+            });
+        }
+        
+        function drawLegend() {
+            const x = canvas.width - 180, y = canvas.height - 200;
+            
+            ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(x, y, 160, 120);
+            ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 1; ctx.strokeRect(x, y, 160, 120);
+            
+            ctx.fillStyle = '#6366f1'; ctx.font = '12px Arial'; ctx.fillText('图例:', x + 10, y + 20);
+            
+            ctx.fillStyle = '#6366f1'; ctx.beginPath(); ctx.arc(x + 20, y + 45, 5, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#aaa'; ctx.font = '10px Arial'; ctx.fillText('Z基光子', x + 35, y + 50);
+            
+            ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(x + 20, y + 65, 5, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#aaa'; ctx.fillText('X基光子', x + 35, y + 70);
+            
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(x + 20, y + 85, 5, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#aaa'; ctx.fillText('被窃听', x + 35, y + 90);
+            
+            ctx.fillStyle = '#22c55e'; ctx.font = 'bold 10px Arial'; ctx.fillText('✓ 基矢匹配', x + 10, y + 110);
+        }
+        
+        function update() {
+            time += 0.02;
+            
+            if (phase === 0) {
+                phase = 1;
+                updateStatus('正在制备量子态...');
+            }
+            
+            photons.forEach((p, i) => {
+                if (!p.sent && time > p.timeOffset + 0.5) {
+                    p.sent = true;
+                }
+                
+                if (p.sent && !p.received) {
+                    const prog = (time * 3 - p.timeOffset) % 1;
+                    if (prog > 0.95) {
+                        p.received = true;
+                        measurePhoton(i);
+                    }
+                }
+            });
+            
+            if (photons.every(p => p.received) && phase === 1) {
+                phase = 2;
+                updateStatus('正在测量和基矢比对...');
+                setTimeout(() => { siftKey(); }, 1500);
+            }
+            
+            if (phase === 3) {
+                updateStatus('密钥生成完成！');
+            }
+            
+            updateStats();
+            updatePhases();
+        }
+        
+        function measurePhoton(i) {
+            const basisMatch = aliceBases[i] === bobBases[i];
+            let result;
+            
+            if (basisMatch) {
+                if (Math.random() * 100 < noise) {
+                    result = 1 - aliceBits[i];
+                } else {
+                    result = aliceBits[i];
+                }
+            } else {
+                result = Math.random() > 0.5 ? 1 : 0;
+            }
+            
+            if (photons[i].eveCaught && Math.random() > 0.5) {
+                result = 1 - result;
+            }
+            
+            bobBits.push(result);
+            photons[i].bobBit = result;
+            photons[i].measured = true;
+        }
+        
+        function siftKey() {
+            siftedKey = [];
+            for (let i = 0; i < photonCount; i++) {
+                if (aliceBases[i] === bobBases[i]) {
+                    siftedKey.push({ alice: aliceBits[i], bob: bobBits[i] });
+                }
+            }
+            phase = 3;
+        }
+        
+        function updateStats() {
+            const qber = siftedKey.length > 0
+                ? siftedKey.filter(k => k.alice !== k.bob).length / siftedKey.length * 100
+                : 0;
+            const secure = qber <= 11;
+            
+            document.getElementById('rawBits').textContent = photonCount;
+            document.getElementById('matchedBases').textContent = siftedKey.length;
+            document.getElementById('qber').textContent = qber.toFixed(1) + '%';
+            document.getElementById('security').textContent = secure ? '安全' : '⚠️ 检测到窃听';
+            document.getElementById('security').className = `stat-value ${secure ? 'green' : 'red'}`;
+        }
+        
+        function updatePhases() {
+            for (let i = 1; i <= 4; i++) {
+                const phaseEl = document.getElementById(`phase${i}`);
+                if (i <= phase) {
+                    phaseEl.classList.add('completed');
+                    phaseEl.classList.add('active');
+                } else if (i === phase + 1) {
+                    phaseEl.classList.add('active');
+                    phaseEl.classList.remove('completed');
+                } else {
+                    phaseEl.classList.remove('active');
+                    phaseEl.classList.remove('completed');
+                }
+            }
+        }
+        
+        function updateStatus(text) {
+            document.getElementById('statusText').textContent = text;
+        }
+        
+        function startSimulation() {
+            if (running) {
+                running = false;
+                document.getElementById('startBtn').textContent = '▶️ 继续传输';
+            } else {
+                if (phase === 0) init();
+                running = true;
+                document.getElementById('startBtn').textContent = '⏸️ 暂停传输';
+            }
+        }
+        
+        function pauseSimulation() {
+            running = false;
+            document.getElementById('startBtn').textContent = '▶️ 继续传输';
+        }
+        
+        function resetSimulation() {
+            running = false;
+            time = 0;
+            phase = 0;
+            init();
+            updateStatus('准备开始量子密钥分发...');
+            document.getElementById('startBtn').textContent = '▶️ 开始传输';
+        }
+        
+        function setRole(newRole) {
+            role = newRole;
+            document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`${newRole}Btn`).classList.add('active');
+        }
+        
+        function openLightbox(id) {
+            document.getElementById(id).classList.add('active');
+        }
+        
+        function closeLightbox() {
+            document.querySelectorAll('.lightbox').forEach(l => l.classList.remove('active'));
+        }
+        
+        document.getElementById('photonSlider').addEventListener('input', (e) => {
+            photonCount = parseInt(e.target.value);
+            document.getElementById('photonVal').textContent = photonCount;
+        });
+        
+        document.getElementById('noiseSlider').addEventListener('input', (e) => {
+            noise = parseInt(e.target.value);
+            document.getElementById('noiseVal').textContent = noise + '%';
+        });
+        
+        document.getElementById('eveProbSlider').addEventListener('input', (e) => {
+            eveProb = parseInt(e.target.value);
+            document.getElementById('eveProbVal').textContent = eveProb + '%';
+        });
+        
+        init();
+        draw();
+    </script>
+</body>
+</html>

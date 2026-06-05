@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>范德格拉夫起电器 - 电磁学虚拟实验室 | 武汉大学物理学院</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ffd700;
+            --secondary-color: #ff6b6b;
+            --accent-color: #a855f7;
+            --success-color: #22c55e;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --bg-dark: #0a0a0f;
+            --bg-card: rgba(20, 20, 35, 0.95);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: rgba(255, 215, 0, 0.3);
+            --neon-yellow: #ffd700;
+            --neon-pink: #ff6b6b;
+            --neon-purple: #a855f7;
+            --neon-blue: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background: linear-gradient(180deg, #0a0a0f 0%, #1a0a2e 50%, #0a0a0f 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(255, 215, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(168, 85, 247, 0.05) 0%, transparent 60%);
+        }
+
+        .lab-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+        }
+
+        .lab-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10000;
+            padding: 15px 30px;
+            background: rgba(0, 0, 0, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 5px 30px rgba(255, 215, 0, 0.1);
+        }
+
+        .back-btn {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid rgba(255, 215, 0, 0.4);
+            color: var(--primary-color);
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.4);
+            transform: scale(1.05);
+        }
+
+        .model-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .reset-btn, .info-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: inherit;
+        }
+
+        .reset-btn {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--warning-color);
+        }
+
+        .reset-btn:hover {
+            background: rgba(245, 158, 11, 0.2);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .info-btn {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: var(--accent-color);
+        }
+
+        .info-btn:hover {
+            background: rgba(168, 85, 247, 0.2);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+        }
+
+        .lab-main {
+            flex: 1;
+            display: flex;
+            gap: 25px;
+            padding: 90px 25px 25px;
+            max-width: 1800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .canvas-section {
+            flex: 1.3;
+            background: rgba(10, 10, 15, 0.9);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 60px rgba(255, 215, 0, 0.1);
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 180px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at center, #1a0a2e 0%, #0a0a0f 100%);
+        }
+
+        #physicsCanvas {
+            width: 100%;
+            max-width: 700px;
+            height: auto;
+            aspect-ratio: 3 / 4;
+            display: block;
+            border-radius: 12px;
+            background: transparent;
+            cursor: default;
+        }
+
+        .info-panel {
+            position: absolute;
+            background: rgba(10, 10, 20, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            padding: 18px;
+            border-radius: 14px;
+            font-size: 13px;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.1);
+        }
+
+        .info-panel-title {
+            font-weight: 600;
+            margin-bottom: 14px;
+            font-size: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-panel-primary .info-panel-title { color: var(--primary-color); }
+        .info-panel-success .info-panel-title { color: var(--success-color); }
+        .info-panel-warning .info-panel-title { color: var(--warning-color); }
+        .info-panel-danger .info-panel-title { color: var(--danger-color); }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+        }
+
+        .info-row:hover {
+            background: rgba(255, 215, 0, 0.05);
+            padding-left: 5px;
+            padding-right: 5px;
+        }
+
+        .info-row:last-child { border-bottom: none; }
+
+        .info-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .info-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .info-value.positive { color: #ff6b6b; }
+        .info-value.negative { color: #3b82f6; }
+        .info-value.neutral { color: var(--primary-color); }
+        .info-value.success { color: var(--success-color); }
+        .info-value.warning { color: var(--warning-color); }
+        .info-value.danger { color: var(--danger-color); }
+
+        .voltage-panel {
+            top: 20px;
+            left: 20px;
+            min-width: 260px;
+        }
+
+        .process-panel {
+            top: 20px;
+            right: 20px;
+            min-width: 240px;
+        }
+
+        .action-panel {
+            bottom: 20px;
+            right: 20px;
+            min-width: 240px;
+        }
+
+        .interaction-hint {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 20, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            animation: pulse 2s infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .interaction-hint strong {
+            color: var(--primary-color);
+        }
+
+        .control-panel {
+            width: 360px;
+            padding: 22px;
+            border-radius: 16px;
+            position: sticky;
+            top: 115px;
+            height: fit-content;
+            background: rgba(10, 10, 20, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 215, 0, 0.1);
+        }
+
+        .control-section {
+            margin-bottom: 24px;
+        }
+
+        .control-section-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 16px;
+            font-size: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle-group, .control-group {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .toggle-group:last-of-type, .control-group:last-of-type {
+            border-bottom: none;
+        }
+
+        .toggle-group label, .control-group label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 28px;
+            cursor: pointer;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            transition: all 0.3s;
+        }
+
+        .toggle-slider::before {
+            position: absolute;
+            content: '';
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: linear-gradient(135deg, var(--primary-color), #ff8c00);
+        }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(22px);
+            background: white;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .range-container input[type="range"] {
+            flex: 1;
+            height: 7px;
+            background: rgba(255, 215, 0, 0.2);
+            border-radius: 4px;
+            outline: none;
+            appearance: none;
+        }
+
+        .range-container input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
+            transition: all 0.2s;
+        }
+
+        .range-container input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+
+        .value-display {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--primary-color);
+            font-weight: 600;
+            min-width: 70px;
+            text-align: right;
+            font-size: 13px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 13px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: inherit;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .action-btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #ff8c00);
+            color: #1a0a2e;
+        }
+
+        .action-btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 215, 0, 0.4);
+        }
+
+        .action-btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+        }
+
+        .action-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .action-btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger-color);
+        }
+
+        .action-btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+        }
+
+        .action-btn-accent {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: var(--accent-color);
+        }
+
+        .action-btn-accent:hover {
+            background: rgba(168, 85, 247, 0.2);
+            box-shadow: 0 10px 25px rgba(168, 85, 247, 0.3);
+        }
+
+        .process-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 215, 0, 0.05);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+
+        .process-indicator.active {
+            background: rgba(255, 215, 0, 0.15);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .process-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: rgba(255, 215, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .process-indicator.active .process-icon {
+            background: rgba(255, 215, 0, 0.3);
+            animation: iconPulse 1s infinite;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .process-text {
+            flex: 1;
+        }
+
+        .process-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 13px;
+        }
+
+        .process-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .formula-section {
+            padding: 22px;
+            background: rgba(10, 10, 20, 0.95);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .formula-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .formula-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .formula-card {
+            background: rgba(20, 20, 35, 0.8);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.3s;
+        }
+
+        .formula-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+        }
+
+        .formula-expression {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .formula-description {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            line-height: 1.6;
+        }
+
+        .formula-description strong {
+            color: var(--primary-color);
+        }
+
+        .warning-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .warning-box strong {
+            color: var(--warning-color);
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .timeline-number {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), #ff8c00);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #1a0a2e;
+            flex-shrink: 0;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+        }
+
+        .timeline-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 1400px) {
+            .lab-main {
+                flex-direction: column;
+            }
+            
+            .control-panel {
+                width: 100%;
+                position: static;
+            }
+
+            .canvas-wrapper {
+                height: 600px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .lab-header {
+                padding: 12px 15px;
+            }
+            
+            .model-title {
+                font-size: 1rem;
+            }
+            
+            .back-btn, .reset-btn, .info-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+            .interaction-hint {
+                display: none;
+            }
+
+            .voltage-panel, .process-panel {
+                position: relative;
+                margin: 10px;
+                min-width: auto;
+            }
+
+            .action-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    
+    <div class="lab-container">
+        <header class="lab-header">
+            <a href="index.html" class="back-btn">
+                ← 返回实验室
+            </a>
+            <h1 class="model-title">⚡ 范德格拉夫起电器</h1>
+            <div class="header-actions">
+                <button class="info-btn" onclick="showInfo()">📖 原理说明</button>
+                <button class="reset-btn" onclick="resetSimulation()">↻ 重置</button>
+            </div>
+        </header>
+
+        <main class="lab-main">
+            <section class="canvas-section">
+                <div class="canvas-wrapper">
+                    <canvas id="physicsCanvas" width="600" height="800"></canvas>
+                    
+                    <div class="interaction-hint">
+                        <strong>交互提示：</strong>拖动接地小球靠近金属球产生闪电 | 点击风车观察尖端放电效果
+                    </div>
+
+                    <div class="info-panel voltage-panel info-panel-primary">
+                        <div class="info-panel-title">⚡ 电压状态</div>
+                        <div class="info-row">
+                            <span class="info-label">金属球电压</span>
+                            <span class="info-value warning" id="voltage-display">0.00 MV</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">电荷积累量</span>
+                            <span class="info-value neutral" id="charge-display">0.00 μC</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">传送带速度</span>
+                            <span class="info-value neutral" id="belt-speed">0.00 m/s</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">放电针电压</span>
+                            <span class="info-value positive" id="needle-voltage">0.00 kV</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">电场强度</span>
+                            <span class="info-value neutral" id="field-strength">0.00 MV/m</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">状态</span>
+                            <span class="info-value success" id="status-display">待机</span>
+                        </div>
+                    </div>
+
+                    <div class="info-panel process-panel info-panel-success">
+                        <div class="info-panel-title">🔄 工作流程</div>
+                        <div class="process-indicator" id="process-1">
+                            <div class="process-icon">⚡</div>
+                            <div class="process-text">
+                                <div class="process-title">电荷喷射</div>
+                                <div class="process-desc">电晕放电</div>
+                            </div>
+                        </div>
+                        <div class="process-indicator" id="process-2">
+                            <div class="process-icon">📦</div>
+                            <div class="process-text">
+                                <div class="process-title">皮带传送</div>
+                                <div class="process-desc">电荷运输</div>
+                            </div>
+                        </div>
+                        <div class="process-indicator" id="process-3">
+                            <div class="process-icon">⚙️</div>
+                            <div class="process-text">
+                                <div class="process-title">电荷收集</div>
+                                <div class="process-desc">顶部放电针</div>
+                            </div>
+                        </div>
+                        <div class="process-indicator" id="process-4">
+                            <div class="process-icon">🔋</div>
+                            <div class="process-text">
+                                <div class="process-title">高压积累</div>
+                                <div class="process-desc">电压攀升</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-panel action-panel info-panel-warning">
+                        <div class="info-panel-title">🎮 操作提示</div>
+                        <div style="font-size:12px; color:var(--text-secondary); line-height:1.8;">
+                            <div style="margin-bottom:8px;"><strong style="color:var(--primary-color)">• 启动按钮</strong>：开始电荷积累过程</div>
+                            <div style="margin-bottom:8px;"><strong style="color:var(--primary-color)">• 接地小球</strong>：拖动靠近金属球产生人工闪电</div>
+                            <div style="margin-bottom:8px;"><strong style="color:var(--primary-color)">• 静电风车</strong>：启用后观察尖端放电动画</div>
+                            <div><strong style="color:var(--primary-color)">• 闪电模式</strong>：连续产生放电效果</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="control-panel">
+                <div class="control-section">
+                    <div class="control-section-title">🎛️ 主控制器</div>
+                    
+                    <button class="action-btn action-btn-primary" onclick="toggleMachine()" id="startBtn">
+                        ▶️ 启动起电器
+                    </button>
+
+                    <button class="action-btn action-btn-danger" onclick="stopMachine()" id="stopBtn" disabled>
+                        ⏹️ 停止起电器
+                    </button>
+                </div>
+
+                <div class="control-section">
+                    <div class="control-section-title">⚡ 电压控制</div>
+                    
+                    <div class="control-group">
+                        <label>电源电压 (kV)</label>
+                        <div class="range-container">
+                            <input type="range" id="powerSlider" min="10" max="100" step="5" value="50">
+                            <span class="value-display" id="powerValue">50.0 kV</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>传送带速度</label>
+                        <div class="range-container">
+                            <input type="range" id="speedSlider" min="1" max="10" step="0.5" value="5">
+                            <span class="value-display" id="speedValue">5.0x</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>金属球半径 (m)</label>
+                        <div class="range-container">
+                            <input type="range" id="sphereSlider" min="0.5" max="2" step="0.1" value="1">
+                            <span class="value-display" id="sphereValue">1.0 m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <div class="control-section-title">✨ 特效控制</div>
+                    
+                    <div class="toggle-group">
+                        <label>显示电荷粒子</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showParticles" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <label>显示电场线</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showFieldLines" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <label>启用静电风车</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="enableWindmill">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <label>连续闪电模式</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="continuousLightning">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <label>显示电火花</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showSparks" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <div class="control-section-title">⚡ 工作原理</div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">1</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">电荷喷射</div>
+                            <div class="timeline-desc">下方放电针通过电晕放电将电荷喷撒到传送带上</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">2</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">皮带传送</div>
+                            <div class="timeline-desc">橡胶传送带将电荷从底部运送到顶部</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">3</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">电荷收集</div>
+                            <div class="timeline-desc">顶部放电针将传送带上的电荷转移到金属球</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">4</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">高压积累</div>
+                            <div class="timeline-desc">电荷在金属球表面积累，电压持续攀升</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <div class="control-section-title">🎯 人工闪电</div>
+                    
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                        <button class="action-btn action-btn-accent" style="margin-bottom:0;" onclick="triggerLightning()">
+                            ⚡ 闪电
+                        </button>
+                        <button class="action-btn action-btn-secondary" style="margin-bottom:0;" onclick="resetLightningBall()">
+                            🔵 重置
+                        </button>
+                    </div>
+
+                    <button class="action-btn action-btn-warning" style="margin-bottom:0;" onclick="testLightning()">
+                        🧪 演示模式
+                    </button>
+                </div>
+
+                <div class="warning-box">
+                    <strong>💡 提示：</strong>理论上，半径1米的金属球在标准大气压下最高可维持约1兆伏（1,000,000伏）的电压。实际电压受环境湿度和空气击穿电压限制。
+                </div>
+            </aside>
+        </main>
+
+        <section class="formula-section">
+            <div class="formula-title">🔬 物理原理与数学公式</div>
+            <div class="formula-grid">
+                <div class="formula-card">
+                    <div class="formula-expression">V = k·Q/R</div>
+                    <div class="formula-description">
+                        <strong>金属球电势：</strong>孤立导体球的电势公式。V为电势，k为库仑常数，Q为球上电荷，R为球半径。这表明电压与电荷成正比，与半径成反比。
+                    </div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-expression">E = k·Q/R²</div>
+                    <div class="formula-description">
+                        <strong>表面电场强度：</strong>导体球表面的电场强度。当电场强度达到约3 MV/m时，空气会被击穿产生火花放电。
+                    </div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-expression">C = 4πε₀R</div>
+                    <div class="formula-description">
+                        <strong>孤立导体球电容：</strong>孤立导体球的电容仅与半径有关。C = 4πε₀R，其中ε₀为真空介电常数。
+                    </div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-expression">V_max ≈ 3 × 10⁶ × R</div>
+                    <div class="formula-description">
+                        <strong>最大电压估算：</strong>考虑空气击穿时的最大电压近似公式。标准大气压下，空气击穿场强约为3 MV/m。
+                    </div>
+                </div>
+
+                <div class="formula-card">
+                    <div class="formula-expression">I = dQ/dt</div>
+                    <div class="formula-description">
+                        <strong>充电电流：</strong>充电电流等于电荷随时间的变化率。传送带运输电荷的速率决定了充电电流大小。
+                    </div>
+                </div>
+
+                <div class="formula-card">
+                    <div class="formula-expression">U = ½CV²</div>
+                    <div class="formula-description">
+                        <strong>储存能量：</strong>导体球储存的静电能量。这部分能量可在放电时瞬间释放，产生耀眼的电火花。
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box" style="margin-top:20px;">
+                <strong>📚 发展与未来：</strong>为突破电压限制，科学家们采用了加压封装技术（将装置密封在高压气体钢罐内）和串联加速器技术。现代变体包括串列静电加速器和Pelletron加速器，后者用金属珠和绝缘材料交替组成的"珠链"取代传统传送带，实现更稳定的电荷传输。
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('physicsCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = 600;
+        canvas.height = 800;
+
+        const params = {
+            powerVoltage: 50,
+            beltSpeed: 5,
+            sphereRadius: 1,
+            showParticles: true,
+            showFieldLines: true,
+            enableWindmill: false,
+            continuousLightning: false,
+            showSparks: true
+        };
+
+        let isRunning = false;
+        let voltage = 0;
+        let charge = 0;
+        let animationId = null;
+        let lastFrameTime = 0;
+        const targetFPS = 30;
+        
+        let groundBall = { x: 450, y: 650, radius: 25, dragging: false, visible: true };
+        let dragStart = { x: 0, y: 0 };
+        
+        let particles = [];
+        let sparks = [];
+        let windmillRotation = 0;
+        
+        let beltOffset = 0;
+        let lastParticleTime = 0;
+
+        const sphereCenterX = 300;
+        const sphereCenterY = 120;
+        const sphereRadius = 80;
+        const beltLeftX = 270;
+        const beltRightX = 330;
+        const beltTopY = 200;
+        const beltBottomY = 700;
+
+        function drawVanDeGraaff() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawBase();
+            drawSupportTower();
+            drawLowerRoller();
+            drawUpperRoller();
+            drawBelt();
+            drawLowerNeedles();
+            drawUpperNeedles();
+            drawSphere();
+            drawGroundBall();
+            
+            if (params.enableWindmill) {
+                drawWindmill();
+            }
+            
+            if (params.showFieldLines) {
+                drawFieldLines();
+            }
+            
+            if (params.showParticles && isRunning) {
+                drawParticles();
+            }
+            
+            drawSparks();
+        }
+
+        function drawBase() {
+            const grad = ctx.createLinearGradient(200, 730, 400, 780);
+            grad.addColorStop(0, '#2a2a4a');
+            grad.addColorStop(1, '#1a1a3a');
+            
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(200, 730, 200, 50, 8);
+            ctx.fill();
+            
+            ctx.strokeStyle = 'rgba(255, 215, 0, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        function drawSupportTower() {
+            ctx.strokeStyle = '#4a4a6a';
+            ctx.lineWidth = 4;
+            
+            ctx.beginPath();
+            ctx.moveTo(240, 730);
+            ctx.lineTo(240, 100);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(360, 730);
+            ctx.lineTo(360, 100);
+            ctx.stroke();
+            
+            ctx.fillStyle = '#3a3a5a';
+            ctx.beginPath();
+            ctx.moveTo(240, 90);
+            ctx.lineTo(360, 90);
+            ctx.lineTo(360, 100);
+            ctx.lineTo(240, 100);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawLowerRoller() {
+            const y = 700;
+            
+            ctx.fillStyle = '#5a5a7a';
+            ctx.beginPath();
+            ctx.ellipse(sphereCenterX, y, 25, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            if (isRunning) {
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(sphereCenterX, y, 15, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function drawUpperRoller() {
+            const y = beltTopY;
+            
+            ctx.fillStyle = '#5a5a7a';
+            ctx.beginPath();
+            ctx.ellipse(sphereCenterX, y, 25, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            if (isRunning) {
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(sphereCenterX, y, 15, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function drawBelt() {
+            ctx.fillStyle = '#8b4513';
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 2;
+            
+            ctx.beginPath();
+            ctx.moveTo(beltLeftX, beltTopY);
+            
+            const cp1x = beltLeftX - 30;
+            const cp1y = (beltTopY + beltBottomY) / 2;
+            const cp2x = beltLeftX - 30;
+            const cp2y = beltBottomY;
+            
+            ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, beltLeftX, beltBottomY);
+            ctx.lineTo(beltRightX, beltBottomY);
+            
+            const cp3x = beltRightX + 30;
+            const cp3y = beltBottomY;
+            const cp4x = beltRightX + 30;
+            const cp4y = (beltTopY + beltBottomY) / 2;
+            
+            ctx.bezierCurveTo(cp3x, cp3y, cp4x, cp4y, beltRightX, beltTopY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#a0522d';
+            for (let i = 0; i < 15; i++) {
+                const t = ((i / 15) + beltOffset) % 1;
+                const y = beltBottomY - (beltBottomY - beltTopY) * t;
+                ctx.fillRect(beltLeftX + 2, y - 3, 56, 6);
+            }
+        }
+
+        function drawLowerNeedles() {
+            ctx.strokeStyle = '#8b0000';
+            ctx.lineWidth = 2;
+            
+            const y = 680;
+            const needleSpacing = 8;
+            
+            for (let i = -2; i <= 2; i++) {
+                ctx.beginPath();
+                ctx.moveTo(sphereCenterX + i * needleSpacing, y);
+                ctx.lineTo(sphereCenterX + i * needleSpacing - 3, y + 20);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(sphereCenterX + i * needleSpacing, y);
+                ctx.lineTo(sphereCenterX + i * needleSpacing + 3, y + 20);
+                ctx.stroke();
+            }
+            
+            if (isRunning && params.powerVoltage > 0) {
+                ctx.fillStyle = 'rgba(255, 100, 100, 0.6)';
+                for (let i = 0; i < 3; i++) {
+                    const x = sphereCenterX + (Math.random() - 0.5) * 30;
+                    const y = 700 + Math.random() * 20;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawUpperNeedles() {
+            ctx.strokeStyle = '#0066cc';
+            ctx.lineWidth = 2;
+            
+            const y = beltTopY + 20;
+            const needleSpacing = 8;
+            
+            for (let i = -2; i <= 2; i++) {
+                ctx.beginPath();
+                ctx.moveTo(sphereCenterX + i * needleSpacing, y);
+                ctx.lineTo(sphereCenterX + i * needleSpacing - 3, y - 20);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(sphereCenterX + i * needleSpacing, y);
+                ctx.lineTo(sphereCenterX + i * needleSpacing + 3, y - 20);
+                ctx.stroke();
+            }
+            
+            if (isRunning && voltage > 0) {
+                ctx.fillStyle = 'rgba(100, 200, 255, 0.6)';
+                for (let i = 0; i < 3; i++) {
+                    const x = sphereCenterX + (Math.random() - 0.5) * 30;
+                    const y = beltTopY + Math.random() * 10;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawSphere() {
+            const gradient = ctx.createRadialGradient(
+                sphereCenterX - 20, sphereCenterY - 20, 0,
+                sphereCenterX, sphereCenterY, sphereRadius
+            );
+            
+            const brightness = Math.min(voltage / 500000, 1);
+            gradient.addColorStop(0, `rgba(255, 255, 255, ${0.3 + brightness * 0.3})`);
+            gradient.addColorStop(0.5, `rgba(255, 215, 0, ${0.2 + brightness * 0.4})`);
+            gradient.addColorStop(1, `rgba(255, 150, 0, ${0.3 + brightness * 0.3})`);
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(sphereCenterX, sphereCenterY, sphereRadius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = `rgba(255, 215, 0, ${0.5 + brightness * 0.5})`;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            if (voltage > 100000) {
+                const coronaSize = Math.min((voltage - 100000) / 100000 * 20, 20);
+                
+                if (coronaSize > 5) {
+                    const coronaGradient = ctx.createRadialGradient(
+                        sphereCenterX, sphereCenterY, sphereRadius,
+                        sphereCenterX, sphereCenterY, sphereRadius + coronaSize
+                    );
+                    coronaGradient.addColorStop(0, `rgba(255, 200, 100, ${0.2 + brightness * 0.2})`);
+                    coronaGradient.addColorStop(1, 'rgba(255, 200, 100, 0)');
+                    
+                    ctx.fillStyle = coronaGradient;
+                    ctx.beginPath();
+                    ctx.arc(sphereCenterX, sphereCenterY, sphereRadius + coronaSize, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                const sparkCount = Math.min(6, Math.floor(voltage / 200000));
+                for (let i = 0; i < sparkCount; i++) {
+                    const angle = (i / sparkCount) * Math.PI * 2 + Date.now() * 0.002;
+                    const dist = sphereRadius + 5 + Math.random() * 15;
+                    const x = sphereCenterX + dist * Math.cos(angle);
+                    const y = sphereCenterY + dist * Math.sin(angle);
+                    
+                    ctx.fillStyle = `rgba(255, 255, 200, ${0.5 + brightness * 0.3})`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawGroundBall() {
+            if (!groundBall.visible) return;
+            
+            const gradient = ctx.createRadialGradient(
+                groundBall.x - 5, groundBall.y - 5, 0,
+                groundBall.x, groundBall.y, groundBall.radius
+            );
+            gradient.addColorStop(0, '#6a89cc');
+            gradient.addColorStop(1, '#2d3436');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(groundBall.x, groundBall.y, groundBall.radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#74b9ff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.strokeStyle = '#636e72';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(groundBall.x, groundBall.y + groundBall.radius);
+            ctx.lineTo(groundBall.x, canvas.height);
+            ctx.stroke();
+            
+            ctx.strokeStyle = '#2d3436';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(groundBall.x - 30, canvas.height - 10);
+            ctx.lineTo(groundBall.x + 30, canvas.height - 10);
+            ctx.stroke();
+        }
+
+        function drawWindmill() {
+            const wx = 450;
+            const wy = 120;
+            const bladeLength = 35;
+            
+            ctx.save();
+            ctx.translate(wx, wy);
+            ctx.rotate(windmillRotation);
+            
+            ctx.strokeStyle = '#ffd700';
+            ctx.lineWidth = 2;
+            
+            for (let i = 0; i < 4; i++) {
+                ctx.save();
+                ctx.rotate(i * Math.PI / 2);
+                
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -bladeLength);
+                ctx.stroke();
+                
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.3)';
+                ctx.beginPath();
+                ctx.moveTo(0, -bladeLength);
+                ctx.lineTo(-8, -bladeLength + 15);
+                ctx.lineTo(8, -bladeLength + 15);
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.restore();
+            }
+            
+            ctx.fillStyle = '#8b4513';
+            ctx.beginPath();
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+            
+            if (voltage > 50000) {
+                ctx.fillStyle = 'rgba(255, 200, 100, 0.4)';
+                for (let i = 0; i < 6; i++) {
+                    const angle = windmillRotation + i * Math.PI / 3;
+                    const x = wx + bladeLength * Math.cos(angle) + (Math.random() - 0.5) * 15;
+                    const y = wy + bladeLength * Math.sin(angle) + (Math.random() - 0.5) * 15;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawFieldLines() {
+            if (voltage <= 0) return;
+            
+            ctx.strokeStyle = 'rgba(255, 215, 0, 0.2)';
+            ctx.lineWidth = 1;
+            
+            const numLines = Math.min(8, Math.floor(voltage / 100000));
+            
+            for (let i = 0; i < numLines; i++) {
+                const angle = (i / numLines) * Math.PI * 2;
+                let x = sphereCenterX + sphereRadius * Math.cos(angle);
+                let y = sphereCenterY + sphereRadius * Math.sin(angle);
+                
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                
+                for (let j = 0; j < 20; j++) {
+                    const dx = x - sphereCenterX;
+                    const dy = y - sphereCenterY;
+                    const r = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (r > 300) break;
+                    
+                    const ex = dx / (r * r);
+                    const ey = dy / (r * r);
+                    
+                    x += ex * 12;
+                    y += ey * 12;
+                    
+                    ctx.lineTo(x, y);
+                }
+                
+                ctx.stroke();
+            }
+        }
+
+        function drawParticles() {
+            particles = particles.filter(p => p.y > beltTopY - 50 && p.y < beltBottomY + 50 && p.life > 0);
+            
+            const maxParticles = 50;
+            if (particles.length < maxParticles && Date.now() - lastParticleTime > 500 / params.beltSpeed) {
+                particles.push({
+                    x: sphereCenterX + (Math.random() - 0.5) * 40,
+                    y: beltBottomY,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: -2 - params.beltSpeed * 0.5,
+                    charge: voltage > 0 ? 1 : -1,
+                    life: 1
+                });
+                lastParticleTime = Date.now();
+            }
+            
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.01;
+                
+                if (p.life <= 0) return;
+                
+                ctx.fillStyle = p.charge > 0 ? `rgba(255, 100, 100, ${p.life})` : `rgba(100, 150, 255, ${p.life})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawSparks() {
+            sparks = sparks.filter(s => s.life > 0);
+            
+            if (sparks.length > 10) {
+                sparks = sparks.slice(0, 10);
+            }
+            
+            sparks.forEach(s => {
+                s.life -= 0.04;
+                
+                if (s.life <= 0) return;
+                
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = `rgba(255, 255, 200, ${s.life})`;
+                ctx.strokeStyle = `rgba(255, 255, 200, ${s.life})`;
+                ctx.lineWidth = Math.max(2, s.life * 6);
+                
+                ctx.beginPath();
+                ctx.moveTo(s.x1, s.y1);
+                
+                let x = s.x1;
+                let y = s.y1;
+                
+                for (let i = 0; i < s.segments.length; i++) {
+                    x += s.segments[i].dx;
+                    y += s.segments[i].dy;
+                    ctx.lineTo(x, y);
+                }
+                
+                ctx.stroke();
+                
+                ctx.shadowBlur = 0;
+            });
+        }
+
+        function createSpark(x1, y1, x2, y2) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance > 300) return;
+            
+            const numBranches = voltage > 200000 ? 2 : 1;
+            
+            for (let branch = 0; branch < numBranches; branch++) {
+                const branchOffset = (branch - 0.5) * 15;
+                const segments = [];
+                let currentX = 0;
+                let currentY = 0;
+                const targetDistance = distance * (0.9 + Math.random() * 0.1);
+                const maxSegments = Math.min(15, Math.floor(distance / 15));
+                
+                for (let i = 0; i < maxSegments; i++) {
+                    const progress = (i + 1) / maxSegments;
+                    const step = distance / maxSegments * (0.8 + Math.random() * 0.4);
+                    
+                    segments.push({
+                        dx: (dx / distance) * step + (Math.random() - 0.5) * 8 * (1 - progress),
+                        dy: (dy / distance) * step + (Math.random() - 0.5) * 8 * (1 - progress) + branchOffset * (1 - progress)
+                    });
+                    
+                    currentX += segments[segments.length - 1].dx;
+                    currentY += segments[segments.length - 1].dy;
+                }
+                
+                const finalDx = dx - currentX;
+                const finalDy = dy - currentY;
+                if (Math.abs(finalDx) > 1 || Math.abs(finalDy) > 1) {
+                    segments.push({ dx: finalDx, dy: finalDy });
+                }
+                
+                sparks.push({
+                    x1: x1 + (Math.random() - 0.5) * 5,
+                    y1: y1 + (Math.random() - 0.5) * 5,
+                    segments,
+                    life: 1
+                });
+            }
+        }
+
+        function update(currentTime) {
+            const deltaTime = currentTime - lastFrameTime;
+            const frameInterval = 1000 / targetFPS;
+            
+            if (deltaTime < frameInterval) {
+                animationId = requestAnimationFrame(update);
+                return;
+            }
+            
+            lastFrameTime = currentTime;
+            
+            if (isRunning) {
+                beltOffset = (beltOffset + 0.015 * params.beltSpeed) % 1;
+                
+                const chargeRate = params.powerVoltage * params.beltSpeed * 0.003;
+                const maxCharge = params.sphereRadius * 800;
+                charge = Math.min(charge + chargeRate, maxCharge);
+                
+                const capacitance = 4 * Math.PI * 8.854e-12 * params.sphereRadius;
+                const newVoltage = charge / capacitance;
+                voltage = Math.min(newVoltage, params.sphereRadius * 3e6);
+                
+                const maxVoltage = params.sphereRadius * 3e6;
+                const leakageRate = (voltage / maxVoltage) * 0.008;
+                charge = Math.max(0, charge - leakageRate);
+                voltage = charge / capacitance;
+                
+                if (params.enableWindmill && voltage > 50000) {
+                    windmillRotation += (voltage / 500000) * params.beltSpeed * 0.08;
+                }
+                
+                if (params.continuousLightning && voltage > 150000) {
+                    const distToSphere = Math.sqrt(
+                        Math.pow(groundBall.x - sphereCenterX, 2) +
+                        Math.pow(groundBall.y - sphereCenterY, 2)
+                    );
+                    
+                    if (distToSphere < 180 && Math.random() > 0.98) {
+                        triggerLightning();
+                    }
+                }
+            }
+            
+            updateUI();
+            drawVanDeGraaff();
+            animationId = requestAnimationFrame(update);
+        }
+
+        function updateUI() {
+            const voltageMV = voltage / 1e6;
+            document.getElementById('voltage-display').textContent = voltageMV.toFixed(3) + ' MV';
+            document.getElementById('charge-display').textContent = charge.toFixed(2) + ' μC';
+            document.getElementById('belt-speed').textContent = (params.beltSpeed * 0.5).toFixed(2) + ' m/s';
+            document.getElementById('needle-voltage').textContent = params.powerVoltage + ' kV';
+            
+            const fieldStrength = voltage > 0 ? voltage / (params.sphereRadius * 1e6) : 0;
+            document.getElementById('field-strength').textContent = fieldStrength.toFixed(2) + ' MV/m';
+            
+            document.getElementById('status-display').textContent = isRunning ? '运行中' : '待机';
+            
+            const isActive = isRunning && voltage > 50000;
+            document.getElementById('process-1').className = 'process-indicator' + (isActive ? ' active' : '');
+            document.getElementById('process-2').className = 'process-indicator' + (isActive ? ' active' : '');
+            document.getElementById('process-3').className = 'process-indicator' + (isActive ? ' active' : '');
+            document.getElementById('process-4').className = 'process-indicator' + (isActive ? ' active' : '');
+        }
+
+        function toggleMachine() {
+            if (isRunning) {
+                stopMachine();
+            } else {
+                isRunning = true;
+                document.getElementById('startBtn').textContent = '⏸️ 暂停';
+                document.getElementById('stopBtn').disabled = false;
+            }
+        }
+
+        function stopMachine() {
+            isRunning = false;
+            document.getElementById('startBtn').textContent = '▶️ 启动起电器';
+            document.getElementById('stopBtn').disabled = true;
+        }
+
+        function resetSimulation() {
+            stopMachine();
+            voltage = 0;
+            charge = 0;
+            particles = [];
+            sparks = [];
+            windmillRotation = 0;
+            beltOffset = 0;
+            groundBall.x = 450;
+            groundBall.y = 650;
+            updateUI();
+        }
+
+        function triggerLightning() {
+            const minVoltage = 50000;
+            if (voltage < minVoltage) {
+                alert(`电压不足！需要至少 ${minVoltage/1000} kV 才能产生闪电。\n当前电压：${(voltage/1000).toFixed(1)} kV\n\n请先启动起电器并等待充电。`);
+                return;
+            }
+            
+            const dist = Math.sqrt(
+                Math.pow(groundBall.x - sphereCenterX, 2) +
+                Math.pow(groundBall.y - sphereCenterY, 2)
+            );
+            
+            const triggerDistance = 120 + (voltage / 50000);
+            
+            if (dist < triggerDistance) {
+                createSpark(sphereCenterX, sphereCenterY, groundBall.x, groundBall.y);
+                
+                const dischargeAmount = Math.min(0.2 + (voltage / 1e6) * 0.4, 0.6);
+                const dischargeCharge = charge * dischargeAmount;
+                charge = Math.max(0, charge - dischargeCharge);
+                voltage = charge / (4 * Math.PI * 8.854e-12 * params.sphereRadius);
+                
+                const flashIntensity = Math.min(voltage / 500000, 0.4);
+                ctx.fillStyle = `rgba(255, 255, 255, ${flashIntensity})`;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        function resetLightningBall() {
+            groundBall.x = 450;
+            groundBall.y = 650;
+        }
+
+        function testLightning() {
+            groundBall.x = sphereCenterX + sphereRadius + 60;
+            groundBall.y = sphereCenterY;
+            
+            const tempCharge = params.sphereRadius * 500;
+            const tempVoltage = tempCharge / (4 * Math.PI * 8.854e-12 * params.sphereRadius);
+            charge = tempCharge;
+            voltage = tempVoltage;
+            
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    createSpark(sphereCenterX, sphereCenterY, groundBall.x, groundBall.y);
+                    
+                    const flashIntensity = 0.4;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${flashIntensity})`;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }, i * 120);
+            }
+        }
+
+        function showInfo() {
+            alert(`范德格拉夫起电器工作原理：
+
+1. 电荷喷射：下方放电针接高压电源，通过电晕放电将电荷喷撒到传送带上
+
+2. 皮带传送：橡胶传送带将电荷从底部运送到顶部
+
+3. 电荷收集：顶部放电针将传送带上的电荷转移到金属球内壁
+
+4. 高压积累：电荷在金属球外表面积累，电压持续攀升
+
+理论最大电压：V_max ≈ 3 × 10^6 × R
+其中R为金属球半径（米）
+
+当接地小球靠近带电金属球时，强电场击穿空气，产生人工闪电！`);
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            
+            const dist = Math.sqrt(
+                Math.pow(x - groundBall.x, 2) +
+                Math.pow(y - groundBall.y, 2)
+            );
+            
+            if (dist < groundBall.radius + 20) {
+                groundBall.dragging = true;
+                dragStart.x = x - groundBall.x;
+                dragStart.y = y - groundBall.y;
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!groundBall.dragging) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let x = (e.clientX - rect.left) * scaleX - dragStart.x;
+            let y = (e.clientY - rect.top) * scaleY - dragStart.y;
+            
+            x = Math.max(groundBall.radius + 10, Math.min(canvas.width - groundBall.radius - 10, x));
+            y = Math.max(sphereCenterY + sphereRadius + 50, Math.min(canvas.height - groundBall.radius - 10, y));
+            
+            groundBall.x = x;
+            groundBall.y = y;
+            
+            const distToSphere = Math.sqrt(
+                Math.pow(groundBall.x - sphereCenterX, 2) +
+                Math.pow(groundBall.y - sphereCenterY, 2)
+            );
+            
+            if (distToSphere < sphereRadius + groundBall.radius + 50 && voltage > 100000 && params.continuousLightning) {
+                triggerLightning();
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            groundBall.dragging = false;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            groundBall.dragging = false;
+        });
+
+        canvas.addEventListener('click', (e) => {
+            if (groundBall.dragging) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            
+            const distToSphere = Math.sqrt(
+                Math.pow(x - sphereCenterX, 2) +
+                Math.pow(y - sphereCenterY, 2)
+            );
+            
+            const clickTriggerRange = 50 + (voltage / 5000);
+            
+            if (distToSphere > sphereRadius - 20 && distToSphere < sphereRadius + clickTriggerRange) {
+                const angle = Math.atan2(y - sphereCenterY, x - sphereCenterX);
+                groundBall.x = sphereCenterX + (sphereRadius + 60) * Math.cos(angle);
+                groundBall.y = sphereCenterY + (sphereRadius + 60) * Math.sin(angle);
+                triggerLightning();
+            }
+        });
+
+        document.getElementById('powerSlider').addEventListener('input', (e) => {
+            params.powerVoltage = parseInt(e.target.value);
+            document.getElementById('powerValue').textContent = params.powerVoltage + ' kV';
+        });
+
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+            params.beltSpeed = parseFloat(e.target.value);
+            document.getElementById('speedValue').textContent = params.beltSpeed + 'x';
+        });
+
+        document.getElementById('sphereSlider').addEventListener('input', (e) => {
+            params.sphereRadius = parseFloat(e.target.value);
+            document.getElementById('sphereValue').textContent = params.sphereRadius + ' m';
+        });
+
+        document.getElementById('showParticles').addEventListener('change', (e) => {
+            params.showParticles = e.target.checked;
+        });
+
+        document.getElementById('showFieldLines').addEventListener('change', (e) => {
+            params.showFieldLines = e.target.checked;
+        });
+
+        document.getElementById('enableWindmill').addEventListener('change', (e) => {
+            params.enableWindmill = e.target.checked;
+        });
+
+        document.getElementById('continuousLightning').addEventListener('change', (e) => {
+            params.continuousLightning = e.target.checked;
+        });
+
+        document.getElementById('showSparks').addEventListener('change', (e) => {
+            params.showSparks = e.target.checked;
+        });
+
+        update();
+    </script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电磁波介质传播 | Electromagnetic Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00f0ff;
+            --neon-purple: #bf00ff;
+            --neon-green: #00ff9d;
+            --neon-orange: #ff8800;
+            --dark-void: #000005;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Orbitron', 'Noto Sans SC', sans-serif;
+            background: var(--dark-void);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        .energy-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
+            background: radial-gradient(ellipse at 70% 30%, rgba(191, 0, 255, 0.1) 0%, transparent 50%);
+        }
+
+        .header {
+            position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+            padding: 20px 30px;
+            background: linear-gradient(180deg, rgba(0,0,5,0.9) 0%, transparent 100%);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .subtitle {
+            font-size: 0.9rem;
+            color: #8080aa;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        .panel {
+            position: absolute; top: 120px; right: 20px; width: 340px; z-index: 10;
+            background: rgba(10, 10, 26, 0.9);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(20px);
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+        }
+
+        .control-group { margin-bottom: 20px; }
+
+        .control-label {
+            font-size: 0.85rem;
+            color: #a0a0c0;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 240, 255, 0.2);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-cyan);
+        }
+
+        .value-display {
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .info-box {
+            background: rgba(0, 240, 255, 0.05);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .info-box h4 {
+            font-size: 0.9rem;
+            color: var(--neon-cyan);
+            margin-bottom: 10px;
+        }
+
+        .info-box p {
+            font-size: 0.75rem;
+            color: #a0a0c0;
+            line-height: 1.6;
+        }
+
+        .info-box .highlight {
+            color: var(--neon-green);
+            font-weight: 700;
+        }
+
+        .back-btn {
+            position: absolute; top: 20px; left: 20px; z-index: 10001;
+            padding: 12px 28px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(0, 240, 255, 0.6);
+            border-radius: 10px;
+            color: var(--neon-cyan);
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+        
+        .back-btn:hover {
+            background: rgba(0, 240, 255, 0.2);
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.6);
+            transform: scale(1.05);
+        }
+
+        .status-bar {
+            position: absolute; bottom: 20px; left: 20px; z-index: 10;
+            background: rgba(10, 10, 26, 0.9);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(20px);
+        }
+
+        .status-row {
+            display: flex; gap: 40px;
+            margin-bottom: 10px;
+        }
+
+        .status-item {
+            display: flex; flex-direction: column;
+        }
+
+        .status-label {
+            font-size: 0.75rem;
+            color: #8080aa;
+            letter-spacing: 1px;
+        }
+
+        .status-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+        }
+
+        @media (max-width: 768px) {
+            .panel { width: calc(100% - 40px); right: 20px; top: 100px; }
+            .status-bar { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="energy-bg"></div>
+    <canvas id="canvas"></canvas>
+    
+    <a href="index.html" class="back-btn">← BACK</a>
+    
+    <div class="header">
+        <h1>🌊 WAVE PROPAGATION</h1>
+        <p class="subtitle">电磁波在介质中的传播</p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">模拟控制</div>
+        
+        <div class="control-group">
+            <div class="control-label">上层介质</div>
+            <select id="medium1">
+                <option value="vacuum">真空 (n=1.0)</option>
+                <option value="air">空气 (n=1.0003)</option>
+                <option value="water">水 (n=1.33)</option>
+                <option value="glass">玻璃 (n=1.5)</option>
+                <option value="diamond">钻石 (n=2.42)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">下层介质</div>
+            <select id="medium2">
+                <option value="vacuum">真空 (n=1.0)</option>
+                <option value="air">空气 (n=1.0003)</option>
+                <option value="water">水 (n=1.33)</option>
+                <option value="glass">玻璃 (n=1.5)</option>
+                <option value="diamond">钻石 (n=2.42)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">入射角 (°)</div>
+            <input type="range" id="incidentAngle" min="0" max="90" step="1" value="45">
+            <div class="value-display" id="angleValue">45°</div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">频率 (GHz)</div>
+            <input type="range" id="frequency" min="1" max="100" step="1" value="10">
+            <div class="value-display" id="freqValue">10 GHz</div>
+        </div>
+
+        <div class="info-box">
+            <h4>💡 物理原理</h4>
+            <p>当电磁波从一种介质传播到另一种介质时，会发生<span class="highlight">反射</span>和<span class="highlight">折射</span>。入射角等于反射角，折射角由斯涅尔定律决定。当入射角大于临界角时，发生<span class="highlight">全反射</span>。</p>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        <div class="status-row">
+            <div class="status-item">
+                <span class="status-label">折射角</span>
+                <span class="status-value" id="refractAngle">30.0°</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">临界角</span>
+                <span class="status-value" id="criticalAngle">41.8°</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">反射系数</span>
+                <span class="status-value" id="reflectCoeff">0.16</span>
+            </div>
+        </div>
+        <div class="status-row">
+            <div class="status-item">
+                <span class="status-label">透射系数</span>
+                <span class="status-value" id="transmitCoeff">0.84</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">波长</span>
+                <span class="status-value" id="wavelength">3.0 cm</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let animationId;
+
+        const refractiveIndices = {
+            vacuum: 1.0,
+            air: 1.0003,
+            water: 1.33,
+            glass: 1.5,
+            diamond: 2.42
+        };
+
+        let n1 = 1.0, n2 = 1.33;
+        let incidentAngle = 45;
+        let frequency = 10;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function calculateParams() {
+            const theta1 = incidentAngle * Math.PI / 180;
+            const sinTheta2 = (n1 / n2) * Math.sin(theta1);
+            const hasRefraction = Math.abs(sinTheta2) <= 1;
+            const theta2 = hasRefraction ? Math.asin(sinTheta2) : 0;
+            const criticalAngle = Math.asin(n2 / n1) * 180 / Math.PI;
+            const isTotalReflection = !hasRefraction;
+
+            const eta1 = 377 / n1;
+            const eta2 = 377 / n2;
+            const cos1 = Math.cos(theta1);
+            const cos2 = hasRefraction ? Math.cos(theta2) : 0;
+            
+            const r = (eta2 * cos1 - eta1 * cos2) / (eta2 * cos1 + eta1 * cos2);
+            const t = (2 * eta2 * cos1) / (eta2 * cos1 + eta1 * cos2);
+
+            const lambda = 3e8 / (frequency * 1e9) * 100;
+
+            document.getElementById('refractAngle').textContent = hasRefraction ? `${(theta2 * 180 / Math.PI).toFixed(1)}°` : '全反射';
+            document.getElementById('criticalAngle').textContent = `${criticalAngle.toFixed(1)}°`;
+            document.getElementById('reflectCoeff').textContent = Math.abs(r).toFixed(2);
+            document.getElementById('transmitCoeff').textContent = Math.abs(t).toFixed(2);
+            document.getElementById('wavelength').textContent = `${lambda.toFixed(2)} cm`;
+
+            return { theta1, theta2, hasRefraction, isTotalReflection, r, t, lambda };
+        }
+
+        function drawWave(x, y, angle, amplitude, color, direction = 1) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 15;
+            ctx.beginPath();
+
+            const wavelength = 60;
+            const segments = 20;
+            
+            for (let i = -segments; i <= segments; i++) {
+                const px = x + i * wavelength * Math.cos(angle) / 2;
+                const py = y + i * wavelength * Math.sin(angle) / 2;
+                const offsetY = Math.sin(i * Math.PI) * amplitude * direction;
+                const drawY = py + offsetY;
+                
+                if (i === -segments) ctx.moveTo(px, drawY);
+                else ctx.lineTo(px, drawY);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+        }
+
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 5, 10, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const { theta1, theta2, hasRefraction, isTotalReflection } = calculateParams();
+
+            const cx = canvas.width * 0.35;
+            const cy = canvas.height / 2;
+            const normalAngle = -Math.PI / 2;
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([10, 10]);
+            ctx.beginPath();
+            ctx.moveTo(cx, 0);
+            ctx.lineTo(cx, canvas.height);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const gradient = ctx.createLinearGradient(cx, 0, cx, canvas.height);
+            gradient.addColorStop(0, 'rgba(0, 50, 100, 0.3)');
+            gradient.addColorStop(0.5, 'rgba(0, 100, 150, 0.2)');
+            gradient.addColorStop(0.5, 'rgba(50, 20, 100, 0.3)');
+            gradient.addColorStop(1, 'rgba(80, 30, 150, 0.2)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, cx, canvas.height);
+            ctx.fillRect(cx, 0, canvas.width - cx, canvas.height);
+
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.5)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx - 50, cy + 50);
+            ctx.lineTo(cx + 50, cy - 50);
+            ctx.stroke();
+
+            ctx.fillStyle = '#00f0ff';
+            ctx.font = '14px Orbitron';
+            ctx.fillText('入射波', cx - 120, cy + 80);
+
+            drawWave(cx - 200, cy + 150, theta1 - Math.PI / 2, 30, '#00f0ff', 1);
+
+            const reflectAngle = -theta1 + Math.PI / 2;
+            ctx.strokeStyle = 'rgba(191, 0, 255, 0.8)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx + 50, cy - 50);
+            ctx.lineTo(cx + 150, cy - 200);
+            ctx.stroke();
+
+            ctx.fillStyle = '#bf00ff';
+            ctx.fillText('反射波', cx + 80, cy - 150);
+
+            if (!isTotalReflection) {
+                drawWave(cx + 200, cy - 150, theta2 - Math.PI / 2, 25, '#00ff9d', -1);
+
+                ctx.strokeStyle = 'rgba(0, 255, 157, 0.8)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(cx + 50, cy + 50);
+                ctx.lineTo(cx + 150, cy + 150);
+                ctx.stroke();
+
+                ctx.fillStyle = '#00ff9d';
+                ctx.fillText('折射波', cx + 80, cy + 180);
+            } else {
+                drawWave(cx + 200, cy - 150, reflectAngle, 28, '#ff8800', -1);
+
+                ctx.fillStyle = '#ff8800';
+                ctx.font = 'bold 16px Orbitron';
+                ctx.fillText('全反射', cx + 80, cy - 80);
+            }
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '12px Orbitron';
+            ctx.fillText(`θ₁ = ${incidentAngle}°`, cx - 40, cy - 20);
+            if (!isTotalReflection) {
+                ctx.fillText(`θ₂ = ${(theta2 * 180 / Math.PI).toFixed(1)}°`, cx + 60, cy + 80);
+            }
+
+            animationId = requestAnimationFrame(draw);
+        }
+
+        document.getElementById('medium1').addEventListener('change', (e) => {
+            n1 = refractiveIndices[e.target.value];
+        });
+
+        document.getElementById('medium2').addEventListener('change', (e) => {
+            n2 = refractiveIndices[e.target.value];
+        });
+
+        document.getElementById('incidentAngle').addEventListener('input', (e) => {
+            incidentAngle = parseInt(e.target.value);
+            document.getElementById('angleValue').textContent = `${incidentAngle}°`;
+        });
+
+        document.getElementById('frequency').addEventListener('input', (e) => {
+            frequency = parseInt(e.target.value);
+            document.getElementById('freqValue').textContent = `${frequency} GHz`;
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        calculateParams();
+        draw();
+    </script>
+</body>
+</html>

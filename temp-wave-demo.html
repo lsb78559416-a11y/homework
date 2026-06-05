@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Wave Demo</title>
+    <style>
+        body { background: #000; margin: 0; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <canvas id="c"></canvas>
+    <script>
+        var canvas = document.getElementById('c');
+        canvas.width = 800;
+        canvas.height = 300;
+        var ctx = canvas.getContext('2d');
+        var t = 0;
+        
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            var midY = canvas.height / 2;
+            
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for(var x = 0; x < canvas.width; x++) {
+                var y = midY + Math.sin((x + t) * 0.03) * 60;
+                if(x == 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            
+            t = t + 1;
+            requestAnimationFrame(draw);
+        }
+        
+        draw();
+    </script>
+</body>
+</html>

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无线电通信 - 马可尼的遗产</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a1a;
+            color: #f1f5f9;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            overflow-x: hidden;
+        }
+        header {
+            padding: 15px 30px;
+            background: rgba(10, 10, 26, 0.95);
+            border-bottom: 2px solid #8b5cf6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #8b5cf6, hsl(330, 81%, 60%));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .back-btn {
+            color: #8b5cf6;
+            text-decoration: none;
+            border: 1px solid #8b5cf6;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+        main {
+            padding: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .page-title {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .page-title h1 {
+            font-size: 36px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.5)); }
+            to { filter: drop-shadow(0 0 20px rgba(236, 72, 153, 0.8)); }
+        }
+        .page-title p {
+            color: #94a3b8;
+            font-size: 16px;
+        }
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .canvas-container {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #8b5cf6;
+            border-radius: 16px;
+            padding: 15px;
+            position: relative;
+            overflow: hidden;
+            grid-column: 1 / -1;
+        }
+        .canvas-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(139, 92, 246, 0.1), transparent, rgba(6, 182, 212, 0.1), transparent);
+            animation: rotate 10s linear infinite;
+            z-index: 0;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .canvas-title {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            color: #8b5cf6;
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        #radioCanvas {
+            width: 100%;
+            height: 450px;
+            background: #0a0a1a;
+            border-radius: 12px;
+            position: relative;
+            z-index: 1;
+        }
+        .stats-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-card.wave { border-color: #f59e0b; }
+        .stat-card.freq { border-color: #06b6d4; }
+        .stat-card.mod { border-color: #22c55e; }
+        .stat-card.band { border-color: #8b5cf6; }
+        .stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            text-shadow: 0 0 15px currentColor;
+        }
+        .stat-card.wave .stat-value { color: #f59e0b; }
+        .stat-card.freq .stat-value { color: #06b6d4; }
+        .stat-card.mod .stat-value { color: #22c55e; }
+        .stat-card.band .stat-value { color: #8b5cf6; }
+        .control-panel {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #ec4899;
+            border-radius: 16px;
+            padding: 25px;
+            grid-column: 1 / -1;
+        }
+        .control-panel h3 {
+            color: #ec4899;
+            margin-bottom: 20px;
+            font-size: 20px;
+            text-align: center;
+        }
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .control-item {
+            margin-bottom: 15px;
+        }
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .control-value {
+            font-family: monospace;
+            color: #22c55e;
+            font-weight: bold;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            outline: none;
+            -webkit-appearance: none;
+            background: rgba(139, 92, 246, 0.2);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.8);
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 30px rgba(139, 92, 246, 0.6);
+        }
+        .btn-secondary {
+            background: rgba(6, 182, 212, 0.2);
+            color: #06b6d4;
+            border: 2px solid #06b6d4;
+        }
+        .btn-secondary:hover {
+            background: rgba(6, 182, 212, 0.3);
+        }
+        .info-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .info-card {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #8b5cf6;
+            border-radius: 16px;
+            padding: 25px;
+        }
+        .info-card h4 {
+            color: #8b5cf6;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .info-card p {
+            color: #94a3b8;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+        .formula-box {
+            background: rgba(15, 23, 42, 0.8);
+            border-left: 4px solid #8b5cf6;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+        .formula {
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            color: #f1f5f9;
+        }
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <span class="logo">⚡ EM LAB</span>
+        <a href="index.html" class="back-btn">← 返回实验室</a>
+    </header>
+    <main>
+        <div class="page-title">
+            <h1>📡 无线电通信 · MARCONI'S LEGACY 📡</h1>
+            <p>探索调幅通信原理与电磁波传播</p>
+        </div>
+
+        <div class="stats-display">
+            <div class="stat-card wave">
+                <div class="stat-label">载波波长 λ</div>
+                <div class="stat-value" id="lambdaVal">0.00</div>
+                <div style="font-size: 12px; color: #94a3b8;">米 (m)</div>
+            </div>
+            <div class="stat-card freq">
+                <div class="stat-label">载波频率 fc</div>
+                <div class="stat-value" id="fcVal">0.00</div>
+                <div style="font-size: 12px; color: #94a3b8;">千赫 (kHz)</div>
+            </div>
+            <div class="stat-card mod">
+                <div class="stat-label">调制深度 m</div>
+                <div class="stat-value" id="modVal">0.00</div>
+                <div style="font-size: 12px; color: #94a3b8;">% (百分比)</div>
+            </div>
+            <div class="stat-card band">
+                <div class="stat-label">带宽 BW</div>
+                <div class="stat-value" id="bwVal">0.00</div>
+                <div style="font-size: 12px; color: #94a3b8;">千赫 (kHz)</div>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div class="canvas-container">
+                <div class="canvas-title">🌊 调幅 (AM) 通信原理可视化</div>
+                <canvas id="radioCanvas"></canvas>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <h3>⚙️ 通信参数控制</h3>
+            <div class="control-grid">
+                <div class="control-item">
+                    <div class="control-label" style="color: #f59e0b;">
+                        <span>📡 载波频率 fc</span>
+                        <span class="control-value" id="carrierVal">1000</span>
+                    </div>
+                    <input type="range" id="carrier" min="500" max="1500" step="50" value="1000">
+                </div>
+                <div class="control-item">
+                    <div class="control-label" style="color: #06b6d4;">
+                        <span>🔊 信号频率 fm</span>
+                        <span class="control-value" id="signalVal">500</span>
+                    </div>
+                    <input type="range" id="signal" min="100" max="2000" step="50" value="500">
+                </div>
+                <div class="control-item">
+                    <div class="control-label" style="color: #22c55e;">
+                        <span>📈 调制深度 m</span>
+                        <span class="control-value" id="modDepthVal">80</span>
+                    </div>
+                    <input type="range" id="modDepth" min="0" max="100" step="5" value="80">
+                </div>
+                <div class="control-item">
+                    <div class="control-label" style="color: #ec4899;">
+                        <span>🎨 动画速度</span>
+                        <span class="control-value" id="speedVal">1.0x</span>
+                    </div>
+                    <input type="range" id="speed" min="0.2" max="3" step="0.1" value="1">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary active" id="transmitBtn" onclick="toggleTransmission()">📶 发射</button>
+                <button class="btn btn-secondary" onclick="resetSimulation()">↺ 重置</button>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-card">
+                <h4>📚 AM 调制原理</h4>
+                <p>调幅 (AM) 通过改变载波的幅度来传输信号。调制后的信号包含载波和两个边带：</p>
+                <div class="formula-box">
+                    <div class="formula">s(t) = Ac·(1 + m·cos(ωm·t))·cos(ωc·t)</div>
+                    <div class="formula">= Ac·cos(ωc·t) + (Ac·m/2)·cos((ωc+ωm)t) + (Ac·m/2)·cos((ωc-ωm)t)</div>
+                    <div class="formula">BW = 2·fm</div>
+                </div>
+            </div>
+            <div class="info-card">
+                <h4>📡 电磁波谱</h4>
+                <p>AM 广播波段在中波 (MW) 范围，频率通常为 530 kHz 到 1710 kHz。马可尼的跨大西洋实验使用了更低的频率：</p>
+                <div class="formula-box">
+                    <div class="formula">c = λ·f</div>
+                    <div class="formula">c ≈ 3×10^8 m/s</div>
+                </div>
+            </div>
+            <div class="info-card">
+                <h4>📻 接收与解调</h4>
+                <p>接收机通过包络检测恢复原始信号。二极管整流加上低通滤波即可提取调制信号：</p>
+                <div class="formula-box">
+                    <div class="formula">|s(t)| → LP Filter → m(t)</div>
+                    <div class="formula">m(t) = cos(ωm·t)</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('radioCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = canvas.offsetWidth;
+        canvas.height = 450;
+
+        let params = {
+            fc: 1000,
+            fm: 500,
+            modDepth: 0.8,
+            speed: 1.0,
+            time: 0,
+            transmitting: true
+        };
+
+        let particles = [];
+        let waveParticles = [];
+
+        function init() {
+            particles = [];
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 1.5,
+                    vy: (Math.random() - 0.5) * 1.5,
+                    life: Math.random()
+                });
+            }
+
+            waveParticles = [];
+            for (let i = 0; i < 80; i++) {
+                waveParticles.push({
+                    phase: Math.random() * Math.PI * 2,
+                    radius: 10 + Math.random() * 60
+                });
+            }
+        }
+
+        function drawGlowBackground() {
+            const time = params.time * params.speed;
+            
+            for (let i = 0; i < 6; i++) {
+                const x = (Math.sin(time * 0.3 + i * 1.5) * 0.4 + 0.5) * canvas.width;
+                const y = (Math.cos(time * 0.25 + i * 1.2) * 0.4 + 0.5) * canvas.height;
+                const radius = 80 + Math.sin(time * 1.5 + i) * 30;
+                const alpha = 0.08 + Math.sin(time + i * 0.7) * 0.04;
+                
+                const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+                const colors = ['#8b5cf6', '#ec4899', '#06b6d4', '#f59e0b', '#22c55e'];
+                gradient.addColorStop(0, colors[i % colors.length] + Math.floor(alpha * 255).toString(16).padStart(2, '0'));
+                gradient.addColorStop(0.5, colors[(i + 1) % colors.length] + Math.floor(alpha * 128).toString(16).padStart(2, '0'));
+                gradient.addColorStop(1, 'transparent');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(139, 92, 246, 0.1)';
+            ctx.lineWidth = 1;
+            
+            for (let x = 0; x < canvas.width; x += 50) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            for (let y = 0; y < canvas.height; y += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function drawSignals() {
+            const centerY = canvas.height / 2;
+            const omegaC = 2 * Math.PI * params.fc / 100;
+            const omegaM = 2 * Math.PI * params.fm / 100;
+            
+            // 绘制调制信号 (蓝色)
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#3b82f6';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width - 100; x++) {
+                const t = params.time + x / (canvas.width - 100) * 0.05;
+                const y = canvas.height * 0.15 + Math.sin(omegaM * t) * 40;
+                if (x === 0) ctx.moveTo(x + 50, y);
+                else ctx.lineTo(x + 50, y);
+            }
+            ctx.stroke();
+            
+            // 绘制调幅信号 (橙色)
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#f59e0b';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width - 100; x++) {
+                const t = params.time + x / (canvas.width - 100) * 0.05;
+                const envelope = 1 + params.modDepth * Math.sin(omegaM * t);
+                const y = canvas.height * 0.5 + envelope * Math.sin(omegaC * t) * 60;
+                if (x === 0) ctx.moveTo(x + 50, y);
+                else ctx.lineTo(x + 50, y);
+            }
+            ctx.stroke();
+            
+            // 绘制包络线 (虚线)
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+            ctx.shadowBlur = 0;
+            
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width - 100; x++) {
+                const t = params.time + x / (canvas.width - 100) * 0.05;
+                const envelope = 1 + params.modDepth * Math.sin(omegaM * t);
+                const y = canvas.height * 0.5 + envelope * 60;
+                if (x === 0) ctx.moveTo(x + 50, y);
+                else ctx.lineTo(x + 50, y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width - 100; x++) {
+                const t = params.time + x / (canvas.width - 100) * 0.05;
+                const envelope = 1 + params.modDepth * Math.sin(omegaM * t);
+                const y = canvas.height * 0.5 - envelope * 60;
+                if (x === 0) ctx.moveTo(x + 50, y);
+                else ctx.lineTo(x + 50, y);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function drawAntennas() {
+            const txX = 100;
+            const txY = canvas.height - 100;
+            const rxX = canvas.width - 100;
+            const rxY = canvas.height - 100;
+            
+            // 发射天线 (红色)
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(txX - 15, txY + 20);
+            ctx.lineTo(txX + 15, txY + 20);
+            ctx.lineTo(txX, txY - 50);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowColor = '#ef4444';
+            ctx.shadowBlur = 20;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            // 接收天线 (绿色)
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.moveTo(rxX - 15, rxY + 20);
+            ctx.lineTo(rxX + 15, rxY + 20);
+            ctx.lineTo(rxX, rxY - 50);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowColor = '#22c55e';
+            ctx.shadowBlur = 20;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawRadioWaves() {
+            if (!params.transmitting) return;
+            
+            const txX = 100;
+            const txY = canvas.height - 120;
+            
+            for (let i = 0; i < 8; i++) {
+                const radius = ((params.time * params.speed * 150 + i * 80) % 800);
+                const alpha = Math.max(0, 1 - radius / 800);
+                
+                ctx.strokeStyle = `rgba(245, 158, 11, ${alpha * 0.7})`;
+                ctx.lineWidth = 2;
+                ctx.shadowColor = '#f59e0b';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.arc(txX, txY, radius, -Math.PI / 3, Math.PI / 3);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function drawParticles() {
+            const colors = ['#f59e0b', '#8b5cf6', '#06b6d4'];
+            
+            particles.forEach(p => {
+                const wave = Math.sin(params.time * 5 + p.x / 50);
+                p.x += p.vx * params.speed + wave * 0.2;
+                p.y += p.vy * params.speed;
+                
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+                
+                p.life += 0.02 * params.speed;
+                if (p.life > 1) p.life = 0;
+                
+                const alpha = Math.sin(p.life * Math.PI) * 0.6;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                ctx.fillStyle = color + Math.floor(alpha * 255).toString(16).padStart(2, '0');
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2 + Math.abs(wave) * 2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawLabels() {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '14px "Segoe UI", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('调制信号 m(t)', 60, 100);
+            
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillText('调幅信号 s(t)', 60, canvas.height * 0.45);
+            
+            ctx.fillStyle = '#22c55e';
+            ctx.fillText('包络线 (虚线)', 60, canvas.height * 0.7);
+        }
+
+        function draw() {
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawGlowBackground();
+            drawGrid();
+            drawSignals();
+            drawRadioWaves();
+            drawAntennas();
+            drawParticles();
+            drawLabels();
+        }
+
+        function update() {
+            params.time += 0.016 * params.speed;
+            
+            const lambda = 300000 / params.fc;
+            const bandwidth = 2 * params.fm / 1000;
+            
+            document.getElementById('lambdaVal').textContent = lambda.toFixed(2);
+            document.getElementById('fcVal').textContent = params.fc.toFixed(1);
+            document.getElementById('modVal').textContent = (params.modDepth * 100).toFixed(0);
+            document.getElementById('bwVal').textContent = bandwidth.toFixed(1);
+        }
+
+        function animate() {
+            update();
+            draw();
+            requestAnimationFrame(animate);
+        }
+
+        function toggleTransmission() {
+            params.transmitting = !params.transmitting;
+            const btn = document.getElementById('transmitBtn');
+            if (params.transmitting) {
+                btn.textContent = '📶 发射';
+                btn.className = 'btn btn-primary active';
+            } else {
+                btn.textContent = '⏹ 停止';
+                btn.className = 'btn btn-secondary';
+            }
+        }
+
+        function resetSimulation() {
+            params.fc = 1000;
+            params.fm = 500;
+            params.modDepth = 0.8;
+            params.speed = 1.0;
+            params.time = 0;
+            params.transmitting = true;
+            
+            document.getElementById('carrier').value = 1000;
+            document.getElementById('signal').value = 500;
+            document.getElementById('modDepth').value = 80;
+            document.getElementById('speed').value = 1;
+            
+            document.getElementById('carrierVal').textContent = '1000';
+            document.getElementById('signalVal').textContent = '500';
+            document.getElementById('modDepthVal').textContent = '80';
+            document.getElementById('speedVal').textContent = '1.0x';
+            
+            document.getElementById('transmitBtn').textContent = '📶 发射';
+            document.getElementById('transmitBtn').className = 'btn btn-primary active';
+            
+            init();
+        }
+
+        document.getElementById('carrier').addEventListener('input', function(e) {
+            params.fc = parseFloat(e.target.value);
+            document.getElementById('carrierVal').textContent = params.fc;
+        });
+
+        document.getElementById('signal').addEventListener('input', function(e) {
+            params.fm = parseFloat(e.target.value);
+            document.getElementById('signalVal').textContent = params.fm;
+        });
+
+        document.getElementById('modDepth').addEventListener('input', function(e) {
+            params.modDepth = parseFloat(e.target.value) / 100;
+            document.getElementById('modDepthVal').textContent = e.target.value;
+        });
+
+        document.getElementById('speed').addEventListener('input', function(e) {
+            params.speed = parseFloat(e.target.value);
+            document.getElementById('speedVal').textContent = params.speed.toFixed(1) + 'x';
+        });
+
+        window.addEventListener('resize', function() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 450;
+            init();
+        });
+
+        init();
+        animate();
+    </script>
+</body>
+</html>

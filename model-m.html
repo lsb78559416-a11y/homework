@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电磁学发展史 - 2500年的科学史诗</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            background: #000;
+            color: #f1f5f9;
+            font-family: 'Orbitron', 'Segoe UI', Arial, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        .cosmic-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            perspective: 1000px;
+            overflow: hidden;
+        }
+        .nebula {
+            position: absolute;
+            width: 200%; height: 200%;
+            top: -50%; left: -50%;
+            background: 
+                radial-gradient(ellipse at 20% 30%, rgba(139,92,246,0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(6,182,212,0.25) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(236,72,153,0.15) 0%, transparent 60%);
+            animation: nebulaRotate 60s linear infinite;
+            transform-style: preserve-3d;
+        }
+        @keyframes nebulaRotate {
+            from { transform: rotateY(0deg) rotateX(10deg); }
+            to { transform: rotateY(360deg) rotateX(10deg); }
+        }
+        .stars-layer {
+            position: absolute;
+            width: 200%; height: 200%;
+            top: -50%; left: -50%;
+            transform-style: preserve-3d;
+        }
+        .stars-1 {
+            background-image: 
+                radial-gradient(3px 3px at 100px 200px, #fff, transparent),
+                radial-gradient(3px 3px at 300px 150px, rgba(255,255,255,0.9), transparent),
+                radial-gradient(2px 2px at 500px 300px, #8b5cf6, transparent),
+                radial-gradient(2px 2px at 700px 100px, #06b6d4, transparent);
+            background-size: 1000px 600px;
+            animation: starsFloat 80s linear infinite;
+        }
+        .stars-2 {
+            background-image: 
+                radial-gradient(2px 2px at 50px 100px, rgba(255,255,255,0.7), transparent),
+                radial-gradient(2px 2px at 250px 250px, rgba(139,92,246,0.8), transparent),
+                radial-gradient(3px 3px at 450px 50px, #fff, transparent);
+            background-size: 800px 500px;
+            animation: starsFloat 120s linear infinite reverse;
+        }
+        @keyframes starsFloat {
+            from { transform: translateZ(-500px) translateX(0) translateY(0); }
+            to { transform: translateZ(-500px) translateX(-1000px) translateY(-600px); }
+        }
+        .tunnel-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+            perspective: 800px;
+            pointer-events: none;
+        }
+        .tunnel-lines {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 2000px; height: 2000px;
+            transform: translate(-50%, -50%) rotateX(75deg);
+            background: 
+                repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(6,182,212,0.15) 50px),
+                repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(6,182,212,0.15) 50px);
+            background-size: 50px 50px;
+            animation: tunnelMove 2s linear infinite;
+            transform-style: preserve-3d;
+        }
+        @keyframes tunnelMove {
+            from { transform: translate(-50%, -50%) rotateX(75deg) translateZ(0); }
+            to { transform: translate(-50%, -50%) rotateX(75deg) translateZ(-50px); }
+        }
+        .progress-bar {
+            position: fixed;
+            top: 85px; left: 0;
+            width: 0%; height: 4px;
+            background: linear-gradient(90deg, #f59e0b, #06b6d4, #8b5cf6, #ec4899);
+            z-index: 999;
+            box-shadow: 0 0 30px rgba(6,182,212,0.8);
+        }
+        header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            padding: 20px 40px;
+            background: rgba(0,0,0,0.95);
+            border-bottom: 2px solid rgba(6,182,212,0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10000;
+            backdrop-filter: blur(30px);
+            box-shadow: 0 5px 30px rgba(0,0,0,0.8);
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: #06b6d4;
+            text-shadow: 0 0 30px rgba(6,182,212,0.8);
+            letter-spacing: 6px;
+        }
+        .back-btn {
+            color: #06b6d4;
+            text-decoration: none;
+            border: 2px solid rgba(6,182,212,0.6);
+            padding: 12px 24px;
+            border-radius: 8px;
+            letter-spacing: 3px;
+            transition: all 0.3s;
+            background: rgba(0,0,0,0.8);
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 0 20px rgba(6,182,212,0.3);
+            position: relative;
+            z-index: 10001;
+        }
+        .back-btn:hover {
+            background: rgba(6,182,212,0.3);
+            box-shadow: 0 0 40px rgba(6,182,212,0.6);
+            transform: scale(1.05);
+        }
+        main {
+            position: relative;
+            z-index: 10;
+            padding: 150px 50px 100px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .hero {
+            text-align: center;
+            padding: 120px 0;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 1200px; height: 1200px;
+            background: 
+                radial-gradient(circle, rgba(139,92,246,0.3) 0%, transparent 25%),
+                radial-gradient(circle, rgba(6,182,212,0.2) 0%, transparent 35%),
+                radial-gradient(circle, rgba(236,72,153,0.15) 0%, transparent 45%);
+            animation: hero3DPulse 6s ease-in-out infinite;
+            transform: translateZ(-200px);
+        }
+        @keyframes hero3DPulse {
+            0%, 100% { transform: translate(-50%, -50%) translateZ(-200px) scale(1); opacity: 0.6; }
+            50% { transform: translate(-50%, -50%) translateZ(-200px) scale(1.5); opacity: 1; }
+        }
+        .hero h1 {
+            font-size: 72px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f59e0b, #06b6d4, #8b5cf6, #ec4899);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 10px;
+            animation: gradientShift 5s ease-in-out infinite;
+        }
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .hero-subtitle {
+            font-size: 24px;
+            color: rgba(6,182,212,0.9);
+            letter-spacing: 8px;
+            margin-bottom: 25px;
+        }
+        .hero p {
+            color: #94a3b8;
+            font-size: 18px;
+            line-height: 2.2;
+            position: relative;
+            z-index: 1;
+        }
+        .constants-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 20px;
+            background: rgba(0,0,0,0.8);
+            border: 1px solid rgba(6,182,212,0.3);
+            border-radius: 12px;
+            margin-bottom: 60px;
+            flex-wrap: wrap;
+        }
+        .constant-item {
+            text-align: center;
+        }
+        .constant-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #06b6d4;
+            font-family: 'Courier New', monospace;
+        }
+        .constant-name {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+        .section-container {
+            margin: 80px 0;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 42px;
+            margin-bottom: 50px;
+            font-weight: 700;
+            letter-spacing: 8px;
+        }
+        .section-title.eras { color: #8b5cf6; text-shadow: 0 0 40px rgba(139,92,246,0.6); }
+        .section-title.experiments { color: #06b6d4; text-shadow: 0 0 40px rgba(6,182,212,0.6); }
+        .section-title.scientists { color: #f59e0b; text-shadow: 0 0 40px rgba(245,158,11,0.6); }
+        .timeline-container {
+            position: relative;
+            padding: 80px 0;
+        }
+        .energy-core {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 100%;
+            z-index: 5;
+        }
+        .core-beam {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg,
+                rgba(245,158,11,0) 0%,
+                rgba(245,158,11,1) 3%,
+                rgba(6,182,212,1) 20%,
+                rgba(139,92,246,1) 40%,
+                rgba(236,72,153,1) 60%,
+                rgba(139,92,246,1) 80%,
+                rgba(6,182,212,1) 95%,
+                rgba(22,163,74,1) 98%,
+                rgba(22,163,74,0) 100%);
+            border-radius: 10px;
+            animation: beamPulse3D 2s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(6,182,212,0.8), 0 0 60px rgba(139,92,246,0.5);
+        }
+        @keyframes beamPulse3D {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        .era {
+            position: relative;
+            margin: 120px 0;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(100px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .era.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .era:nth-child(odd) { flex-direction: row; }
+        .era:nth-child(even) { flex-direction: row-reverse; }
+        .era-node {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px; height: 100px;
+            z-index: 20;
+        }
+        .node-ring-3d {
+            position: absolute;
+            top: 50%; left: 50%;
+            border-radius: 50%;
+            border: 2px solid;
+            transform-style: preserve-3d;
+        }
+        .ring-1 {
+            width: 100px; height: 100px;
+            border-color: rgba(6,182,212,0.5);
+            border-top-color: #06b6d4;
+            transform: translate(-50%, -50%) rotateX(70deg);
+            animation: ring3DRotate1 8s linear infinite;
+        }
+        .ring-2 {
+            width: 70px; height: 70px;
+            border-color: rgba(139,92,246,0.5);
+            border-right-color: #8b5cf6;
+            transform: translate(-50%, -50%) rotateX(70deg) rotateY(30deg);
+            animation: ring3DRotate2 6s linear infinite reverse;
+        }
+        .node-core-3d {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) translateZ(25px);
+            width: 25px; height: 25px;
+            background: radial-gradient(circle, #fff 0%, #06b6d4 40%, transparent 70%);
+            border-radius: 50%;
+            animation: core3DPulse 2s ease-in-out infinite;
+            box-shadow: 0 0 40px #06b6d4, 0 0 80px rgba(139,92,246,0.5);
+        }
+        @keyframes ring3DRotate1 {
+            from { transform: translate(-50%, -50%) rotateX(70deg) rotateZ(0deg); }
+            to { transform: translate(-50%, -50%) rotateX(70deg) rotateZ(360deg); }
+        }
+        @keyframes ring3DRotate2 {
+            from { transform: translate(-50%, -50%) rotateX(70deg) rotateY(30deg) rotateZ(0deg); }
+            to { transform: translate(-50%, -50%) rotateX(70deg) rotateY(30deg) rotateZ(360deg); }
+        }
+        @keyframes core3DPulse {
+            0%, 100% { transform: translate(-50%, -50%) translateZ(25px) scale(1); }
+            50% { transform: translate(-50%, -50%) translateZ(40px) scale(1.3); }
+        }
+        .era-card {
+            width: 42%;
+            padding: 40px;
+            background: rgba(0,0,0,0.8);
+            border: 2px solid;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s;
+        }
+        .era:nth-child(odd) .era-card {
+            margin-right: 58%;
+            border-color: rgba(245,158,11,0.4);
+        }
+        .era:nth-child(even) .era-card {
+            margin-left: 58%;
+            border-color: rgba(6,182,212,0.4);
+        }
+        .era-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+        .era:nth-child(odd):hover .era-card { border-color: rgba(245,158,11,1); }
+        .era:nth-child(even):hover .era-card { border-color: rgba(6,182,212,1); }
+        .era-year {
+            font-size: 52px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .era:nth-child(odd) .era-year {
+            color: #f59e0b;
+            text-shadow: 0 0 30px rgba(245,158,11,0.8);
+        }
+        .era:nth-child(even) .era-year {
+            color: #06b6d4;
+            text-shadow: 0 0 30px rgba(6,182,212,0.8);
+        }
+        .era-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 20px;
+            letter-spacing: 4px;
+        }
+        .era-scientists {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .scientist {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(139,92,246,0.4);
+            border-radius: 6px;
+            transition: all 0.4s;
+            cursor: pointer;
+        }
+        .scientist:hover {
+            transform: translateY(-5px);
+            border-color: rgba(139,92,246,1);
+            box-shadow: 0 10px 30px rgba(139,92,246,0.4);
+        }
+        .scientist-avatar {
+            width: 45px; height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .scientist-name {
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .scientist-title {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 3px;
+        }
+        .era-description {
+            color: #cbd5e1;
+            line-height: 2;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+        .formula-section {
+            padding: 20px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(139,92,246,0.4);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .formula-title {
+            color: #8b5cf6;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: 3px;
+        }
+        .formula-text {
+            font-family: 'Courier New', monospace;
+            color: #fff;
+            font-size: 16px;
+            margin: 10px 0;
+            padding: 8px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 5px;
+            border-left: 3px solid #8b5cf6;
+        }
+        .era-significance {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(6,182,212,0.1));
+            border-radius: 10px;
+            border: 1px solid rgba(139,92,246,0.3);
+        }
+        .significance-title {
+            color: #ec4899;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .significance-text {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+        .experiments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+        }
+        .experiment-card {
+            padding: 35px;
+            background: rgba(0,0,0,0.8);
+            border: 1px solid rgba(6,182,212,0.4);
+            border-radius: 12px;
+            transition: all 0.5s;
+            cursor: pointer;
+        }
+        .experiment-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(6,182,212,1);
+            box-shadow: 0 20px 50px rgba(6,182,212,0.3);
+        }
+        .experiment-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .experiment-icon {
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .experiment-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .experiment-year {
+            font-size: 14px;
+            color: #06b6d4;
+        }
+        .experiment-canvas {
+            width: 100%;
+            height: 200px;
+            background: #010814;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(6,182,212,0.2);
+        }
+        .experiment-desc {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.9;
+            margin-bottom: 15px;
+        }
+        .experiment-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .exp-btn {
+            padding: 8px 16px;
+            border: 1px solid rgba(6,182,212,0.4);
+            background: rgba(6,182,212,0.1);
+            color: #06b6d4;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        .exp-btn:hover {
+            background: rgba(6,182,212,0.3);
+        }
+        .exp-btn.active {
+            background: #06b6d4;
+            color: #000;
+        }
+        .scientist-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(20px);
+        }
+        .scientist-modal.active {
+            display: flex;
+        }
+        .modal-content {
+            max-width: 700px;
+            padding: 50px;
+            background: rgba(0,0,0,0.95);
+            border: 2px solid rgba(139,92,246,0.6);
+            border-radius: 20px;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 20px; right: 20px;
+            width: 40px; height: 40px;
+            border: 1px solid rgba(239,68,68,0.6);
+            background: rgba(239,68,68,0.1);
+            color: #ef4444;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+        .modal-close:hover {
+            background: rgba(239,68,68,0.3);
+        }
+        .modal-avatar {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 25px;
+            box-shadow: 0 0 40px rgba(139,92,246,0.6);
+        }
+        .modal-name {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        .modal-info {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+        .modal-biography {
+            color: #cbd5e1;
+            line-height: 2;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+        .modal-contributions {
+            padding: 20px;
+            background: rgba(0,0,0,0.6);
+            border-radius: 10px;
+            border-left: 4px solid #8b5cf6;
+        }
+        .modal-contributions h4 {
+            color: #8b5cf6;
+            margin-bottom: 15px;
+        }
+        .modal-contributions li {
+            color: #cbd5e1;
+            margin: 10px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        .modal-contributions li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #06b6d4;
+        }
+        .quote-section {
+            text-align: center;
+            padding: 100px 80px;
+            margin: 100px 0;
+            background: rgba(0,0,0,0.8);
+            border: 3px solid rgba(139,92,246,0.6);
+            border-radius: 20px;
+        }
+        .quote-mark {
+            font-size: 150px;
+            color: rgba(139,92,246,0.1);
+            position: absolute;
+            top: 20px; left: 40px;
+        }
+        .quote-text {
+            font-size: 28px;
+            color: #fff;
+            line-height: 2;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+        .quote-author {
+            font-size: 22px;
+            color: #8b5cf6;
+            letter-spacing: 4px;
+        }
+        footer {
+            text-align: center;
+            padding: 80px;
+            color: rgba(255,255,255,0.4);
+            font-size: 12px;
+            letter-spacing: 4px;
+        }
+        @media (max-width: 1200px) {
+            .era { flex-direction: column !important; }
+            .era-card { width: 85% !important; margin: 0 !important; margin-left: 70px !important; }
+            .era-node { left: 35px !important; }
+            .energy-core { left: 35px !important; }
+            .hero h1 { font-size: 48px; }
+        }
+        @media (max-width: 768px) {
+            .experiments-grid { grid-template-columns: 1fr; }
+            .constants-bar { gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cosmic-bg">
+        <div class="nebula"></div>
+        <div class="stars-layer stars-1"></div>
+        <div class="stars-layer stars-2"></div>
+    </div>
+    <div class="tunnel-grid">
+        <div class="tunnel-lines"></div>
+    </div>
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <header>
+        <span class="logo">⚡ EM LAB</span>
+        <a href="index.html" class="back-btn">◀ RETURN</a>
+    </header>
+
+    <main>
+        <div class="hero">
+            <h1>⚡ ELECTROMAGNETIC EVOLUTION ⚡</h1>
+            <div class="hero-subtitle">A 2500-YEAR JOURNEY THROUGH THE COSMOS OF PHYSICS</div>
+            <p>从古希腊哲学家在琥珀中窥见神秘力量<br>到麦克斯韦用四个方程统一电、磁、光<br>再到电磁炮与量子计算机改变人类未来</p>
+        </div>
+
+        <div class="constants-bar">
+            <div class="constant-item">
+                <div class="constant-value">8.854×10⁻¹²</div>
+                <div class="constant-name">ε₀ (F/m)</div>
+            </div>
+            <div class="constant-item">
+                <div class="constant-value">1.257×10⁻⁶</div>
+                <div class="constant-name">μ₀ (H/m)</div>
+            </div>
+            <div class="constant-item">
+                <div class="constant-value">8.988×10⁹</div>
+                <div class="constant-name">k = 1/(4πε₀)</div>
+            </div>
+            <div class="constant-item">
+                <div class="constant-value">2.998×10⁸</div>
+                <div class="constant-name">c (m/s)</div>
+            </div>
+            <div class="constant-item">
+                <div class="constant-value">1.602×10⁻¹⁹</div>
+                <div class="constant-name">e (C)</div>
+            </div>
+        </div>
+
+        <div class="section-container">
+            <div class="section-title eras">⚡ KEY ERAS ⚡</div>
+            <div class="timeline-container">
+                <div class="energy-core"><div class="core-beam"></div></div>
+                
+                <div class="era" data-year="600">
+                    <div class="era-node">
+                        <div class="node-ring-3d ring-1"></div>
+                        <div class="node-ring-3d ring-2"></div>
+                        <div class="node-core-3d"></div>
+                    </div>
+                    <div class="era-card">
+                        <div class="era-year">600 BC</div>
+                        <div class="era-title">THE SPARK OF WONDER</div>
+                        <div class="era-scientists">
+                            <div class="scientist" onclick="showScientist('thales')">
+                                <div class="scientist-avatar">🧓</div>
+                                <div>
+                                    <div class="scientist-name">THALES</div>
+                                    <div class="scientist-title">古希腊哲学家</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="era-description">
+                            在米利都，哲学家泰勒斯观察到摩擦后的琥珀能吸引轻小物体。这是人类历史上首次记录电现象，来自Magnesia地区的黑色石头展现出对铁的神秘吸引力。
+                        </div>
+                        <div class="formula-section">
+                            <div class="formula-title">◈ KEY OBSERVATIONS</div>
+                            <div class="formula-text">琥珀 + 摩擦 → 吸引羽毛</div>
+                            <div class="formula-text">磁石 + 铁 → 吸引力</div>
+                        </div>
+                        <div class="era-significance">
+                            <div class="significance-title">◈ HISTORICAL SIGNIFICANCE</div>
+                            <div class="significance-text">
+                                这两个词汇——electricity与magnetism——将在此后的2500年中成为物理学最宏大叙事的主角。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="era" data-year="1600">
+                    <div class="era-node">
+                        <div class="node-ring-3d ring-1"></div>
+                        <div class="node-ring-3d ring-2"></div>
+                        <div class="node-core-3d"></div>
+                    </div>
+                    <div class="era-card">
+                        <div class="era-year">1600</div>
+                        <div class="era-title">THE SYSTEMATIC AWAKENING</div>
+                        <div class="era-scientists">
+                            <div class="scientist" onclick="showScientist('gilbert')">
+                                <div class="scientist-avatar">👨</div>
+                                <div>
+                                    <div class="scientist-name">GILBERT</div>
+                                    <div class="scientist-title">英国皇家医生</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="era-description">
+                            吉尔伯特用17年心血完成巨著《De Magnete》，系统区分电吸引与磁吸引，发现地球本身是一个巨大的磁体，发明了第一台科学仪器——验电器。
+                        </div>
+                        <div class="formula-section">
+                            <div class="formula-title">◈ GILBERT'S CONTRIBUTIONS</div>
+                            <div class="formula-text">地球是一个巨大的磁体</div>
+                            <div class="formula-text">"electricus" 术语创造</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="era" data-year="1785">
+                    <div class="era-node">
+                        <div class="node-ring-3d ring-1"></div>
+                        <div class="node-ring-3d ring-2"></div>
+                        <div class="node-core-3d"></div>
+                    </div>
+                    <div class="era-card">
+                        <div class="era-year">1785</div>
+                        <div class="era-title">THE FIRST LAW</div>
+                        <div class="era-scientists">
+                            <div class="scientist" onclick="showScientist('coulomb')">
+                                <div class="scientist-avatar">👨‍🔬</div>
+                                <div>
+                                    <div class="scientist-name">COULOMB</div>
+                                    <div class="scientist-title">法国物理学家</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="era-description">
+                            库仑发明精密扭秤测量微小力，发现电荷间作用力与距离平方成反比。这是电磁学史上第一个定量定律！
+                        </div>
+                        <div class="formula-section">
+                            <div class="formula-title">◈ COULOMB'S LAW</div>
+                            <div class="formula-text">F = k · q₁ · q₂ / r²</div>
+                            <div class="formula-text">k = 8.99 × 10⁹ N·m²/C²</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="era" data-year="1820">
+                    <div class="era-node">
+                        <div class="node-ring-3d ring-1"></div>
+                        <div class="node-ring-3d ring-2"></div>
+                        <div class="node-core-3d"></div>
+                    </div>
+                    <div class="era-card">
+                        <div class="era-year">1820</div>
+                        <div class="era-title">THE UNION BEGINS</div>
+                        <div class="era-scientists">
+                            <div class="scientist" onclick="showScientist('oersted')">
+                                <div class="scientist-avatar">👨‍🏫</div>
+                                <div>
+                                    <div class="scientist-name">OERSTED</div>
+                                    <div class="scientist-title">丹麦物理学家</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="era-description">
+                            1820年4月，奥斯特在讲座中意外发现通电导线使附近磁针偏转！电能够产生磁！
+                        </div>
+                        <div class="formula-section">
+                            <div class="formula-title">◈ OERSTED'S DISCOVERY</div>
+                            <div class="formula-text">电流周围产生环形磁场</div>
+                            <div class="formula-text">B ∝ I / r</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="era" data-year="1831">
+                    <div class="era-node">
+                        <div class="node-ring-3d ring-1"></div>
+                        <div class="node-ring-3d ring-2"></div>
+                        <div class="node-core-3d"></div>
+                    </div>
+                    <div class="era-card">
+                        <div class="era-year">1831</div>
+                        <div class="era-title">THE REVERSE DISCOVERY</div>
+                        <div class="era-scientists">
+                            <div class="scientist" onclick="showScientist('faraday')">
+                                <div class="scientist-avatar">🧑‍🔬</div>
+                                <div>
+                                    <div class="scientist-name">FARADAY</div>
+                                    <div class="scientist-title">英国实验物理学家</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="era-description">
+                            法拉第用十年追寻"磁能否生电"的答案。1831年8月29日，变化的磁场在导线中感应出电流！人类第一台发电机诞生。
+                        </div>
+                        <div class="formula-section">
+                            <div class="formula-title">◈ FARADAY'S LAW</div>
+                            <div class="formula-text">ε = -dΦ/dt</div>
+                            <div class="formula-text">电磁感应定律</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="era" data-year="1865">
+                    <div class="era-node">
+                        <div class="node-ring-3d ring-1"></div>
+                        <div class="node-ring-3d ring-2"></div>
+                        <div class="node-core-3d"></div>
+                    </div>
+                    <div class="era-card">
+                        <div class="era-year">1865</div>
+                        <div class="era-title">THE GREAT UNIFICATION</div>
+                        <div class="era-scientists">
+                            <div class="scientist" onclick="showScientist('maxwell')">
+                                <div class="scientist-avatar">👨‍🎓</div>
+                                <div>
+                                    <div class="scientist-name">MAXWELL</div>
+                                    <div class="scientist-title">苏格兰数学物理学家</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="era-description">
+                            麦克斯韦用四个方程统一了电、磁、光！他计算出电磁波速度恰好等于光速，推断光本身就是电磁波。
+                        </div>
+                        <div class="formula-section">
+                            <div class="formula-title">◈ MAXWELL'S EQUATIONS</div>
+                            <div class="formula-text">∇·E = ρ/ε₀   ∇·B = 0</div>
+                            <div class="formula-text">∇×E = -∂B/∂t</div>
+                            <div class="formula-text">∇×B = μ₀J + μ₀ε₀∂E/∂t</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="era" data-year="1887">
+                    <div class="era-node">
+                        <div class="node-ring-3d ring-1"></div>
+                        <div class="node-ring-3d ring-2"></div>
+                        <div class="node-core-3d"></div>
+                    </div>
+                    <div class="era-card">
+                        <div class="era-year">1887</div>
+                        <div class="era-title">THE PROPHECY FULFILLED</div>
+                        <div class="era-scientists">
+                            <div class="scientist" onclick="showScientist('hertz')">
+                                <div class="scientist-avatar">👨‍🔬</div>
+                                <div>
+                                    <div class="scientist-name">HERTZ</div>
+                                    <div class="scientist-title">德国物理学家</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="era-description">
+                            赫兹用巧妙实验首次产生并检测到电磁波！麦克斯韦的预言被完全验证！
+                        </div>
+                        <div class="formula-section">
+                            <div class="formula-title">◈ HERTZ'S VERIFICATION</div>
+                            <div class="formula-text">电磁波具有反射、折射、干涉、衍射</div>
+                            <div class="formula-text">λf = c</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-container">
+            <div class="section-title experiments">🔬 INTERACTIVE EXPERIMENTS 🔬</div>
+            <div class="experiments-grid">
+                <div class="experiment-card" id="exp-coulomb">
+                    <div class="experiment-header">
+                        <div class="experiment-icon">⚖️</div>
+                        <div>
+                            <div class="experiment-name">库仑扭秤实验</div>
+                            <div class="experiment-year">1785</div>
+                        </div>
+                    </div>
+                    <canvas class="experiment-canvas" id="canvas-coulomb"></canvas>
+                    <div class="experiment-desc">
+                        模拟库仑用扭秤测量电荷间作用力的实验。通过调节两个带电小球间的距离，观察悬丝扭转角度的变化，验证平方反比定律。
+                    </div>
+                    <div class="experiment-controls">
+                        <button class="exp-btn active" onclick="setCoulombMode('distance')">调节距离</button>
+                        <button class="exp-btn" onclick="setCoulombMode('charge')">调节电荷</button>
+                        <button class="exp-btn" onclick="resetCoulomb()">重置</button>
+                    </div>
+                </div>
+
+                <div class="experiment-card" id="exp-oersted">
+                    <div class="experiment-header">
+                        <div class="experiment-icon">🧲</div>
+                        <div>
+                            <div class="experiment-name">奥斯特实验</div>
+                            <div class="experiment-year">1820</div>
+                        </div>
+                    </div>
+                    <canvas class="experiment-canvas" id="canvas-oersted"></canvas>
+                    <div class="experiment-desc">
+                        模拟奥斯特发现电流磁效应的实验。接通电路时，观察磁针偏转方向；改变电流方向，磁针反向偏转。
+                    </div>
+                    <div class="experiment-controls">
+                        <button class="exp-btn active" onclick="setOerstedMode('off')">断开电路</button>
+                        <button class="exp-btn" onclick="setOerstedMode('on')">接通电路</button>
+                        <button class="exp-btn" onclick="setOerstedMode('reverse')">反向电流</button>
+                    </div>
+                </div>
+
+                <div class="experiment-card" id="exp-faraday">
+                    <div class="experiment-header">
+                        <div class="experiment-icon">⚡</div>
+                        <div>
+                            <div class="experiment-name">法拉第感应实验</div>
+                            <div class="experiment-year">1831</div>
+                        </div>
+                    </div>
+                    <canvas class="experiment-canvas" id="canvas-faraday"></canvas>
+                    <div class="experiment-desc">
+                        模拟法拉第电磁感应实验。将磁铁插入/拔出线圈，观察检流计指针的偏转。变化的磁场产生感应电流。
+                    </div>
+                    <div class="experiment-controls">
+                        <button class="exp-btn" onclick="setFaradayMode('insert')">插入磁铁</button>
+                        <button class="exp-btn active" onclick="setFaradayMode('static')">静止</button>
+                        <button class="exp-btn" onclick="setFaradayMode('remove')">拔出磁铁</button>
+                    </div>
+                </div>
+
+                <div class="experiment-card" id="exp-maxwell">
+                    <div class="experiment-header">
+                        <div class="experiment-icon">🌊</div>
+                        <div>
+                            <div class="experiment-name">麦克斯韦方程组</div>
+                            <div class="experiment-year">1865</div>
+                        </div>
+                    </div>
+                    <canvas class="experiment-canvas" id="canvas-maxwell"></canvas>
+                    <div class="experiment-desc">
+                        可视化麦克斯韦方程组描述的电磁波传播。E场和B场相互垂直且同相振荡，向传播方向垂直传播。
+                    </div>
+                    <div class="experiment-controls">
+                        <button class="exp-btn active" onclick="setMaxwellMode('wave')">电磁波传播</button>
+                        <button class="exp-btn" onclick="setMaxwellMode('fields')">场结构</button>
+                        <button class="exp-btn" onclick="setMaxwellMode('polarization')">偏振态</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quote-section" style="position: relative;">
+            <div class="quote-mark">"</div>
+            <div class="quote-text">
+                I cannot express my ideas in mathematics, but I believe that the field is a real physical entity.
+            </div>
+            <div class="quote-author">—— MICHAEL FARADAY, 1852</div>
+        </div>
+    </main>
+
+    <div class="scientist-modal" id="scientistModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-avatar" id="modalAvatar">👨‍🔬</div>
+            <div class="modal-name" id="modalName">科学家姓名</div>
+            <div class="modal-info" id="modalInfo">生卒年 · 国籍</div>
+            <div class="modal-biography" id="modalBiography">
+                传记内容...
+            </div>
+            <div class="modal-contributions">
+                <h4>主要科学贡献</h4>
+                <ul id="modalContributions">
+                    <li>贡献1</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 ELECTROMAGNETIC VIRTUAL LABORATORY | A 2500-YEAR ODYSSEY FROM AMBER TO QUANTUM</p>
+    </footer>
+
+    <script>
+        const scientists = {
+            thales: {
+                avatar: '🧓',
+                name: '泰勒斯 (Thales)',
+                info: '约前624-前546 · 米利都 · 古希腊',
+                biography: '泰勒斯是古希腊哲学学派"米利都学派"的创始人，被公认为西方哲学史上第一位哲学家。他周游列国，将埃及和巴比伦的数学知识带到希腊。他最重要的工作是将自然现象归因于自然原因而非超自然力量，为科学思维奠定了基础。',
+                contributions: [
+                    '首次记录琥珀摩擦生电现象',
+                    '发现天然磁石的吸铁特性',
+                    '提出万物源于水的哲学思想',
+                    '使用几何学测量金字塔高度',
+                    '预测日食发生'
+                ]
+            },
+            gilbert: {
+                avatar: '👨',
+                name: '威廉·吉尔伯特 (William Gilbert)',
+                info: '1544-1603 · 英国',
+                biography: '英国女王伊丽莎白一世的御医，伊丽莎白女王学院的院长。他花费17年研究电与磁，于1600年发表巨著《论磁体》(De Magnete)，系统总结了当时对电和磁的研究成果，被后人尊称为"电学之父"。',
+                contributions: [
+                    '首次系统区分电现象与磁现象',
+                    '提出地球本身是一个巨大磁体的理论',
+                    '发明了第一台验电器(versorium)',
+                    '创造"electricus"术语',
+                    '发现大量物质具有摩擦生电的性质'
+                ]
+            },
+            coulomb: {
+                avatar: '👨‍🔬',
+                name: '查尔斯·库仑 (Charles-Augustin de Coulomb)',
+                info: '1736-1806 · 法国',
+                biography: '法国工程师和物理学家。他在工程和物理学领域都有重要贡献，最著名的是库仑定律的发现。库仑定律是电磁学的基础定律之一，与牛顿万有引力定律形式相似。他发明的扭秤是一种极其精密的测量仪器。',
+                contributions: [
+                    '发现库仑定律：F = kq₁q₂/r²',
+                    '发明精密扭秤测量微小力',
+                    '建立静磁学的平方反比定律',
+                    '研究摩擦力和静力学',
+                    '为电学定量研究奠定基础'
+                ]
+            },
+            oersted: {
+                avatar: '👨‍🏫',
+                name: '汉斯·克里斯蒂安·奥斯特 (Hans Christian Ørsted)',
+                info: '1777-1851 · 丹麦',
+                biography: '丹麦物理学家和化学家。1820年4月，他在一次讲座中意外发现电流能使磁针偏转，这一发现标志着电磁学作为一门独立学科的诞生。奥斯特还是一位诗人和哲学家，强调自然科学与人文科学的统一。',
+                contributions: [
+                    '发现电流的磁效应',
+                    '建立电与磁之间的联系',
+                    '发现铝元素',
+                    '研究水的化学组成',
+                    '创办丹麦自然科学杂志'
+                ]
+            },
+            faraday: {
+                avatar: '🧑‍🔬',
+                name: '迈克尔·法拉第 (Michael Faraday)',
+                info: '1791-1867 · 英国',
+                biography: '英国物理学家和化学家，出身贫寒，自学成才。他是19世纪最伟大的实验科学家之一，对电磁学和电化学都做出了开创性贡献。他提出"场"的概念，这一思想深刻影响了后来的物理学发展。',
+                contributions: [
+                    '发现电磁感应定律：ε = -dΦ/dt',
+                    '发明人类第一台发电机',
+                    '提出电场和磁场的概念',
+                    '发现电磁波的存在',
+                    '提出法拉第电解定律'
+                ]
+            },
+            maxwell: {
+                avatar: '👨‍🎓',
+                name: '詹姆斯·克拉克·麦克斯韦 (James Clerk Maxwell)',
+                info: '1831-1879 · 苏格兰',
+                biography: '苏格兰数学物理学家。他用四个优美的方程统一了电学、磁学和光学，预言了电磁波的存在，并计算出电磁波的速度等于光速。他是理论物理学的一座里程碑，爱因斯坦称他的工作为"自牛顿以来最深刻最有成果的物理变革"。',
+                contributions: [
+                    '建立麦克斯韦方程组',
+                    '预言电磁波存在',
+                    '证明光是一种电磁波',
+                    '提出分子运动论',
+                    '建立麦克斯韦速度分布律'
+                ]
+            },
+            hertz: {
+                avatar: '👨‍🔬',
+                name: '海因里希·赫兹 (Heinrich Hertz)',
+                info: '1857-1894 · 德国',
+                biography: '德国物理学家。1887年，他首次实验验证了电磁波的存在，这一发现不仅证实了麦克斯韦的理论预言，也为无线电通信技术的发展铺平了道路。频率的单位"赫兹"(Hz)就是以他的名字命名的。',
+                contributions: [
+                    '首次实验产生和检测电磁波',
+                    '验证麦克斯韦理论预言',
+                    '发现光电效应',
+                    '证明电磁波具有光的所有特性',
+                    '为无线电技术奠定基础'
+                ]
+            }
+        };
+
+        function showScientist(id) {
+            const s = scientists[id];
+            document.getElementById('modalAvatar').textContent = s.avatar;
+            document.getElementById('modalName').textContent = s.name;
+            document.getElementById('modalInfo').textContent = s.info;
+            document.getElementById('modalBiography').textContent = s.biography;
+            const contribList = document.getElementById('modalContributions');
+            contribList.innerHTML = s.contributions.map(c => `<li>${c}</li>`).join('');
+            document.getElementById('scientistModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('scientistModal').classList.remove('active');
+        }
+
+        document.getElementById('scientistModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        const eras = document.querySelectorAll('.era');
+        const observerOptions = { threshold: 0.15, rootMargin: '0px 0px -50px 0px' };
+        const eraObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, observerOptions);
+        eras.forEach(era => eraObserver.observe(era));
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = (scrollTop / docHeight) * 100;
+            document.getElementById('progressBar').style.width = scrollPercent + '%';
+        });
+
+        let coulombMode = 'distance';
+        let coulombDistance = 150;
+        let coulombCharge = 1;
+        
+        function setCoulombMode(mode) {
+            coulombMode = mode;
+            document.querySelectorAll('#exp-coulomb .exp-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.includes(mode === 'distance' ? '距离' : mode === 'charge' ? '电荷' : '重置'));
+            });
+        }
+        
+        function resetCoulomb() {
+            coulombDistance = 150;
+            coulombCharge = 1;
+        }
+
+        function drawCoulomb() {
+            const canvas = document.getElementById('canvas-coulomb');
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            const w = rect.width, h = rect.height;
+            
+            ctx.fillStyle = '#010814';
+            ctx.fillRect(0, 0, w, h);
+            
+            ctx.strokeStyle = 'rgba(6,182,212,0.1)';
+            for (let i = 0; i < w; i += 30) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
+            }
+            for (let i = 0; i < h; i += 30) {
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
+            }
+            
+            const cx = w / 2;
+            const cy = h / 2;
+            const radius1 = 20;
+            const radius2 = 15;
+            
+            ctx.beginPath();
+            ctx.arc(cx, cy - coulombDistance/2, radius1, 0, Math.PI * 2);
+            ctx.fillStyle = '#f59e0b';
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#f59e0b';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 14px Orbitron';
+            ctx.textAlign = 'center';
+            ctx.fillText('+', cx, cy - coulombDistance/2 + 5);
+            
+            ctx.beginPath();
+            ctx.arc(cx, cy + coulombDistance/2, radius2, 0, Math.PI * 2);
+            ctx.fillStyle = '#06b6d4';
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#06b6d4';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#fff';
+            ctx.fillText('+', cx, cy + coulombDistance/2 + 5);
+            
+            const force = 1000 * coulombCharge * coulombCharge / (coulombDistance * coulombDistance);
+            const arrowLen = Math.min(force * 0.5, 80);
+            
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#22c55e';
+            ctx.beginPath();
+            ctx.moveTo(cx + 30, cy - coulombDistance/2 + 25);
+            ctx.lineTo(cx + 30 + arrowLen, cy - coulombDistance/2 + 25);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(cx + 30, cy + coulombDistance/2 - 25);
+            ctx.lineTo(cx + 30 + arrowLen, cy + coulombDistance/2 - 25);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            
+            ctx.fillStyle = '#22c55e';
+            ctx.font = '12px Orbitron';
+            ctx.fillText(`F ∝ 1/r²`, cx, cy + 70);
+            ctx.fillText(`r = ${coulombDistance}px`, cx, cy + 90);
+            ctx.fillText(`F = ${force.toFixed(1)} N`, cx, cy + 110);
+            
+            ctx.strokeStyle = '#8b5cf6';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - coulombDistance/2 + radius1);
+            ctx.lineTo(cx, cy + coulombDistance/2 - radius2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            requestAnimationFrame(drawCoulomb);
+        }
+
+        let oerstedMode = 'off';
+        
+        function setOerstedMode(mode) {
+            oerstedMode = mode;
+            document.querySelectorAll('#exp-oersted .exp-btn').forEach(btn => {
+                btn.classList.toggle('active', 
+                    (mode === 'off' && btn.textContent.includes('断开')) ||
+                    (mode === 'on' && btn.textContent.includes('接通')) ||
+                    (mode === 'reverse' && btn.text.includes('反向')));
+            });
+        }
+
+        function drawOersted() {
+            const canvas = document.getElementById('canvas-oersted');
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            const w = rect.width, h = rect.height;
+            
+            ctx.fillStyle = '#010814';
+            ctx.fillRect(0, 0, w, h);
+            
+            const cx = w / 2, cy = h / 2;
+            
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(50, cy);
+            ctx.lineTo(w - 50, cy);
+            ctx.stroke();
+            
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(30, cy - 8, 40, 16);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(w - 70, cy - 8, 40, 16);
+            
+            if (oerstedMode !== 'off') {
+                const direction = oerstedMode === 'on' ? 1 : -1;
+                
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 3;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#f59e0b';
+                const gradient = ctx.createLinearGradient(50, 0, w - 50, 0);
+                gradient.addColorStop(0, 'transparent');
+                gradient.addColorStop(0.2, '#f59e0b');
+                gradient.addColorStop(0.8, '#f59e0b');
+                gradient.addColorStop(1, 'transparent');
+                ctx.strokeStyle = gradient;
+                ctx.beginPath();
+                ctx.moveTo(50, cy);
+                ctx.lineTo(w - 50, cy);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                
+                const numRings = 5;
+                for (let i = 0; i < numRings; i++) {
+                    const ringX = 100 + i * 80;
+                    ctx.strokeStyle = `rgba(139, 92, 246, ${0.8 - i * 0.15})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(ringX, cy, 25, 40 * direction, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                
+                const needleAngle = direction * 35 * Math.PI / 180;
+                ctx.save();
+                ctx.translate(cx, cy + 100);
+                ctx.rotate(needleAngle);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(-30, -3, 30, 6);
+                ctx.fillStyle = '#06b6d4';
+                ctx.fillRect(0, -3, 30, 6);
+                ctx.restore();
+                
+                ctx.fillStyle = '#22c55e';
+                ctx.font = '12px Orbitron';
+                ctx.textAlign = 'center';
+                ctx.fillText('磁针偏转: ' + (direction > 0 ? '→' : '←') + ' ' + Math.abs(Math.round(needleAngle * 180 / Math.PI)) + '°', cx, cy + 140);
+            }
+            
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px Noto Sans SC';
+            ctx.fillText('电流方向: →', 80, cy - 25);
+            ctx.fillText(oerstedMode === 'reverse' ? '反向' : '正向', 80, cy - 10);
+            
+            requestAnimationFrame(drawOersted);
+        }
+
+        let faradayMode = 'static';
+        let magnetY = 0;
+        let galvanometerAngle = 0;
+
+        function setFaradayMode(mode) {
+            faradayMode = mode;
+            document.querySelectorAll('#exp-faraday .exp-btn').forEach(btn => {
+                btn.classList.toggle('active', 
+                    (mode === 'insert' && btn.textContent.includes('插入')) ||
+                    (mode === 'static' && btn.text.includes('静止')) ||
+                    (mode === 'remove' && btn.textContent.includes('拔出')));
+            });
+        }
+
+        function drawFaraday() {
+            const canvas = document.getElementById('canvas-faraday');
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            const w = rect.width, h = rect.height;
+            
+            ctx.fillStyle = '#010814';
+            ctx.fillRect(0, 0, w, h);
+            
+            const coilX = w / 2;
+            const coilY = h / 2;
+            const coilRadius = 60;
+            const numTurns = 8;
+            
+            for (let turn = 0; turn < numTurns; turn++) {
+                const y = coilY - 70 + turn * 18;
+                ctx.strokeStyle = '#06b6d4';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(coilX - coilRadius, y);
+                ctx.lineTo(coilX - coilRadius, y + 10);
+                ctx.arc(coilX, y + 10 + coilRadius, coilRadius, Math.PI, 0, true);
+                ctx.lineTo(coilX + coilRadius, y + 10);
+                ctx.lineTo(coilX + coilRadius, y + 20);
+                ctx.stroke();
+            }
+            
+            if (faradayMode === 'insert') magnetY = Math.min(magnetY + 2, 0);
+            else if (faradayMode === 'remove') magnetY = Math.max(magnetY - 2, -100);
+            
+            const magCenterY = coilY + magnetY + 30;
+            
+            const gradient = ctx.createLinearGradient(coilX - 25, magCenterY - 50, coilX + 25, magCenterY + 50);
+            gradient.addColorStop(0, '#ef4444');
+            gradient.addColorStop(0.5, '#ffffff');
+            gradient.addColorStop(1, '#06b6d4');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(coilX - 25, magCenterY - 50, 50, 100);
+            
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 16px Orbitron';
+            ctx.textAlign = 'center';
+            ctx.fillText('N', coilX, magCenterY - 30);
+            ctx.fillText('S', coilX, magCenterY + 40);
+            
+            const dPhi = faradayMode === 'insert' ? 5 : faradayMode === 'remove' ? -5 : 0;
+            galvanometerAngle = Math.max(-40, Math.min(40, galvanometerAngle + dPhi * 0.3));
+            
+            ctx.save();
+            ctx.translate(w - 80, 60);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -30);
+            ctx.lineTo(0, 30);
+            ctx.stroke();
+            
+            ctx.rotate(galvanometerAngle * Math.PI / 180);
+            ctx.fillStyle = '#f59e0b';
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-15, -25);
+            ctx.lineTo(15, -25);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.restore();
+            
+            ctx.fillStyle = '#22c55e';
+            ctx.font = '11px Orbitron';
+            ctx.textAlign = 'center';
+            ctx.fillText('检流计', w - 80, 110);
+            ctx.fillText(`ε = ${(Math.abs(dPhi) * 0.1).toFixed(2)} V`, w - 80, 130);
+            
+            if (Math.abs(dPhi) > 0.5) {
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.3)';
+                ctx.font = '12px Orbitron';
+                ctx.fillText('感应电动势!', coilX, coilY - 100);
+            }
+            
+            requestAnimationFrame(drawFaraday);
+        }
+
+        let maxwellMode = 'wave';
+        let wavePhase = 0;
+
+        function setMaxwellMode(mode) {
+            maxwellMode = mode;
+            document.querySelectorAll('#exp-maxwell .exp-btn').forEach(btn => {
+                btn.classList.toggle('active', 
+                    (mode === 'wave' && btn.textContent.includes('传播')) ||
+                    (mode === 'fields' && btn.textContent.includes('场')) ||
+                    (mode === 'polarization' && btn.textContent.includes('偏振')));
+            });
+        }
+
+        function drawMaxwell() {
+            const canvas = document.getElementById('canvas-maxwell');
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            const w = rect.width, h = rect.height;
+            
+            ctx.fillStyle = '#010814';
+            ctx.fillRect(0, 0, w, h);
+            
+            wavePhase += 0.05;
+            
+            const cx = w / 2, cy = h / 2;
+            
+            if (maxwellMode === 'wave' || maxwellMode === 'fields') {
+                const direction = maxwellMode === 'wave' ? 1 : 0;
+                
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 3;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#ef4444';
+                ctx.beginPath();
+                for (let x = 0; x < w; x += 2) {
+                    const y = cy + Math.sin((x * 0.03) - wavePhase * 3) * 40;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                
+                ctx.strokeStyle = '#06b6d4';
+                ctx.lineWidth = 3;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#06b6d4';
+                ctx.beginPath();
+                for (let x = 0; x < w; x += 2) {
+                    const y = cy + 80 + Math.sin((x * 0.03) - wavePhase * 3 - Math.PI/2) * 40;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                
+                ctx.fillStyle = '#ef4444';
+                ctx.font = '12px Orbitron';
+                ctx.fillText('E (电场)', 50, cy - 20);
+                ctx.fillStyle = '#06b6d4';
+                ctx.fillText('B (磁场)', 50, cy + 70);
+                
+                ctx.strokeStyle = '#22c55e';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(w - 50, cy - 20);
+                ctx.lineTo(w - 50, cy + 80);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#22c55e';
+                ctx.font = '14px Orbitron';
+                ctx.fillText('→', w - 50, cy + 35);
+                ctx.font = '10px Noto Sans SC';
+                ctx.fillText('传播方向', w - 70, cy + 55);
+                
+            } else if (maxwellMode === 'polarization') {
+                const centerX = w / 2;
+                const centerY = h / 2;
+                
+                ctx.strokeStyle = '#8b5cf6';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                for (let angle = 0; angle < 360; angle += 30) {
+                    const rad = angle * Math.PI / 180;
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY);
+                    ctx.lineTo(centerX + Math.cos(rad) * 100, centerY + Math.sin(rad) * 100);
+                    ctx.stroke();
+                }
+                ctx.setLineDash([]);
+                
+                const ellipseA = 80;
+                const ellipseB = 40;
+                const tiltAngle = wavePhase;
+                
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(tiltAngle);
+                
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 3;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#f59e0b';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, ellipseA, ellipseB, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+                ctx.fill();
+                
+                ctx.restore();
+                
+                ctx.fillStyle = '#22c55e';
+                ctx.font = '12px Orbitron';
+                ctx.fillText('椭圆偏振波', centerX, centerY + 100);
+                
+                ctx.font = '10px Noto Sans SC';
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('Ex = E₀x cos(ωt)', 50, 30);
+                ctx.fillText('Ey = E₀y cos(ωt + φ)', 50, 50);
+            }
+            
+            requestAnimationFrame(drawMaxwell);
+        }
+
+        setTimeout(() => {
+            drawCoulomb();
+            drawOersted();
+            drawFaraday();
+            drawMaxwell();
+        }, 100);
+    </script>
+</body>
+</html>

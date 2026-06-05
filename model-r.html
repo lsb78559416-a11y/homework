@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电磁继电器 - 电磁学虚拟实验室</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0a1628;
+            --bg-secondary: #0f1f35;
+            --accent: #22c55e;
+            --accent-light: #4ade80;
+            --colorCoil: #8b5cf6;
+            --colorContact: #f59e0b;
+            --colorCurrent: #3b82f6;
+            --text: #f1f5f9;
+            --textMuted: #94a3b8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #0a1628 0%, #0f1f35 50%, #0a1628 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .bg-circuit {
+            position: fixed; top:0; left:0; width: 100%; height:100%; z-index:-1;
+            background: 
+                radial-gradient(ellipse at 25% 30%, rgba(34,197,94,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 75% 70%, rgba(139,92,246,0.1) 0%, transparent 50%);
+        }
+        .circuit-pattern {
+            position: fixed; top:0; left:0; width: 100%; height:100%; z-index:-1;
+            background-image: 
+                linear-gradient(rgba(34,197,94,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34,197,94,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        header {
+            padding: 20px 40px;
+            background: rgba(10,22,40,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(34,197,94,0.3);
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem; font-weight: 900;
+            background: linear-gradient(135deg, #22c55e, #8b5cf6);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .header-info h2 { font-size: 1.1rem; font-weight: 700; letter-spacing: 2px; }
+        .header-info p { color: var(--textMuted); font-size: 0.85rem; margin-top: 4px; }
+        .back-btn {
+            padding: 10px 20px; background: rgba(34,197,94,0.1);
+            border: 1px solid rgba(34,197,94,0.4); border-radius: 8px;
+            color: var(--accent); text-decoration: none; font-weight: 600; transition: all 0.3s;
+        }
+        .back-btn:hover { background: rgba(34,197,94,0.25); box-shadow: 0 0 20px rgba(34,197,94,0.3); }
+        main { padding: 30px 40px; max-width: 1800px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 30px; }
+        .page-title h1 { 
+            font-size: 2.2rem; font-weight: 800; 
+            background: linear-gradient(135deg, #22c55e, #8b5cf6);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            text-shadow: 0 0 60px rgba(34,197,94,0.4);
+        }
+        .page-title p { color: var(--textMuted); margin-top: 10px; font-size: 1rem; }
+        
+        .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        
+        .card { 
+            background: rgba(10,22,40,0.95); 
+            border: 1px solid rgba(34,197,94,0.2); 
+            border-radius: 16px; 
+            padding: 24px; 
+            backdrop-filter: blur(15px);
+        }
+        .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .card-icon { 
+            width: 42px; height: 42px; 
+            background: linear-gradient(135deg, rgba(34,197,94,0.2), rgba(139,92,246,0.2));
+            border-radius: 12px; 
+            display:flex; align-items:center; justify-content:center; 
+            font-size: 1.4rem; 
+        }
+        .card-title { font-size: 1.2rem; font-weight: 700; color: var(--accent-light); }
+        
+        .mode-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { 
+            padding: 10px 20px; 
+            border-radius: 8px; 
+            border: 1px solid rgba(34,197,94,0.4); 
+            background: rgba(34,197,94,0.05); 
+            color: var(--textMuted); 
+            cursor: pointer; 
+            font-weight: 600; 
+            transition: all 0.3s; 
+        }
+        .tab-btn:hover { background: rgba(34,197,94,0.2); color: var(--text); }
+        .tab-btn.active { 
+            background: linear-gradient(135deg, #22c55e, #16a34a); 
+            color: #fff; 
+            border-color: transparent; 
+            box-shadow: 0 0 20px rgba(34,197,94,0.4);
+        }
+        
+        canvas { display: block; border-radius: 12px; background: #0a1628; }
+        .relay-canvas { width: 100%; height: 550px; border: 1px solid rgba(34,197,94,0.15); }
+        .circuit-canvas { width: 100%; height: 450px; border: 1px solid rgba(139,92,246,0.15); }
+        
+        .component-library {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 20px;
+        }
+        .component-item {
+            padding: 15px 10px;
+            background: rgba(15,31,53,0.9);
+            border: 1px solid rgba(139,92,246,0.2);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .component-item:hover {
+            background: rgba(139,92,246,0.2);
+            border-color: rgba(139,92,246,0.5);
+            transform: translateY(-2px);
+        }
+        .component-item.selected {
+            background: rgba(139,92,246,0.3);
+            border-color: var(--colorCoil);
+            box-shadow: 0 0 15px rgba(139,92,246,0.3);
+        }
+        .component-icon { font-size: 2rem; margin-bottom: 8px; }
+        .component-name { font-size: 0.8rem; color: var(--textMuted); }
+        
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .stat-box { 
+            padding: 18px; 
+            background: rgba(15,31,53,0.9); 
+            border-radius: 12px; 
+            border: 1px solid rgba(34,197,94,0.15);
+            text-align: center;
+        }
+        .stat-box h4 { font-size: 0.8rem; color: var(--textMuted); margin-bottom: 10px; }
+        .stat-box p { font-family: 'Orbitron', monospace; font-size: 1.3rem; font-weight: 700; }
+        
+        .control-group { margin-bottom: 20px; }
+        .control-group label { 
+            display: block; 
+            margin-bottom: 10px; 
+            font-size: 0.9rem; 
+            color: var(--textMuted); 
+            font-weight: 600;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            background: rgba(34,197,94,0.2);
+            border-radius: 4px;
+            outline: none;
+            appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(34,197,94,0.6);
+        }
+        .value-display { 
+            float: right; 
+            font-family: 'Orbitron', monospace; 
+            color: var(--accent); 
+            font-weight: 600;
+        }
+        
+        .status-panel { padding: 15px; background: rgba(15,31,53,0.9); border-radius: 12px; margin-bottom: 15px; }
+        .status-title { font-size: 0.9rem; font-weight: 600; color: var(--textMuted); margin-bottom: 12px; }
+        .status-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .status-item:last-child { border-bottom: none; }
+        .status-label { color: var(--textMuted); font-size: 0.85rem; }
+        .status-value { font-family: 'Orbitron', monospace; font-weight: 700; }
+        .status-value.on { color: var(--success); }
+        .status-value.off { color: var(--danger); }
+        
+        .switch-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(34,197,94,0.2), rgba(139,92,246,0.2));
+            border: 1px solid rgba(34,197,94,0.4);
+            border-radius: 12px;
+            color: var(--accent);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        .switch-btn:hover { 
+            background: linear-gradient(135deg, rgba(34,197,94,0.3), rgba(139,92,246,0.3));
+            box-shadow: 0 0 20px rgba(34,197,94,0.4);
+        }
+        
+        .info-box {
+            padding: 15px;
+            background: rgba(15,31,53,0.8);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--accent);
+        }
+        .info-box h4 { color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+        .info-box p { color: var(--textMuted); font-size: 0.85rem; line-height: 1.6; }
+        
+        .contact-types {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0;
+        }
+        .contact-card {
+            padding: 20px;
+            background: rgba(15,31,53,0.9);
+            border: 1px solid rgba(139,92,246,0.2);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .contact-card:hover {
+            background: rgba(139,92,246,0.15);
+            border-color: rgba(139,92,246,0.5);
+        }
+        .contact-card.active {
+            background: rgba(139,92,246,0.25);
+            border-color: var(--colorCoil);
+            box-shadow: 0 0 15px rgba(139,92,246,0.3);
+        }
+        .contact-title { font-size: 1.1rem; font-weight: 700; color: var(--colorCoil); margin-bottom: 10px; }
+        .contact-desc { font-size: 0.85rem; color: var(--textMuted); line-height: 1.6; }
+        .contact-symbol { font-size: 2.5rem; margin-bottom: 10px; }
+        
+        .component-legend {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 20px 0;
+        }
+        .legend-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px;
+            background: rgba(15,31,53,0.8);
+            border-radius: 8px;
+        }
+        .legend-icon { font-size: 1.8rem; }
+        .legend-text h5 { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+        .legend-text p { font-size: 0.75rem; color: var(--textMuted); }
+        
+        .formula-box {
+            padding: 15px;
+            background: rgba(15,31,53,0.9);
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 3px solid var(--colorCoil);
+        }
+        .formula-box h4 { color: var(--colorCoil); font-weight: 700; margin-bottom: 10px; }
+        .formula { font-family: 'Times New Roman', serif; font-size: 1.1rem; color: #fff; margin: 8px 0; }
+        
+        .exploded-view-controls { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .exploded-btn {
+            padding: 8px 16px;
+            border: 1px solid rgba(245,158,11,0.4);
+            background: rgba(245,158,11,0.1);
+            color: var(--colorContact);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+        .exploded-btn:hover, .exploded-btn.active {
+            background: rgba(245,158,11,0.3);
+            border-color: var(--colorContact);
+        }
+        
+        @media (max-width: 1200px) { .main-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="bg-circuit"></div>
+    <div class="circuit-pattern"></div>
+    
+    <header>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <div class="logo">⚡ EM LAB</div>
+            <div class="header-info">
+                <h2>电磁继电器</h2>
+                <p>弱电控制强电 · 自动控制核心</p>
+            </div>
+        </div>
+        <a href="index.html" class="back-btn">← 返回实验室</a>
+    </header>
+    
+    <main>
+        <div class="page-title">
+            <h1>🔌 电磁继电器虚拟实验室</h1>
+            <p>探索继电器的核心结构与"弱电控制强电"的工作原理</p>
+        </div>
+        
+        <div class="main-grid">
+            <!-- 左侧：继电器结构拆解 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🔬</div>
+                    <div class="card-title">继电器3D拆解视图</div>
+                </div>
+                
+                <div class="exploded-view-controls">
+                    <button class="exploded-btn active" onclick="setView('assembled')">组装视图</button>
+                    <button class="exploded-btn" onclick="setView('exploded')">爆炸视图</button>
+                    <button class="exploded-btn" onclick="setView('xray')">透视视图</button>
+                </div>
+                
+                <canvas id="relayCanvas" class="relay-canvas"></canvas>
+                
+                <div class="component-legend">
+                    <div class="legend-item">
+                        <div class="legend-icon">🧲</div>
+                        <div class="legend-text">
+                            <h5>电磁铁线圈</h5>
+                            <p>通电产生磁场</p>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-icon">⚙️</div>
+                        <div class="legend-text">
+                            <h5>衔铁</h5>
+                            <p>被磁力吸引运动</p>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-icon">🔗</div>
+                        <div class="legend-text">
+                            <h5>触点系统</h5>
+                            <p>开/闭控制电路</p>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-icon">🔄</div>
+                        <div class="legend-text">
+                            <h5>弹簧</h5>
+                            <p>断电复位</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <h4>工作原理</h4>
+                    <p>当低压控制电路通电时，电磁铁线圈产生磁场，吸引衔铁向左移动。衔铁带动触点系统，使负载电路闭合。反之，断电后弹簧将衔铁拉回，触点断开。</p>
+                </div>
+            </div>
+            
+            <!-- 右侧：控制与参数 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">⚙️</div>
+                    <div class="card-title">虚拟实验控制台</div>
+                </div>
+                
+                <div class="mode-tabs">
+                    <button class="tab-btn active" onclick="setMode('manual')">手动控制</button>
+                    <button class="tab-btn" onclick="setMode('auto')">自动模式</button>
+                    <button class="tab-btn" onclick="setMode('timer')">定时开关</button>
+                </div>
+                
+                <div class="control-group">
+                    <label>控制电压 (低压) <span class="value-display" id="val-voltage">12 V</span></label>
+                    <input type="range" id="voltage" min="1" max="30" value="12" oninput="updateVoltage(this.value)">
+                </div>
+                
+                <div class="control-group">
+                    <label>线圈匝数 <span class="value-display" id="val-turns">1000</span></label>
+                    <input type="range" id="turns" min="100" max="5000" step="100" value="1000" oninput="updateTurns(this.value)">
+                </div>
+                
+                <div class="control-group">
+                    <label>弹簧倔强系数 <span class="value-display" id="val-spring">中等</span></label>
+                    <input type="range" id="spring" min="1" max="3" step="1" value="2" oninput="updateSpring(this.value)">
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <h4>线圈电流</h4>
+                        <p style="color: var(--colorCurrent);" id="stat-current">0.00 A</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>电磁吸力</h4>
+                        <p style="color: var(--colorCoil);" id="stat-force">0.0 N</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>弹簧力</h4>
+                        <p style="color: var(--colorContact);" id="stat-spring">0.0 N</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>触点电流</h4>
+                        <p style="color: var(--accent);" id="stat-contact">0.0 A</p>
+                    </div>
+                </div>
+                
+                <div class="status-panel">
+                    <div class="status-title">系统状态</div>
+                    <div class="status-item">
+                        <span class="status-label">🧲 线圈状态</span>
+                        <span class="status-value" id="status-coil">断电</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">⚙️ 衔铁位置</span>
+                        <span class="status-value" id="status-armature">初始位置</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">🔗 触点状态</span>
+                        <span class="status-value" id="status-contact">断开</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">💡 负载状态</span>
+                        <span class="status-value" id="status-load">未通电</span>
+                    </div>
+                </div>
+                
+                <button class="switch-btn" id="control-switch" onclick="toggleRelay()">
+                    🔘 切换继电器
+                </button>
+                
+                <div class="formula-box">
+                    <h4>核心公式</h4>
+                    <div class="formula">电磁力: F = (N·I)² × μ₀ × A / (2g²)</div>
+                    <div class="formula">线圈电流: I = V / R</div>
+                    <div class="formula">弹簧力: F = k × x</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 电路搭建实验 -->
+        <div class="card" style="margin-top: 25px;">
+            <div class="card-header">
+                <div class="card-icon">🔧</div>
+                <div class="card-title">电路搭建实验</div>
+            </div>
+            
+            <div class="contact-types">
+                <div class="contact-card active" onclick="selectContactType('NO')">
+                    <div class="contact-symbol">📖</div>
+                    <div class="contact-title">常开触点 (NO)</div>
+                    <div class="contact-desc">Normal Open<br>常态断开，通电闭合<br>典型应用：启动电机</div>
+                </div>
+                <div class="contact-card" onclick="selectContactType('NC')">
+                    <div class="contact-symbol">📕</div>
+                    <div class="contact-title">常闭触点 (NC)</div>
+                    <div class="contact-desc">Normal Closed<br>常态闭合，通电断开<br>典型应用：紧急停止</div>
+                </div>
+                <div class="contact-card" onclick="selectContactType('CO')">
+                    <div class="contact-symbol">🔄</div>
+                    <div class="contact-title">转换触点 (CO)</div>
+                    <div class="contact-desc">Changeover<br>NO+NC组合<br>典型应用：电路切换</div>
+                </div>
+            </div>
+            
+            <canvas id="circuitCanvas" class="circuit-canvas"></canvas>
+            
+            <div class="component-library">
+                <div class="component-item" onclick="selectComponent('switch')">
+                    <div class="component-icon">🎚️</div>
+                    <div class="component-name">控制开关</div>
+                </div>
+                <div class="component-item" onclick="selectComponent('coil')">
+                    <div class="component-icon">🧲</div>
+                    <div class="component-name">继电器线圈</div>
+                </div>
+                <div class="component-item" onclick="selectComponent('bulb')">
+                    <div class="component-icon">💡</div>
+                    <div class="component-name">灯泡</div>
+                </div>
+                <div class="component-item" onclick="selectComponent('motor')">
+                    <div class="component-icon">⚡</div>
+                    <div class="component-name">电动机</div>
+                </div>
+                <div class="component-item" onclick="selectComponent('battery')">
+                    <div class="component-icon">🔋</div>
+                    <div class="component-name">电源</div>
+                </div>
+                <div class="component-item" onclick="selectComponent('relay')">
+                    <div class="component-icon">🔌</div>
+                    <div class="component-name">继电器</div>
+                </div>
+            </div>
+            
+            <div class="info-box">
+                <h4>实验说明</h4>
+                <p id="experiment-desc">选择触点类型，观察电路搭建过程。NO触点：按下开关→线圈通电→触点闭合→负载工作。NC触点：按下开关→线圈通电→触点断开→负载停止。</p>
+            </div>
+        </div>
+        
+        <!-- 技术参数卡片 -->
+        <div class="card" style="margin-top: 25px;">
+            <div class="card-header">
+                <div class="card-icon">📚</div>
+                <div class="card-title">技术参数与原理</div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div style="padding: 20px; background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(139,92,246,0.05)); border-radius: 12px; border-left: 4px solid #8b5cf6;">
+                    <div style="color: var(--colorCoil); font-weight: 700; margin-bottom: 10px;">🧲 电磁吸力原理</div>
+                    <div style="color: var(--textMuted); font-size: 0.9rem; line-height: 1.8;">电磁力与线圈匝数的平方成正比，与气隙距离的平方成反比。匝数越多、距离越近，吸力越大。</div>
+                </div>
+                <div style="padding: 20px; background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(245,158,11,0.05)); border-radius: 12px; border-left: 4px solid #f59e0b;">
+                    <div style="color: var(--colorContact); font-weight: 700; margin-bottom: 10px;">🔗 触点系统</div>
+                    <div style="color: var(--textMuted); font-size: 0.9rem; line-height: 1.8;">触点负责接通和断开负载电路。触点材料通常为银合金，接触电阻小，耐电弧能力强。</div>
+                </div>
+                <div style="padding: 20px; background: linear-gradient(135deg, rgba(34,197,94,0.1), rgba(34,197,94,0.05)); border-radius: 12px; border-left: 4px solid #22c55e;">
+                    <div style="color: var(--accent); font-weight: 700; margin-bottom: 10px;">🔄 弹簧复位</div>
+                    <div style="color: var(--textMuted); font-size: 0.9rem; line-height: 1.8;">弹簧的倔强系数决定继电器的释放电流。倔强系数越大，需要更大的电流才能保持吸合状态。</div>
+                </div>
+                <div style="padding: 20px; background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(59,130,246,0.05)); border-radius: 12px; border-left: 4px solid #3b82f6;">
+                    <div style="color: var(--colorCurrent); font-weight: 700; margin-bottom: 10px;">⚡ 弱电控强电</div>
+                    <div style="color: var(--textMuted); font-size: 0.9rem; line-height: 1.8;">这是继电器的核心优势：用很小的控制电流（mA级）控制大电流负载（A级），实现电气隔离。</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ============ 继电器3D拆解视图 ============
+        const relayCanvas = document.getElementById('relayCanvas');
+        const relayCtx = relayCanvas.getContext('2d');
+        
+        const circuitCanvas = document.getElementById('circuitCanvas');
+        const circuitCtx = circuitCanvas.getContext('2d');
+        
+        let params = {
+            voltage: 12,
+            turns: 1000,
+            springK: 2,
+            mode: 'manual',
+            isOn: false,
+            armaturePosition: 0,
+            targetPosition: 0,
+            viewMode: 'assembled',
+            contactType: 'NO',
+            selectedComponent: null,
+            time: 0,
+            particles: [],
+            magneticLines: []
+        };
+        
+        let animationId;
+        
+        function resizeCanvases() {
+            const rect = relayCanvas.getBoundingClientRect();
+            relayCanvas.width = rect.width * window.devicePixelRatio;
+            relayCanvas.height = rect.height * window.devicePixelRatio;
+            relayCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            
+            const rect2 = circuitCanvas.getBoundingClientRect();
+            circuitCanvas.width = rect2.width * window.devicePixelRatio;
+            circuitCanvas.height = rect2.height * window.devicePixelRatio;
+            circuitCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+        
+        function setView(mode) {
+            params.viewMode = mode;
+            document.querySelectorAll('.exploded-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', 
+                    (mode === 'assembled' && i === 0) || 
+                    (mode === 'exploded' && i === 1) || 
+                    (mode === 'xray' && i === 2));
+            });
+        }
+        
+        function setMode(mode) {
+            params.mode = mode;
+            document.querySelectorAll('.mode-tabs .tab-btn').forEach((b, i) => {
+                b.classList.toggle('active', 
+                    (mode === 'manual' && i === 0) || 
+                    (mode === 'auto' && i === 1) || 
+                    (mode === 'timer' && i === 2));
+            });
+            if (mode === 'auto') {
+                startAutoMode();
+            } else {
+                stopAutoMode();
+            }
+        }
+        
+        function updateVoltage(val) {
+            params.voltage = parseFloat(val);
+            document.getElementById('val-voltage').textContent = val + ' V';
+        }
+        
+        function updateTurns(val) {
+            params.turns = parseInt(val);
+            document.getElementById('val-turns'). textContent = val;
+        }
+        
+        function updateSpring(val) {
+            params.springK = parseInt(val);
+            const labels = ['弱', '中等', '强'];
+            document.getElementById('val-spring').textContent = labels[val - 1];
+        }
+        
+        function selectContactType(type) {
+            params.contactType = type;
+            document.querySelectorAll('.contact-card').forEach((card, i) => {
+                card.classList.toggle('active', 
+                    (type === 'NO' && i === 0) || 
+                    (type === 'NC' && i === 1) || 
+                    (type === 'CO' && i === 2));
+            });
+            const descriptions = {
+                'NO': '常开触点(NO)：按下开关→线圈通电→触点闭合→负载工作。典型应用：启动电机、风扇等。',
+                'NC': '常闭触点(NC)：按下开关→线圈通电→触点断开→负载停止。典型应用：紧急停止、安全门开关。',
+                'CO': '转换触点(CO)：一组触点包含NO和NC。开关切换时，NO闭合、NC断开。典型应用：电路切换、正反转控制。'
+            };
+            document.getElementById('experiment-desc').textContent = descriptions[type];
+        }
+        
+        function selectComponent(comp) {
+            params.selectedComponent = comp;
+            document.querySelectorAll('.component-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.target.closest('.component-item').classList.add('selected');
+        }
+        
+        function toggleRelay() {
+            if (params.mode === 'manual') {
+                params.isOn = !params.isOn;
+                params.targetPosition = params.isOn ? 1 : 0;
+            }
+        }
+        
+        let autoInterval = null;
+        function startAutoMode() {
+            stopAutoMode();
+            autoInterval = setInterval(() => {
+                params.isOn = !params.isOn;
+                params.targetPosition = params.isOn ? 1 : 0;
+            }, 2000);
+        }
+        
+        function stopAutoMode() {
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+            }
+        }
+        
+        function calculateStats() {
+            const coilResistance = 120;
+            const coilCurrent = params.isOn ? params.voltage / coilResistance : 0;
+            const electromagneticForce = params.isOn ? Math.pow(params.turns * coilCurrent * 0.01, 2) : 0;
+            const springForce = params.springK * 10 * (1 - params.armaturePosition);
+            const contactCurrent = params.armaturePosition > 0.8 ? params.voltage * 2 : 0;
+            
+            document.getElementById('stat-current').textContent = coilCurrent.toFixed(3) + ' A';
+            document.getElementById('stat-force').textContent = electromagneticForce.toFixed(2) + ' N';
+            document.getElementById('stat-spring').textContent = springForce.toFixed(2) + ' N';
+            document.getElementById('stat-contact').textContent = contactCurrent.toFixed(2) + ' A';
+            
+            document.getElementById('status-coil').textContent = params.isOn ? '通电 ✓' : '断电 ✗';
+            document.getElementById('status-coil').className = 'status-value ' + (params.isOn ? 'on' : 'off');
+            
+            const positions = ['初始位置', '运动中...', '吸合位置'];
+            document.getElementById('status-armature').textContent = params.armaturePosition < 0.1 ? positions[0] : 
+                                                                    params.armaturePosition > 0.9 ? positions[2] : positions[1];
+            document.getElementById('status-armature').className = 'status-value ' + (params.armaturePosition > 0.9 ? 'on' : 'off');
+            
+            document.getElementById('status-contact').textContent = params.armaturePosition > 0.8 ? '闭合 ✓' : '断开 ✗';
+            document.getElementById('status-contact').className = 'status-value ' + (params.armaturePosition > 0.8 ? 'on' : 'off');
+            
+            document.getElementById('status-load').textContent = params.armaturePosition > 0.8 ? '工作中' : '待机';
+            document.getElementById('status-load').className = 'status-value ' + (params.armaturePosition > 0.8 ? 'on' : 'off');
+        }
+        
+        function drawRelayExplodedView() {
+            const w = relayCanvas.width / window.devicePixelRatio;
+            const h = relayCanvas.height / window.devicePixelRatio;
+            
+            relayCtx.fillStyle = '#0a1628';
+            relayCtx.fillRect(0, 0, w, h);
+            
+            // 绘制背景网格
+            relayCtx.strokeStyle = 'rgba(34,197,94,0.05)';
+            relayCtx.lineWidth = 1;
+            for (let x = 0; x < w; x += 30) {
+                relayCtx.beginPath();
+                relayCtx.moveTo(x, 0);
+                relayCtx.lineTo(x, h);
+                relayCtx.stroke();
+            }
+            for (let y = 0; y < h; y += 30) {
+                relayCtx.beginPath();
+                relayCtx.moveTo(0, y);
+                relayCtx.lineTo(w, y);
+                relayCtx.stroke();
+            }
+            
+            const centerX = w / 2;
+            const baseY = h / 2;
+            
+            // 爆炸视图偏移
+            const explodeOffsets = {
+                'assembled': { coil: 0, armature: 0, contact: 0, spring: 0 },
+                'exploded': { coil: -100, armature: 0, contact: 100, spring: -150 },
+                'xray': { coil: 0, armature: 0, contact: 0, spring: 0 }
+            };
+            const offsets = explodeOffsets[params.viewMode];
+            
+            // 绘制磁力线
+            if (params.isOn) {
+                drawMagneticLines(centerX - 60 + offsets.coil, baseY - 60);
+            }
+            
+            // 绘制底座
+            relayCtx.fillStyle = 'rgba(55, 65, 81, 0.6)';
+            relayCtx.fillRect(centerX - 120, baseY + 100, 240, 30);
+            relayCtx.strokeStyle = '#4b5563';
+            relayCtx.lineWidth = 2;
+            relayCtx.strokeRect(centerX - 120, baseY + 100, 240, 30);
+            
+            // 绘制电磁铁线圈
+            const coilX = centerX - 60 + offsets.coil;
+            const coilY = baseY - 60;
+            
+            relayCtx.fillStyle = params.isOn ? '#8b5cf6' : '#6b7280';
+            relayCtx.shadowColor = params.isOn ? '#8b5cf6' : 'transparent';
+            relayCtx.shadowBlur = params.isOn ? 20 : 0;
+            
+            for (let i = 0; i < 8; i++) {
+                relayCtx.beginPath();
+                relayCtx.arc(coilX, coilY + i * 15, 25, 0, Math.PI * 2);
+                relayCtx.strokeStyle = params.isOn ? '#a78bfa' : '#9ca3af';
+                relayCtx.lineWidth = 4;
+                relayCtx.stroke();
+            }
+            relayCtx.shadowBlur = 0;
+            
+            // 线圈标签
+            relayCtx.fillStyle = '#e5e7eb';
+            relayCtx.font = 'bold 12px Arial';
+            relayCtx.textAlign = 'center';
+            relayCtx.fillText('电磁铁', coilX, coilY - 40 + offsets.coil);
+            relayCtx.fillText('线圈', coilX, coilY - 28 + offsets.coil);
+            
+            // 绘制铁芯
+            relayCtx.fillStyle = '#4b5563';
+            relayCtx.fillRect(coilX - 15, coilY - 30, 30, 150);
+            
+            // 绘制衔铁
+            const armatureX = centerX + offsets.armature;
+            const armatureY = baseY - 20 + params.armaturePosition * 80;
+            
+            relayCtx.fillStyle = '#f59e0b';
+            relayCtx.shadowColor = params.isOn ? '#f59e0b' : 'transparent';
+            relayCtx.shadowBlur = params.isOn ? 15 : 0;
+            relayCtx.fillRect(armatureX - 80, armatureY - 15, 160, 30);
+            relayCtx.shadowBlur = 0;
+            
+            // 绘制连接杆
+            relayCtx.fillStyle = '#9ca3af';
+            relayCtx.fillRect(armatureX - 10, armatureY + 15, 20, 40);
+            
+            relayCtx.fillStyle = '#e5e7eb';
+            relayCtx.fillText('衔铁', armatureX, armatureY + 70);
+            
+            // 绘制弹簧
+            const springX = centerX + 80 + offsets.spring;
+            const springY = armatureY + 20;
+            
+            relayCtx.strokeStyle = '#22c55e';
+            relayCtx.lineWidth = 3;
+            relayCtx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const y = springY + i * 8;
+                relayCtx.moveTo(springX - 15, y);
+                relayCtx.lineTo(springX + 15, y + 4);
+            }
+            relayCtx.stroke();
+            
+            relayCtx.fillStyle = '#e5e7eb';
+            relayCtx.fillText('弹簧', springX, springY + 80);
+            
+            // 绘制触点系统
+            const contactX = centerX + 40 + offsets.contact;
+            const contactY = baseY + 80;
+            
+            // 静触点
+            relayCtx.fillStyle = '#ef4444';
+            relayCtx.beginPath();
+            relayCtx.arc(contactX - 20, contactY, 10, 0, Math.PI * 2);
+            relayCtx.fill();
+            
+            // 动触点
+            relayCtx.fillStyle = params.armaturePosition > 0.8 ? '#22c55e' : '#ef4444';
+            relayCtx.shadowColor = params.armaturePosition > 0.8 ? '#22c55e' : 'transparent';
+            relayCtx.shadowBlur = params.armaturePosition > 0.8 ? 15 : 0;
+            relayCtx.beginPath();
+            relayCtx.arc(contactX + 20, contactY + (1 - params.armaturePosition) * 30, 10, 0, Math.PI * 2);
+            relayCtx.fill();
+            relayCtx.shadowBlur = 0;
+            
+            // 触点连接线
+            relayCtx.strokeStyle = '#6b7280';
+            relayCtx.lineWidth = 3;
+            relayCtx.beginPath();
+            relayCtx.moveTo(contactX - 20, contactY);
+            relayCtx.lineTo(contactX - 20, contactY + 50);
+            relayCtx.stroke();
+            
+            relayCtx.beginPath();
+            relayCtx.moveTo(contactX + 20, contactY + (1 - params.armaturePosition) * 30);
+            relayCtx.lineTo(contactX + 20, contactY + 50);
+            relayCtx.stroke();
+            
+            // 触点标签
+            relayCtx.fillStyle = '#e5e7eb';
+            relayCtx.fillText('触点系统', contactX, contactY + 100);
+            
+            // 绘制控制电路示意
+            if (params.viewMode !== 'xray') {
+                relayCtx.fillStyle = params.isOn ? '#22c55e' : '#6b7280';
+                relayCtx.font = 'bold 14px Arial';
+                relayCtx.fillText(params.isOn ? '⚡ 控制电路 ON' : '○ 控制电路 OFF', centerX - 60, baseY - 150);
+                
+                // 控制开关
+                relayCtx.strokeStyle = params.isOn ? '#22c55e' : '#6b7280';
+                relayCtx.lineWidth = 3;
+                relayCtx.beginPath();
+                relayCtx.arc(centerX - 150, baseY - 100, 15, 0, Math.PI * 2);
+                relayCtx.stroke();
+                
+                if (params.isOn) {
+                    relayCtx.beginPath();
+                    relayCtx.moveTo(centerX - 150, baseY - 115);
+                    relayCtx.lineTo(centerX - 150, baseY - 85);
+                    relayCtx.stroke();
+                }
+                
+                // 负载电路
+                relayCtx.fillStyle = params.armaturePosition > 0.8 ? '#22c55e' : '#6b7280';
+                relayCtx.fillText(params.armaturePosition > 0.8 ? '⚡ 负载电路 ON' : '○ 负载电路 OFF', centerX + 60, baseY + 180);
+            }
+            
+            calculateStats();
+        }
+        
+        function drawMagneticLines(x, y) {
+            relayCtx.strokeStyle = 'rgba(139, 92, 246, 0.6)';
+            relayCtx.lineWidth = 2;
+            
+            for (let i = 0; i < 6; i++) {
+                const angle = (params.time + i * Math.PI / 3) % (Math.PI * 2);
+                const radius = 30 + Math.sin(params.time * 2 + i) * 10;
+                
+                relayCtx.beginPath();
+                relayCtx.arc(x, y, radius + i * 20, angle, angle + Math.PI);
+                relayCtx.stroke();
+            }
+            
+            // 绘制磁感线箭头
+            relayCtx.fillStyle = '#a78bfa';
+            for (let i = 0; i < 4; i++) {
+                const angle = params.time + i * Math.PI / 2;
+                const radius = 50 + i * 25;
+                const px = x + Math.cos(angle) * radius;
+                const py = y + Math.sin(angle) * radius;
+                
+                relayCtx.beginPath();
+                relayCtx.arc(px, py, 4, 0, Math.PI * 2);
+                relayCtx.fill();
+            }
+        }
+        
+        function drawCircuitDiagram() {
+            const w = circuitCanvas.width / window.devicePixelRatio;
+            const h = circuitCanvas.height / window.devicePixelRatio;
+            
+            circuitCtx.fillStyle = '#0a1628';
+            circuitCtx.fillRect(0, 0, w, h);
+            
+            // 绘制电路网格
+            circuitCtx.strokeStyle = 'rgba(139,92,246,0.05)';
+            circuitCtx.lineWidth = 1;
+            for (let x = 0; x < w; x += 30) {
+                circuitCtx.beginPath();
+                circuitCtx.moveTo(x, 0);
+                circuitCtx.lineTo(x, h);
+                circuitCtx.stroke();
+            }
+            for (let y = 0; y < h; y += 30) {
+                circuitCtx.beginPath();
+                circuitCtx.moveTo(0, y);
+                circuitCtx.lineTo(w, y);
+                circuitCtx.stroke();
+            }
+            
+            const centerX = w / 2;
+            const centerY = h / 2;
+            
+            // 绘制控制电路（左半部分）
+            const isOn = params.isOn;
+            
+            // 电源
+            circuitCtx.fillStyle = '#3b82f6';
+            circuitCtx.font = 'bold 12px Arial';
+            circuitCtx.textAlign = 'center';
+            circuitCtx.fillText('DC 12V', 80, centerY - 120);
+            
+            circuitCtx.strokeStyle = '#3b82f6';
+            circuitCtx.lineWidth = 3;
+            // 电源线
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(80, centerY - 100);
+            circuitCtx.lineTo(80, centerY + 100);
+            circuitCtx.stroke();
+            
+            // 控制开关
+            circuitCtx.fillStyle = isOn ? '#22c55e' : '#6b7280';
+            circuitCtx.fillText('开关', 160, centerY - 150);
+            
+            circuitCtx.beginPath();
+            circuitCtx.arc(160, centerY - 120, 15, 0, Math.PI * 2);
+            circuitCtx.stroke();
+            if (isOn) {
+                circuitCtx.beginPath();
+                circuitCtx.moveTo(160, centerY - 135);
+                circuitCtx.lineTo(160, centerY - 105);
+                circuitCtx.stroke();
+            }
+            
+            // 继电器线圈
+            circuitCtx.fillStyle = isOn ? '#8b5cf6' : '#6b7280';
+            circuitCtx.fillText('继电器线圈', 160, centerY + 50);
+            
+            circuitCtx.strokeStyle = isOn ? '#8b5cf6' : '#6b7280';
+            circuitCtx.lineWidth = 3;
+            circuitCtx.beginPath();
+            circuitCtx.arc(160, centerY, 30, 0, Math.PI * 2);
+            circuitCtx.stroke();
+            
+            // 绘制线圈匝数示意
+            circuitCtx.strokeStyle = isOn ? '#a78bfa' : '#9ca3af';
+            circuitCtx.lineWidth = 2;
+            for (let i = 0; i < 4; i++) {
+                circuitCtx.beginPath();
+                circuitCtx.arc(160, centerY, 15 + i * 5, 0, Math.PI * 2);
+                circuitCtx.stroke();
+            }
+            
+            // 绘制连接线（控制电路）
+            circuitCtx.strokeStyle = isOn ? '#22c55e' : '#6b7280';
+            circuitCtx.lineWidth = 3;
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(80, centerY - 100);
+            circuitCtx.lineTo(145, centerY - 120);
+            circuitCtx.lineTo(145, centerY);
+            circuitCtx.lineTo(130, centerY);
+            circuitCtx.stroke();
+            
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(80, centerY + 100);
+            circuitCtx.lineTo(175, centerY + 100);
+            circuitCtx.lineTo(175, centerY);
+            circuitCtx.lineTo(190, centerY);
+            circuitCtx.stroke();
+            
+            // 绘制负载电路（右半部分）
+            const loadOn = params.armaturePosition > 0.8;
+            
+            // 负载电源
+            circuitCtx.fillStyle = '#f59e0b';
+            circuitCtx.fillText('AC 220V', w - 80, centerY - 120);
+            
+            circuitCtx.strokeStyle = '#f59e0b';
+            circuitCtx.lineWidth = 3;
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(w - 80, centerY - 100);
+            circuitCtx.lineTo(w - 80, centerY + 100);
+            circuitCtx.stroke();
+            
+            // 负载（灯泡或电机）
+            circuitCtx.fillStyle = loadOn ? '#f59e0b' : '#6b7280';
+            circuitCtx.shadowColor = loadOn ? '#f59e0b' : 'transparent';
+            circuitCtx.shadowBlur = loadOn ? 20 : 0;
+            circuitCtx.fillText(params.contactType === 'motor' ? '⚡ 电动机' : '💡 灯泡', w - 80, centerY + 40);
+            
+            circuitCtx.beginPath();
+            circuitCtx.arc(w - 80, centerY, 30, 0, Math.PI * 2);
+            circuitCtx.stroke();
+            
+            if (loadOn) {
+                circuitCtx.beginPath();
+                circuitCtx.arc(w - 80, centerY, 15, 0, Math.PI * 2);
+                circuitCtx.stroke();
+            }
+            circuitCtx.shadowBlur = 0;
+            
+            // 触点符号
+            circuitCtx.fillStyle = loadOn ? '#22c55e' : '#6b7280';
+            circuitCtx.fillText(params.contactType === 'NO' ? 'NO' : params.contactType === 'NC' ? 'NC' : 'CO', w - 80, centerY + 70);
+            
+            // 绘制连接线（负载电路）
+            circuitCtx.strokeStyle = loadOn ? '#22c55e' : '#6b7280';
+            circuitCtx.lineWidth = 3;
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(w - 80, centerY - 100);
+            circuitCtx.lineTo(w - 110, centerY - 100);
+            circuitCtx.lineTo(w - 110, centerY);
+            circuitCtx.lineTo(w - 110, centerY);
+            circuitCtx.stroke();
+            
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(w - 80, centerY + 100);
+            circuitCtx.lineTo(w - 50, centerY + 100);
+            circuitCtx.lineTo(w - 50, centerY);
+            circuitCtx.lineTo(w - 50, centerY);
+            circuitCtx.stroke();
+            
+            // 绘制继电器符号
+            const relaySymbolX = w / 2 + 40;
+            const relaySymbolY = centerY;
+            
+            circuitCtx.fillStyle = '#e5e7eb';
+            circuitCtx.font = 'bold 12px Arial';
+            circuitCtx.fillText('继电器', relaySymbolX, relaySymbolY - 60);
+            
+            circuitCtx.strokeStyle = '#8b5cf6';
+            circuitCtx.lineWidth = 3;
+            // 线圈
+            circuitCtx.beginPath();
+            circuitCtx.arc(relaySymbolX - 30, relaySymbolY, 20, 0, Math.PI * 2);
+            circuitCtx.stroke();
+            
+            // 触点
+            circuitCtx.strokeStyle = params.armaturePosition > 0.8 ? '#22c55e' : '#6b7280';
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(relaySymbolX + 10, relaySymbolY - 15);
+            circuitCtx.lineTo(relaySymbolX + 10, relaySymbolY + 15);
+            circuitCtx.stroke();
+            
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(relaySymbolX + 30, relaySymbolY - 15);
+            circuitCtx.lineTo(relaySymbolX + 30, relaySymbolY + 5);
+            circuitCtx.lineTo(relaySymbolX + 10, relaySymbolY + 15);
+            circuitCtx.stroke();
+            
+            // 绘制电流流动动画
+            if (isOn) {
+                drawCurrentFlow(80, centerY - 100, 145, centerY - 120, '#22c55e');
+                drawCurrentFlow(145, centerY - 120, 145, centerY, '#22c55e');
+                drawCurrentFlow(145, centerY, 130, centerY, '#22c55e');
+                drawCurrentFlow(175, centerY, 190, centerY, '#22c55e');
+                drawCurrentFlow(175, centerY + 100, 80, centerY + 100, '#22c55e');
+            }
+            
+            if (loadOn) {
+                drawCurrentFlow(w - 80, centerY - 100, w - 110, centerY - 100, '#22c55e');
+                drawCurrentFlow(w - 110, centerY - 100, w - 110, centerY, '#22c55e');
+                drawCurrentFlow(w - 50, centerY, w - 50, centerY + 100, '#22c55e');
+                drawCurrentFlow(w - 50, centerY + 100, w - 80, centerY + 100, '#22c55e');
+            }
+            
+            // 绘制分隔线
+            circuitCtx.strokeStyle = 'rgba(139,92,246,0.3)';
+            circuitCtx.lineWidth = 2;
+            circuitCtx.setLineDash([5, 5]);
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(w / 2, 50);
+            circuitCtx.lineTo(w / 2, h - 50);
+            circuitCtx.stroke();
+            circuitCtx.setLineDash([]);
+            
+            // 标签
+            circuitCtx.fillStyle = '#8b5cf6';
+            circuitCtx.font = 'bold 14px Arial';
+            circuitCtx.fillText('控制电路（低压）', 100, 50);
+            circuitCtx.fillText('负载电路（高压）', w - 100, 50);
+        }
+        
+        function drawCurrentFlow(x1, y1, x2, y2, color) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const steps = Math.floor(dist / 20);
+            
+            circuitCtx.fillStyle = color;
+            
+            for (let i = 0; i < 3; i++) {
+                const t = ((params.time * 0.5 + i * 0.33) % 1);
+                const x = x1 + dx * t;
+                const y = y1 + dy * t;
+                
+                circuitCtx.beginPath();
+                circuitCtx.arc(x, y, 4, 0, Math.PI * 2);
+                circuitCtx.fill();
+            }
+        }
+        
+        function animate() {
+            params.time += 0.016;
+            
+            if (params.isOn) {
+                const coilResistance = 120;
+                const coilCurrent = params.voltage / coilResistance;
+                const electromagneticForce = Math.pow(params.turns * coilCurrent * 0.01, 2);
+                const springForce = params.springK * 10 * (1 - params.armaturePosition);
+                
+                if (electromagneticForce > springForce) {
+                    params.armaturePosition += 0.08;
+                    params.armaturePosition = Math.min(params.armaturePosition, 1);
+                }
+            } else {
+                params.armaturePosition -= 0.08;
+                params.armaturePosition = Math.max(params.armaturePosition, 0);
+            }
+            
+            drawRelayExplodedView();
+            drawCircuitDiagram();
+        }
+        
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+        const animationInterval = setInterval(animate, 16);
+        
+        window.addEventListener('beforeunload', () => {
+            stopAutoMode();
+            if (animationInterval) clearInterval(animationInterval);
+        });
+    </script>
+</body>
+</html>

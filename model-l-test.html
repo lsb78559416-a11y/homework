@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试页面</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            border: 2px solid #333;
+            background: #000;
+            display: block;
+            margin: 20px 0;
+        }
+        .controls {
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #4f46e5;
+        }
+    </style>
+</head>
+<body>
+    <h1>电磁能量可视化 - 简单测试版</h1>
+    
+    <canvas id="testCanvas" width="800" height="400"></canvas>
+    
+    <div class="controls">
+        <button onclick="toggleElectric()">切换电场</button>
+        <button onclick="toggleMagnetic()">切换磁场</button>
+        <button onclick="togglePoynting()">切换能流</button>
+        <button onclick="resetSim()">重置</button>
+    </div>
+    
+    <div id="stats">
+        <p>电场能密度: <span id="uE">0</span></p>
+        <p>磁场能密度: <span id="uB">0</span></p>
+        <p>坡印廷矢量: <span id="S">0</span></p>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('testCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        const ε₀ = 8.854e-12;
+        const μ₀ = 4 * Math.PI * 1e-7;
+        const c = 3e8;
+        
+        let params = {
+            E: 5e6,
+            B: 5e-3,
+            time: 0,
+            showE: true,
+            showB: true,
+            showS: true
+        };
+        
+        let arrows = [];
+        for (let i = 0; i < 10; i++) {
+            for (let j = 0; j < 5; j++) {
+                arrows.push({
+                    x: 80 + i * 70,
+                    y: 60 + j * 70,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+        
+        function draw() {
+            const w = canvas.width;
+            const h = canvas.height;
+            
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, w, h);
+            
+            ctx.strokeStyle = '#222';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 40) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+                ctx.stroke();
+            }
+            for (let y = 0; y < h; y += 40) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+            
+            const omega = 2 * Math.PI * 5e14;
+            const k = 2 * Math.PI / 500e-9;
+            
+            for (let a of arrows) {
+                const Ex = params.showE ? params.E * Math.sin(k * a.x - omega * params.time) : 0;
+                const By = params.showB ? params.B * Math.cos(k * a.x - omega * params.time) : 0;
+                const Sx = params.showS ? (Ex * By) / μ₀ : 0;
+                
+                if (params.showS && Math.abs(Sx) > 1e-5) {
+                    const maxS = params.E * params.B / μ₀;
+                    const len = 20 + (Math.abs(Sx) / maxS) * 30;
+                    const dir = Sx > 0 ? 1 : -1;
+                    
+                    ctx.strokeStyle = '#a855f7';
+                    ctx.lineWidth = 2 + (Math.abs(Sx) / maxS) * 2;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#a855f7';
+                    ctx.beginPath();
+                    ctx.moveTo(a.x - dir * len/2, a.y);
+                    ctx.lineTo(a.x + dir * len/2, a.y);
+                    ctx.stroke();
+                    
+                    const head = 6;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x + dir * len/2, a.y);
+                    ctx.lineTo(a.x + dir * len/2 - head, a.y - 4);
+                    ctx.moveTo(a.x + dir * len/2, a.y);
+                    ctx.lineTo(a.x + dir * len/2 - head, a.y + 4);
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                }
+                
+                if (params.showE && Math.abs(Ex) > params.E * 0.3) {
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = '#f59e0b';
+                    ctx.beginPath();
+                    ctx.arc(a.x, a.y - 15, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+                
+                if (params.showB && Math.abs(By) > params.B * 0.3) {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(a.x, a.y + 15, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            }
+            
+            const uE = 0.5 * ε₀ * params.E * params.E;
+            const uB = params.B * params.B / (2 * μ₀);
+            const S = params.E * params.B / μ₀;
+            
+            document.getElementById('uE').textContent = uE.toExponential(2) + ' J/m³';
+            document.getElementById('uB').textContent = uB.toExponential(2) + ' J/m³';
+            document.getElementById('S').textContent = S.toFixed(2) + ' W/m²';
+            
+            ctx.fillStyle = '#666';
+            ctx.font = '12px Arial';
+            ctx.fillText('E = 橙色点, B = 蓝色点, S = 紫色箭头', 10, h - 10);
+        }
+        
+        function animate() {
+            params.time += 0.02;
+            draw();
+            setTimeout(() => requestAnimationFrame(animate), 33);
+        }
+        
+        function toggleElectric() { params.showE = !params.showE; }
+        function toggleMagnetic() { params.showB = !params.showB; }
+        function togglePoynting() { params.showS = !params.showS; }
+        function resetSim() {
+            params.E = 5e6;
+            params.B = 5e-3;
+            params.time = 0;
+            params.showE = true;
+            params.showB = true;
+            params.showS = true;
+        }
+        
+        animate();
+    </script>
+</body>
+</html>

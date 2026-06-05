@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>磁偶极子场 - 电磁学虚拟实验室 | USTC Physics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #22d3ee;
+            --secondary-color: #3b82f6;
+            --accent-color: #a855f7;
+            --success-color: #22c55e;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.9);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: rgba(34, 211, 238, 0.2);
+            --magnetic-color: #2563eb;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 30px;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 200;
+            backdrop-filter: blur(15px);
+        }
+
+        .header-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .back-btn {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            color: var(--accent-color);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(168, 85, 247, 0.2);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+        }
+
+        .main-content {
+            display: flex;
+            gap: 25px;
+            padding: 90px 25px 25px;
+            max-width: 1900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .canvas-section {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .canvas-wrapper {
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        canvas {
+            width: 100%;
+            max-width: 900px;
+            height: 500px;
+            display: block;
+            border-radius: 12px;
+            background: #0a0f1a;
+            cursor: crosshair;
+        }
+
+        .info-panel {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 18px;
+            border-radius: 14px;
+            font-size: 13px;
+        }
+
+        .info-panel-title {
+            font-weight: 600;
+            margin-bottom: 14px;
+            font-size: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-panel-accent .info-panel-title { color: var(--accent-color); }
+        .info-panel-primary .info-panel-title { color: var(--primary-color); }
+        .info-panel-success .info-panel-title { color: var(--success-color); }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .info-row:last-child { border-bottom: none; }
+
+        .info-label { color: var(--text-secondary); font-size: 12px; }
+        .info-value { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+        .info-value.accent { color: var(--accent-color); }
+        .info-value.warning { color: var(--warning-color); }
+        .info-value.success { color: var(--success-color); }
+        .info-value.primary { color: var(--primary-color); }
+
+        .control-panel {
+            width: 400px;
+            padding: 22px;
+            border-radius: 16px;
+            position: sticky;
+            top: 115px;
+            height: fit-content;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-height: calc(100vh - 140px);
+            overflow-y: auto;
+        }
+
+        .control-panel::-webkit-scrollbar { width: 6px; }
+        .control-panel::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 3px; }
+        .control-panel::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.3); border-radius: 3px; }
+
+        .panel-title {
+            color: var(--accent-color);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            letter-spacing: 1px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .control-group { margin-bottom: 18px; }
+        .control-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 7px;
+            background: rgba(168, 85, 247, 0.2);
+            border-radius: 4px;
+            outline: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.6);
+            transition: all 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.8);
+        }
+
+        .value-display {
+            float: right;
+            font-weight: 600;
+            color: var(--accent-color);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .toggle-group label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 0;
+            flex: 1;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        .view-toggle-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .view-btn {
+            padding: 10px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .view-btn.active {
+            background: rgba(168, 85, 247, 0.2);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(59, 130, 246, 0.2);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger-color);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .formula-panel {
+            margin-top: 20px;
+            padding: 18px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+        }
+
+        .formula-title {
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .formula-item {
+            margin-bottom: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+        }
+
+        .formula {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-color);
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .formula-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .legend-dot {
+            width: 24px;
+            height: 4px;
+            border-radius: 2px;
+        }
+
+        .legend-current { background: #2563eb; box-shadow: 0 0 8px #2563eb; }
+        .legend-field { background: #22d3ee; }
+        .legend-dipole { background: #a855f7; }
+        .legend-probe { background: #22c55e; }
+        .legend-compass { background: #f59e0b; }
+
+        @media (max-width: 1400px) {
+            .main-content { flex-direction: column; }
+            .control-panel { width: 100%; position: static; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">← 返回实验室</a>
+        <h1 class="header-title">🧲 磁偶极子场</h1>
+        <div style="width: 150px;"></div>
+    </div>
+
+    <div class="main-content">
+        <div class="canvas-section">
+            <div class="canvas-wrapper">
+                <canvas id="mainCanvas" width="900" height="500"></canvas>
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-dot legend-current"></div><span>电流环</span></div>
+                    <div class="legend-item"><div class="legend-dot legend-field"></div><span>磁感线</span></div>
+                    <div class="legend-item"><div class="legend-dot legend-dipole"></div><span>磁偶极矩</span></div>
+                    <div class="legend-item"><div class="legend-dot legend-probe"></div><span>探针</span></div>
+                    <div class="legend-item"><div class="legend-dot legend-compass"></div><span>小磁针</span></div>
+                </div>
+            </div>
+
+            <div class="info-panel info-panel-accent">
+                <div class="info-panel-title">📊 磁偶极子参数</div>
+                <div class="info-row"><span class="info-label">电流 I</span><span class="info-value" id="currentDisplay">1.00 A</span></div>
+                <div class="info-row"><span class="info-label">环半径 a</span><span class="info-value" id="radiusDisplay">10 cm</span></div>
+                <div class="info-row"><span class="info-label">面积 A</span><span class="info-value" id="areaDisplay">314.16 cm²</span></div>
+                <div class="info-row"><span class="info-label">磁偶极矩 m</span><span class="info-value accent" id="momentDisplay">0.31 A·m²</span></div>
+                <div class="info-row"><span class="info-label">取向角 θ</span><span class="info-value primary" id="angleDisplay">0°</span></div>
+            </div>
+
+            <div class="info-panel info-panel-primary">
+                <div class="info-panel-title">📍 探针测量</div>
+                <div class="info-row"><span class="info-label">B场大小</span><span class="info-value success" id="fieldDisplay">0.00 T</span></div>
+                <div class="info-row"><span class="info-label">Bx</span><span class="info-value" id="bxDisplay">0.00 T</span></div>
+                <div class="info-row"><span class="info-label">By</span><span class="info-value" id="byDisplay">0.00 T</span></div>
+                <div class="info-row"><span class="info-label">Bz</span><span class="info-value" id="bzDisplay">0.00 T</span></div>
+            </div>
+
+            <div class="info-panel info-panel-success" id="externalFieldPanel" style="display: none;">
+                <div class="info-panel-title">⚡ 外磁场作用</div>
+                <div class="info-row"><span class="info-label">外场 B₀</span><span class="info-value" id="extFieldDisplay">0.00 T</span></div>
+                <div class="info-row"><span class="info-label">力矩 τ = m × B</span><span class="info-value warning" id="torqueDisplay">0.00 N·m</span></div>
+                <div class="info-row"><span class="info-label">势能 U = -m·B</span><span class="info-value accent" id="energyDisplay">0.00 J</span></div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="panel-title">🎯 显示模式</div>
+            <div class="view-toggle-group">
+                <button class="view-btn active" onclick="setViewMode('currentLoop')">电流环</button>
+                <button class="view-btn" onclick="setViewMode('magneticPoles')">等效磁荷</button>
+            </div>
+
+            <div class="panel-title">⚙️ 电流环参数</div>
+            
+            <div class="control-group">
+                <label>电流 I <span class="value-display" id="currentValue">1.00</span> A</label>
+                <input type="range" id="current" min="0.1" max="5" step="0.1" value="1">
+            </div>
+
+            <div class="control-group">
+                <label>环半径 a <span class="value-display" id="radiusValue">10</span> cm</label>
+                <input type="range" id="radius" min="5" max="30" step="1" value="10">
+            </div>
+
+            <div class="control-group">
+                <label>取向角 θ <span class="value-display" id="angleValue">0</span> °</label>
+                <input type="range" id="angle" min="0" max="180" step="5" value="0">
+            </div>
+
+            <div class="toggle-group">
+                <input type="checkbox" id="reverseCurrent">
+                <label>电流反向</label>
+            </div>
+
+            <div class="panel-title">🌐 外磁场设置</div>
+            <div class="control-group">
+                <label>外场 B₀ <span class="value-display" id="extFieldValue">0.5</span> T</label>
+                <input type="range" id="extField" min="0" max="2" step="0.1" value="0.5">
+            </div>
+
+            <div class="control-group">
+                <label>外场方向 <span class="value-display" id="extFieldAngleValue">0</span> °</label>
+                <input type="range" id="extFieldAngle" min="0" max="360" step="15" value="0">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="toggleRotation()">▶ 释放偶极子</button>
+                <button class="btn btn-secondary" onclick="resetRotation()">⏹ 停止</button>
+            </div>
+
+            <div class="panel-title">🎨 可视化选项</div>
+            
+            <div class="toggle-group">
+                <input type="checkbox" id="showFieldLines" checked>
+                <label>显示磁感线</label>
+            </div>
+            <div class="toggle-group">
+                <input type="checkbox" id="showEquipotentials">
+                <label>显示等磁势面</label>
+            </div>
+            <div class="toggle-group">
+                <input type="checkbox" id="showDipoleVector" checked>
+                <label>显示磁偶极矩</label>
+            </div>
+            <div class="toggle-group">
+                <input type="checkbox" id="showCompass">
+                <label>显示小磁针</label>
+            </div>
+
+            <div class="panel-title">🧲 预设场景</div>
+            <div class="btn-group" style="flex-direction: column;">
+                <button class="btn btn-secondary" style="margin-bottom: 10px;" onclick="loadPreset('isolated')">孤立电流环</button>
+                <button class="btn btn-secondary" style="margin-bottom: 10px;" onclick="loadPreset('compass')">小磁针阵列</button>
+                <button class="btn btn-secondary" style="margin-bottom: 10px;" onclick="loadPreset('interaction')">双环相互作用</button>
+                <button class="btn btn-secondary" onclick="loadPreset('external')">外场中的磁偶极子</button>
+            </div>
+
+            <div class="formula-panel">
+                <div class="formula-title">📐 核心公式</div>
+                <div class="formula-item">
+                    <div class="formula">m = I · A · n</div>
+                    <div class="formula-desc">磁偶极矩定义</div>
+                </div>
+                <div class="formula-item">
+                    <div class="formula">B ∝ 1/r³ (远场)</div>
+                    <div class="formula-desc">偶极场衰减规律</div>
+                </div>
+                <div class="formula-item">
+                    <div class="formula">τ = m × B</div>
+                    <div class="formula-desc">外场中的力矩</div>
+                </div>
+                <div class="formula-item">
+                    <div class="formula">U = -m · B</div>
+                    <div class="formula-desc">磁偶极子势能</div>
+                </div>
+            </div>
+
+            <button class="btn btn-danger" style="width: 100%; margin-top: 20px;" onclick="resetSimulation()">↻ 重置仿真</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const mu0 = 4 * Math.PI * 1e-7;
+
+        let params = {
+            viewMode: 'currentLoop',
+            current: 1,
+            radius: 10,
+            angle: 0,
+            reverseCurrent: false,
+            extField: 0.5,
+            extFieldAngle: 0,
+            showFieldLines: true,
+            showEquipotentials: false,
+            showDipoleVector: true,
+            showCompass: false,
+            isRotating: false,
+            rotationAngle: 0,
+            rotationVelocity: 0,
+            time: 0
+        };
+
+        let state = {
+            probe: { x: 0, y: 0, active: false },
+            compasses: [],
+            hasSecondLoop: false,
+            secondLoopCurrent: 1,
+            secondLoopOffset: 80
+        };
+
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+
+        function calculateMagneticMoment() {
+            const area = Math.PI * Math.pow(params.radius * 0.01, 2);
+            const current = params.reverseCurrent ? -params.current : params.current;
+            return current * area;
+        }
+
+        function calculateField(x, y) {
+            const loopX = centerX;
+            const loopY = centerY;
+            const dx = x - loopX;
+            const dy = y - loopY;
+            const r = Math.sqrt(dx * dx + dy * dy);
+            const a = params.radius;
+            
+            if (r < 1) return { Bx: 0, By: 0 };
+
+            const m = calculateMagneticMoment();
+            const theta = Math.atan2(dy, dx);
+            
+            const B_r = (mu0 * m * Math.cos(theta)) / (2 * Math.PI * Math.pow(r * 0.01, 3));
+            const B_theta = (mu0 * m * Math.sin(theta)) / (4 * Math.PI * Math.pow(r * 0.01, 3));
+            
+            const Bx = B_r * Math.cos(theta) - B_theta * Math.sin(theta);
+            const By = B_r * Math.sin(theta) + B_theta * Math.cos(theta);
+
+            if (params.extField > 0) {
+                const extRad = params.extFieldAngle * Math.PI / 180;
+                return {
+                    Bx: Bx + params.extField * Math.cos(extRad),
+                    By: By + params.extField * Math.sin(extRad)
+                };
+            }
+            
+            return { Bx, By };
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.03)';
+            ctx.lineWidth = 1;
+            const gridSize = 50;
+
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function drawBackgroundEffects() {
+            const pulseIntensity = (Math.sin(params.time * 0.02) + 1) * 0.5;
+            
+            const centerGlow = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 200);
+            centerGlow.addColorStop(0, `rgba(168, 85, 247, ${0.1 * pulseIntensity})`);
+            centerGlow.addColorStop(0.5, `rgba(59, 130, 246, ${0.05 * pulseIntensity})`);
+            centerGlow.addColorStop(1, 'transparent');
+            ctx.fillStyle = centerGlow;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < 5; i++) {
+                const ringRadius = 100 + i * 50 + (params.time * 0.5) % 10;
+                const alpha = (1 - i * 0.15) * 0.03;
+                
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, ringRadius, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(34, 211, 238, ${alpha})`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+        function drawCurrentLoop() {
+            const a = params.radius * 2;
+            const angleRad = params.rotationAngle * Math.PI / 180;
+            
+            const gradient = ctx.createRadialGradient(centerX, centerY, a * 0.5, centerX, centerY, a * 1.5);
+            gradient.addColorStop(0, 'rgba(37, 99, 235, 0.3)');
+            gradient.addColorStop(1, 'rgba(37, 99, 235, 0)');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, a * 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = '#3b82f6';
+            ctx.shadowBlur = 15;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, a, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            const numParticles = 20;
+            const dir = params.reverseCurrent ? -1 : 1;
+            
+            for (let i = 0; i < numParticles; i++) {
+                const particleAngle = (i / numParticles) * 2 * Math.PI + params.time * 0.1 * dir;
+                const px = centerX + a * Math.cos(particleAngle);
+                const py = centerY + a * Math.sin(particleAngle);
+                
+                const particleGradient = ctx.createRadialGradient(px, py, 0, px, py, 6);
+                particleGradient.addColorStop(0, '#22d3ee');
+                particleGradient.addColorStop(0.5, '#06b6d4');
+                particleGradient.addColorStop(1, 'transparent');
+                
+                ctx.beginPath();
+                ctx.arc(px, py, 6, 0, Math.PI * 2);
+                ctx.fillStyle = particleGradient;
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(px, py, 3, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+            }
+
+            const arrowAngle = angleRad;
+            const arrowX = centerX + (a - 8) * Math.cos(arrowAngle);
+            const arrowY = centerY + (a - 8) * Math.sin(arrowAngle);
+            
+            ctx.shadowColor = '#22d3ee';
+            ctx.shadowBlur = 10;
+            drawArrow(ctx, arrowX - 15 * Math.sin(arrowAngle), arrowY + 15 * Math.cos(arrowAngle),
+                      arrowX + 15 * Math.sin(arrowAngle), arrowY - 15 * Math.cos(arrowAngle), '#22d3ee', 8);
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('I', centerX - a - 20, centerY);
+        }
+
+        function drawMagneticPoles() {
+            const m = calculateMagneticMoment();
+            const dir = m >= 0 ? 1 : -1;
+            const poleDist = 30;
+
+            const northX = centerX;
+            const northY = centerY - poleDist * dir;
+            const southX = centerX;
+            const southY = centerY + poleDist * dir;
+
+            ctx.beginPath();
+            ctx.arc(northX, northY, 18, 0, Math.PI * 2);
+            const northGrad = ctx.createRadialGradient(northX-5, northY-5, 0, northX, northY, 18);
+            northGrad.addColorStop(0, '#ef4444');
+            northGrad.addColorStop(1, '#dc2626');
+            ctx.fillStyle = northGrad;
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('N', northX, northY);
+
+            ctx.beginPath();
+            ctx.arc(southX, southY, 18, 0, Math.PI * 2);
+            const southGrad = ctx.createRadialGradient(southX-5, southY-5, 0, southX, southY, 18);
+            southGrad.addColorStop(0, '#3b82f6');
+            southGrad.addColorStop(1, '#2563eb');
+            ctx.fillStyle = southGrad;
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('S', southX, southY);
+        }
+
+        function drawFieldLines() {
+            if (!params.showFieldLines) return;
+
+            const numLines = 32;
+            
+            for (let i = 0; i < numLines; i++) {
+                const angle = (i / numLines) * 2 * Math.PI;
+                const startR = params.radius * 2 + 5;
+                const x = centerX + startR * Math.cos(angle);
+                const y = centerY + startR * Math.sin(angle);
+                drawFieldLine(x, y, 1);
+            }
+        }
+
+        function drawFieldLine(startX, startY, direction) {
+            const step = 4;
+            const maxSteps = 150;
+            let x = startX;
+            let y = startY;
+
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            
+            const gradient = ctx.createLinearGradient(startX, startY, canvas.width/2, canvas.height/2);
+            gradient.addColorStop(0, 'rgba(34, 211, 238, 0.2)');
+            gradient.addColorStop(0.5, 'rgba(34, 211, 238, 0.8)');
+            gradient.addColorStop(1, 'rgba(34, 211, 238, 0.4)');
+            
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = 2.5;
+            ctx.shadowColor = '#22d3ee';
+            ctx.shadowBlur = 5;
+
+            for (let i = 0; i < maxSteps; i++) {
+                const field = calculateField(x, y);
+                const B = Math.sqrt(field.Bx * field.Bx + field.By * field.By);
+                
+                if (B < 1e-10) break;
+
+                x += direction * field.Bx / B * step;
+                y += direction * field.By / B * step;
+
+                if (x < 20 || x > canvas.width - 20 || y < 20 || y > canvas.height - 20) break;
+
+                const dist = Math.sqrt((x - centerX) * (x - centerX) + (y - centerY) * (y - centerY));
+                if (dist < params.radius * 2 - 5) break;
+
+                ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            const flowSpeed = 0.05;
+            const flowPos = ((params.time * flowSpeed) % 1);
+            
+            let px = startX;
+            let py = startY;
+            let accumulatedDist = 0;
+            let targetDist = flowPos * 300;
+            
+            for (let i = 0; i < maxSteps; i++) {
+                const field = calculateField(px, py);
+                const B = Math.sqrt(field.Bx * field.Bx + field.By * field.By);
+                
+                if (B < 1e-10) break;
+
+                const dx = direction * field.Bx / B * step;
+                const dy = direction * field.By / B * step;
+                accumulatedDist += Math.sqrt(dx * dx + dy * dy);
+                
+                px += dx;
+                py += dy;
+
+                if (accumulatedDist >= targetDist) {
+                    const flowGradient = ctx.createRadialGradient(px, py, 0, px, py, 4);
+                    flowGradient.addColorStop(0, '#ffffff');
+                    flowGradient.addColorStop(0.5, '#22d3ee');
+                    flowGradient.addColorStop(1, 'transparent');
+                    
+                    ctx.beginPath();
+                    ctx.arc(px, py, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = flowGradient;
+                    ctx.fill();
+                    break;
+                }
+
+                if (px < 20 || px > canvas.width - 20 || py < 20 || py > canvas.height - 20) break;
+            }
+        }
+
+        function drawDipoleVector() {
+            if (!params.showDipoleVector) return;
+
+            const m = calculateMagneticMoment();
+            const len = 60;
+            const angleRad = params.rotationAngle * Math.PI / 180;
+            const dir = m >= 0 ? 1 : -1;
+
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(168, 85, 247, 0.6)';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 4]);
+            ctx.moveTo(centerX - len * Math.cos(angleRad) * dir, centerY - len * Math.sin(angleRad) * dir);
+            ctx.lineTo(centerX + len * Math.cos(angleRad) * dir, centerY + len * Math.sin(angleRad) * dir);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            drawArrow(ctx,
+                centerX, centerY,
+                centerX + len * Math.cos(angleRad) * dir,
+                centerY + len * Math.sin(angleRad) * dir,
+                '#a855f7', 12
+            );
+
+            ctx.fillStyle = '#a855f7';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('m',
+                centerX + len * Math.cos(angleRad) * dir + 15,
+                centerY + len * Math.sin(angleRad) * dir + 5
+            );
+        }
+
+        function drawArrow(ctx, x1, y1, x2, y2, color, headLen) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.sqrt(dx * dx + dy * dy);
+            if (len < 3) return;
+
+            const nx = dx / len;
+            const ny = dy / len;
+
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 3;
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * nx - headLen * ny * 0.5, y2 - headLen * ny + headLen * nx * 0.5);
+            ctx.lineTo(x2 - headLen * nx + headLen * ny * 0.5, y2 - headLen * ny - headLen * nx * 0.5);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawCompasses() {
+            if (!params.showCompass) return;
+
+            if (state.compasses.length === 0) {
+                initCompasses();
+            }
+
+            for (const compass of state.compasses) {
+                const field = calculateField(compass.x, compass.y);
+                const angle = Math.atan2(field.By, field.Bx);
+
+                ctx.beginPath();
+                ctx.arc(compass.x, compass.y, 8, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+                ctx.fill();
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(compass.x - 6 * Math.cos(angle), compass.y - 6 * Math.sin(angle));
+                ctx.lineTo(compass.x + 6 * Math.cos(angle), compass.y + 6 * Math.sin(angle));
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(compass.x + 6 * Math.cos(angle), compass.y + 6 * Math.sin(angle));
+                ctx.lineTo(compass.x + 4 * Math.cos(angle) - 3 * Math.sin(angle), compass.y + 4 * Math.sin(angle) + 3 * Math.cos(angle));
+                ctx.lineTo(compass.x + 4 * Math.cos(angle) + 3 * Math.sin(angle), compass.y + 4 * Math.sin(angle) - 3 * Math.cos(angle));
+                ctx.closePath();
+                ctx.fillStyle = '#f59e0b';
+                ctx.fill();
+            }
+        }
+
+        function initCompasses() {
+            state.compasses = [];
+            for (let dx = -2; dx <= 2; dx++) {
+                for (let dy = -2; dy <= 2; dy++) {
+                    if (dx === 0 && dy === 0) continue;
+                    state.compasses.push({
+                        x: centerX + dx * 100,
+                        y: centerY + dy * 100
+                    });
+                }
+            }
+        }
+
+        function drawSecondLoop() {
+            if (!state.hasSecondLoop) return;
+
+            const offsetX = centerX + state.secondLoopOffset;
+            const a = params.radius * 2;
+            
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 4;
+            
+            ctx.beginPath();
+            ctx.arc(offsetX, centerY, a, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#22c55e';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('I₂', offsetX - a - 15, centerY);
+        }
+
+        function drawProbe() {
+            if (!state.probe.active) return;
+
+            ctx.beginPath();
+            ctx.arc(state.probe.x, state.probe.y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.3)';
+            ctx.fill();
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            const field = calculateField(state.probe.x, state.probe.y);
+            const B = Math.sqrt(field.Bx * field.Bx + field.By * field.By);
+            
+            if (B > 1e-10) {
+                const arrowLen = Math.min(B * 100, 30);
+                drawArrow(ctx,
+                    state.probe.x, state.probe.y,
+                    state.probe.x + field.Bx / B * arrowLen,
+                    state.probe.y + field.By / B * arrowLen,
+                    '#22c55e', 8
+                );
+            }
+
+            updateProbeInfo(field);
+        }
+
+        function updateProbeInfo(field) {
+            const B = Math.sqrt(field.Bx * field.Bx + field.By * field.By);
+            document.getElementById('fieldDisplay').textContent = B.toExponential(2) + ' T';
+            document.getElementById('bxDisplay').textContent = field.Bx.toExponential(2) + ' T';
+            document.getElementById('byDisplay').textContent = field.By.toExponential(2) + ' T';
+            document.getElementById('bzDisplay').textContent = '0.00 T';
+        }
+
+        function updateDisplays() {
+            const m = calculateMagneticMoment();
+            const area = Math.PI * Math.pow(params.radius, 2);
+            
+            document.getElementById('currentDisplay').textContent = params.current.toFixed(2) + ' A';
+            document.getElementById('radiusDisplay').textContent = params.radius + ' cm';
+            document.getElementById('areaDisplay').textContent = area.toFixed(2) + ' cm²';
+            document.getElementById('momentDisplay').textContent = Math.abs(m).toFixed(4) + ' A·m²';
+            document.getElementById('angleDisplay').textContent = params.rotationAngle.toFixed(1) + '°';
+
+            if (params.extField > 0) {
+                document.getElementById('externalFieldPanel').style.display = 'block';
+                document.getElementById('extFieldDisplay').textContent = params.extField.toFixed(2) + ' T';
+                
+                const torque = m * params.extField * Math.sin((params.rotationAngle - params.extFieldAngle) * Math.PI / 180);
+                document.getElementById('torqueDisplay').textContent = torque.toExponential(2) + ' N·m';
+                
+                const energy = -m * params.extField * Math.cos((params.rotationAngle - params.extFieldAngle) * Math.PI / 180);
+                document.getElementById('energyDisplay').textContent = energy.toExponential(2) + ' J';
+            } else {
+                document.getElementById('externalFieldPanel').style.display = 'none';
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = '#0a0f1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawGrid();
+            drawBackgroundEffects();
+            drawFieldLines();
+            
+            if (params.viewMode === 'currentLoop') {
+                drawCurrentLoop();
+                if (state.hasSecondLoop) {
+                    drawSecondLoop();
+                }
+            } else {
+                drawMagneticPoles();
+            }
+            
+            drawDipoleVector();
+            drawCompasses();
+            drawProbe();
+            updateDisplays();
+        }
+
+        function animate() {
+            params.time += 1;
+            
+            if (params.isRotating) {
+                const m = calculateMagneticMoment();
+                const torque = m * params.extField * Math.sin((params.rotationAngle - params.extFieldAngle) * Math.PI / 180);
+                params.rotationVelocity += torque * 0.1;
+                params.rotationVelocity *= 0.95;
+                params.rotationAngle += params.rotationVelocity;
+            }
+            draw();
+            requestAnimationFrame(animate);
+        }
+
+        function setViewMode(mode) {
+            params.viewMode = mode;
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function toggleRotation() {
+            params.isRotating = !params.isRotating;
+            const btn = document.querySelector('.btn-primary');
+            btn.textContent = params.isRotating ? '⏸ 暂停' : '▶ 释放偶极子';
+        }
+
+        function resetRotation() {
+            params.isRotating = false;
+            params.rotationVelocity = 0;
+            params.rotationAngle = params.angle;
+            const btn = document.querySelector('.btn-primary');
+            btn.textContent = '▶ 释放偶极子';
+        }
+
+        function loadPreset(preset) {
+            switch (preset) {
+                case 'isolated':
+                    params.viewMode = 'currentLoop';
+                    params.showFieldLines = true;
+                    params.showCompass = false;
+                    state.hasSecondLoop = false;
+                    params.extField = 0;
+                    break;
+                case 'compass':
+                    params.viewMode = 'currentLoop';
+                    params.showFieldLines = true;
+                    params.showCompass = true;
+                    state.hasSecondLoop = false;
+                    params.extField = 0;
+                    initCompasses();
+                    break;
+                case 'interaction':
+                    params.viewMode = 'currentLoop';
+                    params.showFieldLines = true;
+                    params.showCompass = false;
+                    state.hasSecondLoop = true;
+                    params.extField = 0;
+                    break;
+                case 'external':
+                    params.viewMode = 'currentLoop';
+                    params.showFieldLines = true;
+                    params.showCompass = false;
+                    state.hasSecondLoop = false;
+                    params.extField = 0.5;
+                    params.rotationAngle = 90;
+                    document.getElementById('extField').value = 0.5;
+                    document.getElementById('extFieldValue').textContent = '0.5';
+                    break;
+            }
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.view-btn[onclick="setViewMode('${params.viewMode}')"]`).classList.add('active');
+        }
+
+        function resetSimulation() {
+            params = {
+                viewMode: 'currentLoop',
+                current: 1,
+                radius: 10,
+                angle: 0,
+                reverseCurrent: false,
+                extField: 0.5,
+                extFieldAngle: 0,
+                showFieldLines: true,
+                showEquipotentials: false,
+                showDipoleVector: true,
+                showCompass: false,
+                isRotating: false,
+                rotationAngle: 0,
+                rotationVelocity: 0
+            };
+            state = {
+                probe: { x: 0, y: 0, active: false },
+                compasses: [],
+                hasSecondLoop: false,
+                secondLoopCurrent: 1,
+                secondLoopOffset: 80
+            };
+            
+            document.getElementById('current').value = 1;
+            document.getElementById('currentValue').textContent = '1.00';
+            document.getElementById('radius').value = 10;
+            document.getElementById('radiusValue').textContent = '10';
+            document.getElementById('angle').value = 0;
+            document.getElementById('angleValue').textContent = '0';
+            document.getElementById('reverseCurrent').checked = false;
+            document.getElementById('extField').value = 0.5;
+            document.getElementById('extFieldValue').textContent = '0.5';
+            document.getElementById('extFieldAngle').value = 0;
+            document.getElementById('extFieldAngleValue').textContent = '0';
+            document.getElementById('showFieldLines').checked = true;
+            document.getElementById('showEquipotentials').checked = false;
+            document.getElementById('showDipoleVector').checked = true;
+            document.getElementById('showCompass').checked = false;
+            
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.view-btn[onclick="setViewMode(\'currentLoop\')"]').classList.add('active');
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            state.probe.x = e.clientX - rect.left;
+            state.probe.y = e.clientY - rect.top;
+            state.probe.active = true;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            state.probe.active = false;
+            updateProbeInfo({ Bx: 0, By: 0 });
+        });
+
+        document.getElementById('current').addEventListener('input', (e) => {
+            params.current = parseFloat(e.target.value);
+            document.getElementById('currentValue').textContent = params.current.toFixed(2);
+        });
+
+        document.getElementById('radius').addEventListener('input', (e) => {
+            params.radius = parseInt(e.target.value);
+            document.getElementById('radiusValue').textContent = params.radius;
+        });
+
+        document.getElementById('angle').addEventListener('input', (e) => {
+            params.angle = parseInt(e.target.value);
+            params.rotationAngle = params.angle;
+            document.getElementById('angleValue').textContent = params.angle;
+        });
+
+        document.getElementById('reverseCurrent').addEventListener('change', (e) => {
+            params.reverseCurrent = e.target.checked;
+        });
+
+        document.getElementById('extField').addEventListener('input', (e) => {
+            params.extField = parseFloat(e.target.value);
+            document.getElementById('extFieldValue').textContent = params.extField.toFixed(1);
+        });
+
+        document.getElementById('extFieldAngle').addEventListener('input', (e) => {
+            params.extFieldAngle = parseInt(e.target.value);
+            document.getElementById('extFieldAngleValue').textContent = params.extFieldAngle;
+        });
+
+        document.getElementById('showFieldLines').addEventListener('change', (e) => {
+            params.showFieldLines = e.target.checked;
+        });
+
+        document.getElementById('showEquipotentials').addEventListener('change', (e) => {
+            params.showEquipotentials = e.target.checked;
+        });
+
+        document.getElementById('showDipoleVector').addEventListener('change', (e) => {
+            params.showDipoleVector = e.target.checked;
+        });
+
+        document.getElementById('showCompass').addEventListener('change', (e) => {
+            params.showCompass = e.target.checked;
+            if (e.target.checked && state.compasses.length === 0) {
+                initCompasses();
+            }
+        });
+
+        animate();
+    </script>
+</body>
+</html>

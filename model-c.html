@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电偶极子教学仿真 - 电磁学虚拟实验室 | USTC Physics</title>
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --secondary: #7c3aed;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0a0e1a;
+            --bg-card: rgba(20, 30, 50, 0.9);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1030 50%, #0a0e1a 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 30px;
+            background: rgba(10, 14, 26, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 200;
+            backdrop-filter: blur(15px);
+        }
+
+        .header-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .back-btn {
+            background: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.4);
+            color: var(--secondary);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(124, 58, 237, 0.2);
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
+        }
+
+        .main-content {
+            display: flex;
+            gap: 25px;
+            padding: 90px 25px 25px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .canvas-section {
+            flex: 1.3;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .canvas-wrapper {
+            background: rgba(10, 14, 26, 0.9);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        canvas {
+            width: 100%;
+            max-width: 900px;
+            height: 500px;
+            display: block;
+            border-radius: 12px;
+            background: #050810;
+            cursor: crosshair;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .legend-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .legend-pos { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+        .legend-neg { background: #3b82f6; box-shadow: 0 0 8px #3b82f6; }
+        .legend-field { background: #00d4ff; }
+        .legend-equi { background: #f59e0b; }
+        .legend-probe { background: #22c55e; }
+
+        .info-panel {
+            background: rgba(20, 30, 50, 0.95);
+            border: 1px solid var(--border-color);
+            padding: 18px;
+            border-radius: 14px;
+            font-size: 13px;
+        }
+
+        .info-panel-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--secondary);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .info-row:last-child { border-bottom: none; }
+
+        .info-label { color: var(--text-secondary); font-size: 12px; }
+        .info-value { font-family: 'Courier New', monospace; font-weight: 600; color: var(--primary); }
+        .info-value.accent { color: var(--secondary); }
+        .info-value.success { color: var(--success); }
+
+        .control-panel {
+            width: 380px;
+            padding: 22px;
+            border-radius: 16px;
+            position: sticky;
+            top: 115px;
+            height: fit-content;
+            background: rgba(10, 14, 26, 0.95);
+            border: 1px solid var(--border-color);
+            max-height: calc(100vh - 140px);
+            overflow-y: auto;
+        }
+
+        .panel-title {
+            color: var(--secondary);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .control-group { margin-bottom: 16px; }
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(124, 58, 237, 0.2);
+            border-radius: 3px;
+            outline: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--secondary);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(124, 58, 237, 0.6);
+        }
+
+        .value-display {
+            float: right;
+            font-weight: 600;
+            color: var(--secondary);
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .toggle-group label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 0;
+            flex: 1;
+        }
+
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--secondary);
+            cursor: pointer;
+        }
+
+        .view-toggle-group {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .view-btn {
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .view-btn.active {
+            background: rgba(124, 58, 237, 0.2);
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary), #5b21b6);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #3b82f6;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+
+        .formula-panel {
+            margin-top: 18px;
+            padding: 15px;
+            background: rgba(20, 30, 50, 0.9);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 10px;
+        }
+
+        .formula-title {
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 12px;
+            font-size: 12px;
+        }
+
+        .formula-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 6px;
+        }
+
+        .formula {
+            font-family: 'Courier New', monospace;
+            color: var(--primary);
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .formula-desc {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        #radiationCanvas {
+            height: 220px;
+        }
+
+        .radiation-section {
+            display: none;
+        }
+
+        .radiation-section.active {
+            display: block;
+        }
+
+        @media (max-width: 1400px) {
+            .main-content { flex-direction: column; }
+            .control-panel { width: 100%; position: static; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">← 返回实验室</a>
+        <h1 class="header-title">⚛️ 电偶极子教学仿真</h1>
+        <div style="width: 150px;"></div>
+    </div>
+
+    <div class="main-content">
+        <div class="canvas-section">
+            <div class="canvas-wrapper">
+                <canvas id="mainCanvas" width="900" height="500"></canvas>
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-dot legend-pos"></div><span>正电荷 +q</span></div>
+                    <div class="legend-item"><div class="legend-dot legend-neg"></div><span>负电荷 -q</span></div>
+                    <div class="legend-item"><div class="legend-dot legend-field"></div><span>电场线</span></div>
+                    <div class="legend-item"><div class="legend-dot legend-equi"></div><span>等势面</span></div>
+                    <div class="legend-item"><div class="legend-dot legend-probe"></div><span>探针</span></div>
+                </div>
+            </div>
+
+            <div class="canvas-wrapper radiation-section" id="radiationSection">
+                <canvas id="radiationCanvas" width="900" height="220"></canvas>
+                <div style="text-align: center; margin-top: 10px; color: var(--text-secondary); font-size: 0.8rem;">
+                    辐射方向图 | 辐射强度 ∝ sin²θ
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div class="info-panel-title">📊 偶极子参数</div>
+                <div class="info-row"><span class="info-label">电量 |q|</span><span class="info-value" id="chargeDisplay">1.00 nC</span></div>
+                <div class="info-row"><span class="info-label">间距 d</span><span class="info-value" id="distanceDisplay">10 cm</span></div>
+                <div class="info-row"><span class="info-label">偶极矩 p</span><span class="info-value accent" id="momentDisplay">100 nC·cm</span></div>
+                <div class="info-row"><span class="info-label">取向角 θ</span><span class="info-value" id="angleDisplay">0°</span></div>
+            </div>
+
+            <div class="info-panel">
+                <div class="info-panel-title">📍 探针测量</div>
+                <div class="info-row"><span class="info-label">电势 φ</span><span class="info-value" id="potentialDisplay">0.00 V</span></div>
+                <div class="info-row"><span class="info-label">场强 E</span><span class="info-value success" id="fieldDisplay">0.00 V/m</span></div>
+                <div class="info-row"><span class="info-label">Ex</span><span class="info-value" id="exDisplay">0.00 V/m</span></div>
+                <div class="info-row"><span class="info-label">Ey</span><span class="info-value" id="eyDisplay">0.00 V/m</span></div>
+            </div>
+
+            <div class="info-panel" id="externalPanel">
+                <div class="info-panel-title">⚡ 外电场作用</div>
+                <div class="info-row"><span class="info-label">外场 E₀</span><span class="info-value" id="extFieldDisplay">0.00 V/m</span></div>
+                <div class="info-row"><span class="info-label">力矩 τ</span><span class="info-value" id="torqueDisplay">0.00 N·m</span></div>
+                <div class="info-row"><span class="info-label">势能 U</span><span class="info-value" id="energyDisplay">0.00 J</span></div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="panel-title">🎯 工作模式</div>
+            <div class="view-toggle-group">
+                <button class="view-btn active" onclick="setMode('static')">静态偶极子</button>
+                <button class="view-btn" onclick="setMode('external')">外电场中</button>
+                <button class="view-btn" onclick="setMode('oscillating')">振荡偶极子</button>
+            </div>
+
+            <div class="panel-title">⚙️ 偶极子参数</div>
+            
+            <div class="control-group">
+                <label>电量 |q| <span class="value-display" id="chargeValue">1.00</span> nC</label>
+                <input type="range" id="charge" min="0.1" max="5" step="0.1" value="1">
+            </div>
+
+            <div class="control-group">
+                <label>间距 d <span class="value-display" id="distanceValue">10</span> cm</label>
+                <input type="range" id="distance" min="5" max="30" step="1" value="10">
+            </div>
+
+            <div class="control-group">
+                <label>取向角 θ <span class="value-display" id="angleValue">0</span> °</label>
+                <input type="range" id="angle" min="0" max="180" step="5" value="0">
+            </div>
+
+            <div class="panel-title">🌐 外电场设置</div>
+            <div class="control-group">
+                <label>外场强度 E₀ <span class="value-display" id="extFieldValue">100</span> V/m</label>
+                <input type="range" id="extField" min="0" max="500" step="10" value="100">
+            </div>
+
+            <div class="control-group">
+                <label>外场方向 <span class="value-display" id="extFieldAngleValue">0</span> °</label>
+                <input type="range" id="extFieldAngle" min="0" max="360" step="15" value="0">
+            </div>
+
+            <div class="panel-title">🎵 振荡参数</div>
+            <div class="control-group">
+                <label>频率 f <span class="value-display" id="freqValue">1</span> Hz</label>
+                <input type="range" id="frequency" min="0.5" max="5" step="0.5" value="1">
+            </div>
+
+            <div class="control-group">
+                <label>振幅 <span class="value-display" id="amplitudeValue">45</span> °</label>
+                <input type="range" id="amplitude" min="10" max="90" step="5" value="45">
+            </div>
+
+            <div class="panel-title">🎨 可视化选项</div>
+            <div class="toggle-group">
+                <input type="checkbox" id="showFieldLines" checked>
+                <label>显示电场线</label>
+            </div>
+            <div class="toggle-group">
+                <input type="checkbox" id="showEquipotentials" checked>
+                <label>显示等势面</label>
+            </div>
+            <div class="toggle-group">
+                <input type="checkbox" id="showDipoleVector" checked>
+                <label>显示偶极矩</label>
+            </div>
+            <div class="toggle-group">
+                <input type="checkbox" id="showRadiation">
+                <label>显示辐射图</label>
+            </div>
+
+            <div class="panel-title">🎮 控制按钮</div>
+            <button class="btn btn-primary" onclick="toggleRotation()">▶ 释放偶极子</button>
+            <button class="btn btn-secondary" onclick="resetRotation()">⏹ 停止</button>
+            
+            <div class="panel-title">📋 预设场景</div>
+            <button class="btn btn-secondary" onclick="loadPreset('isolated')">孤立偶极子</button>
+            <button class="btn btn-secondary" onclick="loadPreset('probe')">试探电荷</button>
+            <button class="btn btn-secondary" onclick="loadPreset('align')">外场对齐演示</button>
+            <button class="btn btn-secondary" onclick="loadPreset('antenna')">天线辐射</button>
+
+            <div class="formula-panel">
+                <div class="formula-title">📐 核心公式</div>
+                <div class="formula-item"><div class="formula">p = q · d</div><div class="formula-desc">电偶极矩定义</div></div>
+                <div class="formula-item"><div class="formula">E ∝ 1/r³</div><div class="formula-desc">远场衰减规律</div></div>
+                <div class="formula-item"><div class="formula">τ = p × E</div><div class="formula-desc">外场力矩</div></div>
+                <div class="formula-item"><div class="formula">U = -p · E</div><div class="formula-desc">偶极子势能</div></div>
+            </div>
+
+            <button class="btn btn-danger" style="width: 100%; margin-top: 10px;" onclick="resetSimulation()">↻ 重置仿真</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const radiationCanvas = document.getElementById('radiationCanvas');
+        const radiationCtx = radiationCanvas.getContext('2d');
+
+        const k = 8.9875517923e9;
+        let time = 0;
+        let animationId = null;
+
+        let params = {
+            charge: 1e-9,
+            distance: 10,
+            angle: 0,
+            rotationAngle: 0,
+            mode: 'static',
+            extField: 100,
+            extFieldAngle: 0,
+            frequency: 1,
+            amplitude: 45,
+            showFieldLines: true,
+            showEquipotentials: true,
+            showDipoleVector: true,
+            showRadiation: false,
+            isRotating: false,
+            rotationVelocity: 0
+        };
+
+        let probe = { x: 0, y: 0, active: false };
+        let testCharge = null;
+
+        function getDipoleCharges() {
+            const halfDist = params.distance * 2.5;
+            const angleRad = params.rotationAngle * Math.PI / 180;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            return [
+                { x: centerX + halfDist * Math.cos(angleRad), y: centerY - halfDist * Math.sin(angleRad), q: params.charge },
+                { x: centerX - halfDist * Math.cos(angleRad), y: centerY + halfDist * Math.sin(angleRad), q: -params.charge }
+            ];
+        }
+
+        function calculatePotential(x, y) {
+            const charges = getDipoleCharges();
+            let V = 0;
+            for (const charge of charges) {
+                const dx = x - charge.x;
+                const dy = y - charge.y;
+                const r = Math.sqrt(dx * dx + dy * dy);
+                if (r > 5) V += k * charge.q / r;
+            }
+            if (params.mode === 'external') {
+                const extRad = params.extFieldAngle * Math.PI / 180;
+                V -= params.extField * 0.01 * (x * Math.cos(extRad) + y * Math.sin(extRad));
+            }
+            return V;
+        }
+
+        function calculateField(x, y) {
+            const charges = getDipoleCharges();
+            let Ex = 0, Ey = 0;
+            for (const charge of charges) {
+                const dx = x - charge.x;
+                const dy = y - charge.y;
+                const r2 = dx * dx + dy * dy;
+                const r = Math.sqrt(r2);
+                if (r > 5) {
+                    const E = k * charge.q / r2;
+                    Ex += E * dx / r;
+                    Ey += E * dy / r;
+                }
+            }
+            if (params.mode === 'external') {
+                const extRad = params.extFieldAngle * Math.PI / 180;
+                Ex += params.extField * Math.cos(extRad);
+                Ey += params.extField * Math.sin(extRad);
+            }
+            return { Ex, Ey };
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(0, 212, 255, 0.03)';
+            ctx.lineWidth = 1;
+            const gridSize = 50;
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+        }
+
+        function drawBackgroundEffects() {
+            const pulse = (Math.sin(time * 0.02) + 1) * 0.5;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            const glow = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 200);
+            glow.addColorStop(0, `rgba(124, 58, 237, ${0.08 * pulse})`);
+            glow.addColorStop(1, 'transparent');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawCharges() {
+            const charges = getDipoleCharges();
+            
+            for (const charge of charges) {
+                const isPositive = charge.q > 0;
+                const gradient = ctx.createRadialGradient(charge.x-5, charge.y-5, 0, charge.x, charge.y, 25);
+                
+                if (isPositive) {
+                    gradient.addColorStop(0, '#ff6b6b');
+                    gradient.addColorStop(0.5, '#ef4444');
+                    gradient.addColorStop(1, '#dc2626');
+                } else {
+                    gradient.addColorStop(0, '#60a5fa');
+                    gradient.addColorStop(0.5, '#3b82f6');
+                    gradient.addColorStop(1, '#2563eb');
+                }
+                
+                ctx.beginPath();
+                ctx.arc(charge.x, charge.y, 22, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                
+                ctx.strokeStyle = isPositive ? '#fca5a5' : '#93c5fd';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i / 8) * Math.PI * 2 + time * 0.5;
+                    const px = charge.x + (28 + Math.sin(time * 3 + i) * 3) * Math.cos(angle);
+                    const py = charge.y + (28 + Math.sin(time * 3 + i) * 3) * Math.sin(angle);
+                    
+                    ctx.beginPath();
+                    ctx.arc(px, py, 3, 0, Math.PI * 2);
+                    ctx.fillStyle = isPositive ? 'rgba(239, 68, 68, 0.6)' : 'rgba(59, 130, 246, 0.6)';
+                    ctx.fill();
+                }
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(isPositive ? '+' : '−', charge.x, charge.y);
+            }
+        }
+
+        function drawFieldLines() {
+            if (!params.showFieldLines) return;
+
+            const numLines = 16;
+            const charges = getDipoleCharges();
+            
+            for (let i = 0; i < numLines; i++) {
+                const angle = (i / numLines) * Math.PI * 2;
+                const startX = charges[0].x + 28 * Math.cos(angle);
+                const startY = charges[0].y + 28 * Math.sin(angle);
+                drawSingleFieldLine(startX, startY, 1);
+                
+                const endX = charges[1].x + 28 * Math.cos(angle);
+                const endY = charges[1].y + 28 * Math.sin(angle);
+                drawSingleFieldLine(endX, endY, -1);
+            }
+        }
+
+        function drawSingleFieldLine(startX, startY, direction) {
+            const step = 3;
+            const maxSteps = 200;
+            let x = startX, y = startY;
+
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.strokeStyle = 'rgba(0, 212, 255, 0.7)';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#00d4ff';
+            ctx.shadowBlur = 4;
+
+            for (let i = 0; i < maxSteps; i++) {
+                const field = calculateField(x, y);
+                const E = Math.sqrt(field.Ex * field.Ex + field.Ey * field.Ey);
+                
+                if (E < 1e-8) break;
+
+                x += direction * field.Ex / E * step;
+                y += direction * field.Ey / E * step;
+
+                if (x < 10 || x > canvas.width - 10 || y < 10 || y > canvas.height - 10) break;
+
+                const distToPos = Math.sqrt((x - getDipoleCharges()[0].x) ** 2 + (y - getDipoleCharges()[0].y) ** 2);
+                const distToNeg = Math.sqrt((x - getDipoleCharges()[1].x) ** 2 + (y - getDipoleCharges()[1].y) ** 2);
+                if (distToPos < 20 || distToNeg < 20) break;
+
+                ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            const flowPos = ((time * 0.03) % 1);
+            let px = startX, py = startY, dist = 0, targetDist = flowPos * 250;
+            
+            for (let i = 0; i < maxSteps; i++) {
+                const field = calculateField(px, py);
+                const E = Math.sqrt(field.Ex * field.Ex + field.Ey * field.Ey);
+                if (E < 1e-8) break;
+
+                const dx = direction * field.Ex / E * step;
+                const dy = direction * field.Ey / E * step;
+                dist += Math.sqrt(dx * dx + dy * dy);
+                px += dx; py += dy;
+
+                if (dist >= targetDist) {
+                    ctx.beginPath();
+                    ctx.arc(px, py, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                    ctx.fill();
+                    break;
+                }
+            }
+        }
+
+        function drawEquipotentials() {
+            if (!params.showEquipotentials) return;
+
+            const potentials = [-50, -20, -10, -5, 5, 10, 20, 50];
+            const step = 3;
+
+            for (const targetV of potentials) {
+                ctx.beginPath();
+                let started = false;
+
+                for (let y = 50; y < canvas.height - 50; y += step) {
+                    for (let x = 50; x < canvas.width - 50; x += step) {
+                        const V = calculatePotential(x, y);
+                        const prevV = calculatePotential(x - step, y);
+                        
+                        if ((V - targetV) * (prevV - targetV) < 0) {
+                            if (!started) {
+                                ctx.moveTo(x, y);
+                                started = true;
+                            } else {
+                                ctx.lineTo(x, y);
+                            }
+                        }
+                    }
+                }
+
+                const alpha = Math.abs(targetV) > 20 ? 0.6 : 0.4;
+                ctx.strokeStyle = `rgba(245, 158, 11, ${alpha})`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+        }
+
+        function drawDipoleVector() {
+            if (!params.showDipoleVector) return;
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const angleRad = params.rotationAngle * Math.PI / 180;
+            const arrowLen = 70;
+
+            ctx.setLineDash([8, 4]);
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(centerX - arrowLen * Math.cos(angleRad), centerY - arrowLen * Math.sin(angleRad));
+            ctx.lineTo(centerX + arrowLen * Math.cos(angleRad), centerY + arrowLen * Math.sin(angleRad));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 10;
+            drawArrow(ctx, centerX, centerY, centerX + arrowLen * Math.cos(angleRad), centerY + arrowLen * Math.sin(angleRad), '#fbbf24', 12);
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('p', centerX + arrowLen * Math.cos(angleRad) + 18, centerY + arrowLen * Math.sin(angleRad) + 5);
+        }
+
+        function drawArrow(ctx, x1, y1, x2, y2, color, headLen) {
+            const dx = x2 - x1, dy = y2 - y1;
+            const len = Math.sqrt(dx * dx + dy * dy);
+            if (len < 3) return;
+
+            const nx = dx / len, ny = dy / len;
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 3;
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * nx - headLen * ny * 0.5, y2 - headLen * ny + headLen * nx * 0.5);
+            ctx.lineTo(x2 - headLen * nx + headLen * ny * 0.5, y2 - headLen * ny - headLen * nx * 0.5);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawOscillationEffect() {
+            if (params.mode !== 'oscillating') return;
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const angleRad = params.rotationAngle * Math.PI / 180;
+            
+            ctx.strokeStyle = 'rgba(124, 58, 237, 0.4)';
+            ctx.lineWidth = 2;
+            
+            for (let i = 1; i <= 4; i++) {
+                const radius = 60 + i * 35 + Math.sin(time * 2) * 5;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, angleRad - 0.4, angleRad + 0.4);
+                ctx.stroke();
+            }
+
+            const waveIntensity = Math.sin(time * params.frequency * 2 * Math.PI);
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI * 2;
+                const dist = 150 + waveIntensity * 20;
+                const x = centerX + dist * Math.cos(angle);
+                const y = centerY + dist * Math.sin(angle);
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 8 + Math.sin(time * 3 + i) * 3, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(124, 58, 237, ${0.3 + waveIntensity * 0.2})`;
+                ctx.fill();
+            }
+        }
+
+        function drawProbe() {
+            if (!probe.active) return;
+
+            ctx.beginPath();
+            ctx.arc(probe.x, probe.y, 12, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.2)';
+            ctx.fill();
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            const field = calculateField(probe.x, probe.y);
+            const E = Math.sqrt(field.Ex * field.Ex + field.Ey * field.Ey);
+            
+            if (E > 1e-8) {
+                const arrowLen = Math.min(E * 50, 40);
+                drawArrow(ctx, probe.x, probe.y, probe.x + field.Ex / E * arrowLen, probe.y + field.Ey / E * arrowLen, '#22c55e', 8);
+            }
+
+            updateProbeInfo(field, calculatePotential(probe.x, probe.y));
+        }
+
+        function updateProbeInfo(field, potential) {
+            const E = Math.sqrt(field.Ex * field.Ex + field.Ey * field.Ey);
+            document.getElementById('potentialDisplay').textContent = potential.toExponential(2) + ' V';
+            document.getElementById('fieldDisplay').textContent = E.toExponential(2) + ' V/m';
+            document.getElementById('exDisplay').textContent = field.Ex.toExponential(2) + ' V/m';
+            document.getElementById('eyDisplay').textContent = field.Ey.toExponential(2) + ' V/m';
+        }
+
+        function drawTestCharge() {
+            if (!testCharge) return;
+
+            const field = calculateField(testCharge.x, testCharge.y);
+            const q = 1e-10;
+            const ax = field.Ex * q / 1e-14;
+            
+            testCharge.vx += ax * 0.01;
+            testCharge.vy += field.Ey * q / 1e-14 * 0.01;
+            testCharge.vx *= 0.98;
+            testCharge.vy *= 0.98;
+            testCharge.x += testCharge.vx;
+            testCharge.y += testCharge.vy;
+
+            if (testCharge.x < 30 || testCharge.x > canvas.width - 30 ||
+                testCharge.y < 30 || testCharge.y > canvas.height - 30) {
+                testCharge = null;
+                return;
+            }
+
+            ctx.beginPath();
+            ctx.arc(testCharge.x, testCharge.y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fill();
+            ctx.strokeStyle = '#fcd34d';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('+', testCharge.x, testCharge.y);
+        }
+
+        function drawRadiationPattern() {
+            if (!params.showRadiation) {
+                document.getElementById('radiationSection').classList.remove('active');
+                return;
+            }
+
+            document.getElementById('radiationSection').classList.add('active');
+            const w = radiationCanvas.width;
+            const h = radiationCanvas.height;
+            
+            radiationCtx.fillStyle = '#050810';
+            radiationCtx.fillRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h / 2;
+            const maxRadius = Math.min(w, h) * 0.35;
+
+            radiationCtx.strokeStyle = 'rgba(124, 58, 237, 0.2)';
+            for (let r = maxRadius * 0.25; r <= maxRadius; r += maxRadius * 0.25) {
+                radiationCtx.beginPath();
+                radiationCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                radiationCtx.stroke();
+            }
+
+            for (let angle = 0; angle < 360; angle += 30) {
+                const rad = angle * Math.PI / 180;
+                radiationCtx.beginPath();
+                radiationCtx.moveTo(cx, cy);
+                radiationCtx.lineTo(cx + maxRadius * Math.cos(rad), cy - maxRadius * Math.sin(rad));
+                radiationCtx.strokeStyle = 'rgba(124, 58, 237, 0.15)';
+                radiationCtx.stroke();
+            }
+
+            const gradient = radiationCtx.createRadialGradient(cx, cy, 0, cx, cy, maxRadius);
+            gradient.addColorStop(0, 'rgba(124, 58, 237, 0.5)');
+            gradient.addColorStop(1, 'rgba(124, 58, 237, 0)');
+
+            radiationCtx.beginPath();
+            for (let angle = 0; angle <= 360; angle += 2) {
+                const rad = angle * Math.PI / 180;
+                const intensity = Math.pow(Math.sin(rad), 2) * (1 + 0.3 * Math.sin(time * 4));
+                const r = maxRadius * Math.sqrt(intensity);
+                const x = cx + r * Math.cos(rad);
+                const y = cy - r * Math.sin(rad);
+                if (angle === 0) radiationCtx.moveTo(x, y);
+                else radiationCtx.lineTo(x, y);
+            }
+            radiationCtx.closePath();
+            radiationCtx.fillStyle = gradient;
+            radiationCtx.fill();
+
+            radiationCtx.beginPath();
+            radiationCtx.arc(cx, cy, 6, 0, Math.PI * 2);
+            radiationCtx.fillStyle = '#7c3aed';
+            radiationCtx.fill();
+        }
+
+        function calculateTorque() {
+            if (params.mode !== 'external') return 0;
+            const p = params.charge * params.distance * 0.01;
+            const angleDiff = (params.rotationAngle - params.extFieldAngle) * Math.PI / 180;
+            return p * params.extField * Math.sin(angleDiff);
+        }
+
+        function calculateEnergy() {
+            if (params.mode !== 'external') return 0;
+            const p = params.charge * params.distance * 0.01;
+            const angleDiff = (params.rotationAngle - params.extFieldAngle) * Math.PI / 180;
+            return -p * params.extField * Math.cos(angleDiff);
+        }
+
+        function updateDisplay() {
+            const p = params.charge * params.distance * 0.01;
+            document.getElementById('chargeDisplay').textContent = (params.charge * 1e9).toFixed(2) + ' nC';
+            document.getElementById('distanceDisplay').textContent = params.distance + ' cm';
+            document.getElementById('momentDisplay').textContent = (p * 1e9 * 100).toFixed(0) + ' nC·cm';
+            document.getElementById('angleDisplay').textContent = params.rotationAngle.toFixed(1) + '°';
+
+            document.getElementById('extFieldDisplay').textContent = params.extField + ' V/m';
+            document.getElementById('torqueDisplay').textContent = calculateTorque().toExponential(2) + ' N·m';
+            document.getElementById('energyDisplay').textContent = calculateEnergy().toExponential(2) + ' J';
+        }
+
+        function draw() {
+            ctx.fillStyle = '#050810';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawGrid();
+            drawBackgroundEffects();
+            drawEquipotentials();
+            drawFieldLines();
+            drawCharges();
+            drawDipoleVector();
+            drawOscillationEffect();
+            drawTestCharge();
+            drawProbe();
+            drawRadiationPattern();
+            updateDisplay();
+        }
+
+        function animate() {
+            time += 1;
+
+            if (params.mode === 'oscillating') {
+                params.rotationAngle = Math.sin(time * 0.02 * params.frequency * 2 * Math.PI) * params.amplitude;
+            } else if (params.mode === 'external' && params.isRotating) {
+                const torque = calculateTorque();
+                params.rotationVelocity += torque * 0.001;
+                params.rotationVelocity *= 0.98;
+                params.rotationAngle += params.rotationVelocity;
+            }
+
+            draw();
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function setMode(mode) {
+            params.mode = mode;
+            params.isRotating = false;
+            
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (mode === 'oscillating') {
+                params.showRadiation = true;
+                document.getElementById('showRadiation').checked = true;
+            }
+        }
+
+        function toggleRotation() {
+            if (params.mode !== 'external') return;
+            params.isRotating = !params.isRotating;
+            const btn = document.querySelector('.btn-primary');
+            btn.textContent = params.isRotating ? '⏸ 暂停' : '▶ 释放偶极子';
+        }
+
+        function resetRotation() {
+            params.isRotating = false;
+            params.rotationVelocity = 0;
+            params.rotationAngle = params.angle;
+            document.querySelector('.btn-primary').textContent = '▶ 释放偶极子';
+        }
+
+        function loadPreset(preset) {
+            switch(preset) {
+                case 'isolated':
+                    params.mode = 'static';
+                    testCharge = null;
+                    params.showRadiation = false;
+                    document.getElementById('showRadiation').checked = false;
+                    break;
+                case 'probe':
+                    params.mode = 'static';
+                    testCharge = { x: canvas.width / 2 + 120, y: canvas.height / 2, vx: 0, vy: 0 };
+                    break;
+                case 'align':
+                    params.mode = 'external';
+                    params.extField = 200;
+                    params.rotationAngle = 90;
+                    document.getElementById('extField').value = 200;
+                    document.getElementById('extFieldValue').textContent = '200';
+                    break;
+                case 'antenna':
+                    params.mode = 'oscillating';
+                    params.frequency = 2;
+                    params.amplitude = 90;
+                    params.showRadiation = true;
+                    document.getElementById('frequency').value = 2;
+                    document.getElementById('freqValue').textContent = '2';
+                    document.getElementById('amplitude').value = 90;
+                    document.getElementById('amplitudeValue').textContent = '90';
+                    document.getElementById('showRadiation').checked = true;
+                    break;
+            }
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.view-btn[onclick="setMode('${params.mode}')"]`).classList.add('active');
+        }
+
+        function resetSimulation() {
+            params = {
+                charge: 1e-9,
+                distance: 10,
+                angle: 0,
+                rotationAngle: 0,
+                mode: 'static',
+                extField: 100,
+                extFieldAngle: 0,
+                frequency: 1,
+                amplitude: 45,
+                showFieldLines: true,
+                showEquipotentials: true,
+                showDipoleVector: true,
+                showRadiation: false,
+                isRotating: false,
+                rotationVelocity: 0
+            };
+            testCharge = null;
+
+            document.getElementById('charge').value = 1;
+            document.getElementById('chargeValue').textContent = '1.00';
+            document.getElementById('distance').value = 10;
+            document.getElementById('distanceValue').textContent = '10';
+            document.getElementById('angle').value = 0;
+            document.getElementById('angleValue').textContent = '0';
+            document.getElementById('extField').value = 100;
+            document.getElementById('extFieldValue').textContent = '100';
+            document.getElementById('frequency').value = 1;
+            document.getElementById('freqValue').textContent = '1';
+            document.getElementById('amplitude').value = 45;
+            document.getElementById('amplitudeValue').textContent = '45';
+            document.getElementById('showFieldLines').checked = true;
+            document.getElementById('showEquipotentials').checked = true;
+            document.getElementById('showDipoleVector').checked = true;
+            document.getElementById('showRadiation').checked = false;
+            document.querySelector('.btn-primary').textContent = '▶ 释放偶极子';
+
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.view-btn[onclick="setMode(\'static\')"]').classList.add('active');
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            probe.x = e.clientX - rect.left;
+            probe.y = e.clientY - rect.top;
+            probe.active = true;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            probe.active = false;
+            updateProbeInfo({ Ex: 0, Ey: 0 }, 0);
+        });
+
+        canvas.addEventListener('click', (e) => {
+            if (params.mode === 'static' && !testCharge) {
+                const rect = canvas.getBoundingClientRect();
+                testCharge = { x: e.clientX - rect.left, y: e.clientY - rect.top, vx: 0, vy: 0 };
+            }
+        });
+
+        document.getElementById('charge').addEventListener('input', (e) => {
+            params.charge = parseFloat(e.target.value) * 1e-9;
+            document.getElementById('chargeValue').textContent = parseFloat(e.target.value).toFixed(2);
+        });
+
+        document.getElementById('distance').addEventListener('input', (e) => {
+            params.distance = parseInt(e.target.value);
+            document.getElementById('distanceValue').textContent = params.distance;
+        });
+
+        document.getElementById('angle').addEventListener('input', (e) => {
+            params.angle = parseInt(e.target.value);
+            params.rotationAngle = params.angle;
+            document.getElementById('angleValue').textContent = params.angle;
+        });
+
+        document.getElementById('extField').addEventListener('input', (e) => {
+            params.extField = parseInt(e.target.value);
+            document.getElementById('extFieldValue').textContent = params.extField;
+        });
+
+        document.getElementById('frequency').addEventListener('input', (e) => {
+            params.frequency = parseFloat(e.target.value);
+            document.getElementById('freqValue').textContent = params.frequency;
+        });
+
+        document.getElementById('amplitude').addEventListener('input', (e) => {
+            params.amplitude = parseInt(e.target.value);
+            document.getElementById('amplitudeValue').textContent = params.amplitude;
+        });
+
+        document.getElementById('showFieldLines').addEventListener('change', (e) => {
+            params.showFieldLines = e.target.checked;
+        });
+
+        document.getElementById('showEquipotentials').addEventListener('change', (e) => {
+            params.showEquipotentials = e.target.checked;
+        });
+
+        document.getElementById('showDipoleVector').addEventListener('change', (e) => {
+            params.showDipoleVector = e.target.checked;
+        });
+
+        document.getElementById('showRadiation').addEventListener('change', (e) => {
+            params.showRadiation = e.target.checked;
+        });
+
+        animate();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卫星通信教学仿真</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: #000; 
+            color: #f1f5f9; 
+            font-family: 'Orbitron', sans-serif; 
+            overflow: hidden; 
+            height: 100vh;
+        }
+        .bg { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
+            background: radial-gradient(ellipse at 30% 40%, rgba(14,165,233,0.3) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 60%, rgba(99,102,241,0.2) 0%, transparent 50%);
+            animation: pulse 8s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        header { 
+            position: fixed; top: 0; left: 0; right: 0; padding: 15px 30px; 
+            background: rgba(0,0,0,0.95);
+            border-bottom: 2px solid rgba(14,165,233,0.6); 
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 10000; box-shadow: 0 5px 30px rgba(0,0,0,0.8);
+        }
+        .logo { font-size: 22px; color: #0ea5e9; text-shadow: 0 0 30px rgba(14,165,233,0.8); }
+        .back-btn { 
+            color: #0ea5e9; text-decoration: none; border: 2px solid rgba(14,165,233,0.8);
+            padding: 10px 24px; border-radius: 8px; transition: all 0.3s; 
+            font-weight: 700; letter-spacing: 2px;
+            background: rgba(0,0,0,0.8); box-shadow: 0 0 20px rgba(14,165,233,0.3);
+        }
+        .back-btn:hover { 
+            background: rgba(14,165,233,0.2); 
+            box-shadow: 0 0 40px rgba(14,165,233,0.6); 
+            transform: scale(1.05);
+        }
+        main { 
+            position: relative; z-index: 10; 
+            padding: 100px 20px 20px; 
+            height: 100vh; 
+            display: grid;
+            grid-template-columns: 280px 1fr 350px;
+            gap: 15px;
+        }
+        .left-panel {
+            background: rgba(0,0,0,0.7);
+            border: 2px solid rgba(14,165,233,0.4);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .section-title {
+            font-size: 14px;
+            color: #0ea5e9;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(14,165,233,0.3);
+            letter-spacing: 1px;
+        }
+        .orbit-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: rgba(14,165,233,0.1);
+            border: 1px solid rgba(14,165,233,0.4);
+            border-radius: 8px;
+            color: #0ea5e9;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+        .orbit-btn:hover {
+            background: rgba(14,165,233,0.2);
+            border-color: #0ea5e9;
+        }
+        .orbit-btn.active {
+            background: rgba(14,165,233,0.3);
+            border-color: #0ea5e9;
+            box-shadow: 0 0 20px rgba(14,165,233,0.3);
+        }
+        .orbit-btn span {
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        .param-slider {
+            margin-bottom: 12px;
+        }
+        .param-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .param-label span {
+            color: #0ea5e9;
+            font-weight: 700;
+        }
+        input[type="range"] { 
+            width: 100%; 
+            height: 6px; 
+            background: rgba(14,165,233,0.2); 
+            border-radius: 3px; 
+            -webkit-appearance: none;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb { 
+            width: 16px; 
+            height: 16px; 
+            background: linear-gradient(135deg, #0ea5e9, #0284c7); 
+            border-radius: 50%; 
+            cursor: pointer; 
+            box-shadow: 0 0 15px rgba(14,165,233,0.8);
+            -webkit-appearance: none;
+        }
+        .canvas-container {
+            background: rgba(0,0,0,0.7);
+            border: 2px solid rgba(14,165,233,0.4);
+            border-radius: 15px;
+            padding: 15px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        canvas { 
+            flex: 1;
+            width: 100%; 
+            border-radius: 10px; 
+            display: block;
+        }
+        .info-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.85);
+            border: 1px solid rgba(14,165,233,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        .info-item {
+            text-align: center;
+        }
+        .info-label {
+            font-size: 10px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 5px;
+        }
+        .info-value {
+            font-size: 16px;
+            color: #0ea5e9;
+            font-weight: 700;
+        }
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .control-card {
+            background: rgba(0,0,0,0.7);
+            border: 2px solid rgba(14,165,233,0.4);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .btn {
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(14,165,233,0.2), rgba(99,102,241,0.2));
+            border: 2px solid rgba(14,165,233,0.6);
+            border-radius: 8px;
+            color: #0ea5e9;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .btn:hover {
+            background: linear-gradient(135deg, rgba(14,165,233,0.4), rgba(99,102,241,0.4));
+            box-shadow: 0 0 25px rgba(14,165,233,0.5);
+        }
+        .btn.active {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: #000;
+            box-shadow: 0 0 30px rgba(14,165,233,0.8);
+        }
+        .btn.danger {
+            border-color: rgba(239,68,68,0.6);
+            color: #ef4444;
+            background: rgba(239,68,68,0.1);
+        }
+        .btn.danger:hover {
+            background: rgba(239,68,68,0.3);
+            box-shadow: 0 0 25px rgba(239,68,68,0.5);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .stat-box {
+            background: rgba(14,165,233,0.1);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(14,165,233,0.3);
+            text-align: center;
+        }
+        .stat-box.warn {
+            border-color: rgba(234,179,8,0.5);
+            background: rgba(234,179,8,0.1);
+        }
+        .stat-box.success {
+            border-color: rgba(34,197,94,0.5);
+            background: rgba(34,197,94,0.1);
+        }
+        .stat-box.fail {
+            border-color: rgba(239,68,68,0.5);
+            background: rgba(239,68,68,0.1);
+        }
+        .stat-label {
+            font-size: 10px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            font-size: 18px;
+            color: #0ea5e9;
+            font-weight: 700;
+        }
+        .stat-box.success .stat-value { color: #22c55e; }
+        .stat-box.warn .stat-value { color: #eab308; }
+        .stat-box.fail .stat-value { color: #ef4444; }
+        .formula-panel {
+            background: rgba(0,0,0,0.7);
+            border: 1px solid rgba(14,165,233,0.4);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .formula-title {
+            font-size: 13px;
+            color: #0ea5e9;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+        .formula-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 6px;
+            border-left: 3px solid #0ea5e9;
+        }
+        .formula {
+            font-size: 12px;
+            color: #0ea5e9;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+        .formula-desc {
+            font-size: 10px;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.5;
+        }
+        .knowledge-panel {
+            background: rgba(0,0,0,0.7);
+            border: 2px solid rgba(14,165,233,0.4);
+            border-radius: 15px;
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .knowledge-title {
+            font-size: 14px;
+            color: #0ea5e9;
+            margin-bottom: 15px;
+            font-weight: 700;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(14,165,233,0.3);
+        }
+        .knowledge-section {
+            margin-bottom: 20px;
+        }
+        .knowledge-section h4 {
+            font-size: 12px;
+            color: #38bdf8;
+            margin-bottom: 10px;
+        }
+        .knowledge-section p {
+            font-size: 11px;
+            color: rgba(255,255,255,0.8);
+            line-height: 1.7;
+            margin-bottom: 8px;
+        }
+        .knowledge-section ul {
+            margin-left: 20px;
+        }
+        .knowledge-section li {
+            font-size: 11px;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 6px;
+        }
+        .key-point {
+            background: rgba(14,165,233,0.1);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 3px solid #0ea5e9;
+        }
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .status-green { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+        .status-yellow { background: #eab308; box-shadow: 0 0 10px #eab308; }
+        .status-red { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <header>
+        <span class="logo">🛰️ SATCOM SIMULATOR</span>
+        <a href="index.html" class="back-btn">◀ 返回</a>
+    </header>
+    <main>
+        <div class="left-panel">
+            <div>
+                <div class="section-title">🌍 轨道类型</div>
+                <button class="orbit-btn active" id="leo-btn" onclick="setOrbit('LEO')">
+                    <span>🛸</span> LEO (低轨)
+                </button>
+                <button class="orbit-btn" id="meo-btn" onclick="setOrbit('MEO')">
+                    <span>🛰️</span> MEO (中轨)
+                </button>
+                <button class="orbit-btn" id="geo-btn" onclick="setOrbit('GEO')">
+                    <span>🌏</span> GEO (地球同步)
+                </button>
+            </div>
+            
+            <div>
+                <div class="section-title">⚙️ 轨道参数</div>
+                <div class="param-slider">
+                    <div class="param-label">轨道高度 <span id="altitude-val">500</span> km</div>
+                    <input type="range" id="altitude" min="100" max="36000" step="100" value="500">
+                </div>
+                <div class="param-slider">
+                    <div class="param-label">轨道倾角 <span id="inclination-val">55</span>°</div>
+                    <input type="range" id="inclination" min="0" max="90" step="5" value="55">
+                </div>
+                <div class="param-slider">
+                    <div class="param-label">卫星数量 <span id="satCount-val">60</span></div>
+                    <input type="range" id="satCount" min="10" max="100" step="5" value="60">
+                </div>
+            </div>
+            
+            <div>
+                <div class="section-title">📡 链路参数</div>
+                <div class="param-slider">
+                    <div class="param-label">发射功率 <span id="txPower-val">30</span> dBm</div>
+                    <input type="range" id="txPower" min="10" max="50" step="2" value="30">
+                </div>
+                <div class="param-slider">
+                    <div class="param-label">工作频率 <span id="freq-val">12</span> GHz</div>
+                    <input type="range" id="freq" min="1" max="40" step="1" value="12">
+                </div>
+                <div class="param-slider">
+                    <div class="param-label">降雨损耗 <span id="rainLoss-val">0</span> dB</div>
+                    <input type="range" id="rainLoss" min="0" max="25" step="1" value="0">
+                </div>
+            </div>
+        </div>
+        
+        <div class="canvas-container">
+            <canvas id="canvas"></canvas>
+            <div class="info-panel">
+                <div class="info-item">
+                    <div class="info-label">轨道周期</div>
+                    <div class="info-value" id="period">95 min</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">覆盖范围</div>
+                    <div class="info-value" id="coverage">45%</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">可见卫星</div>
+                    <div class="info-value" id="visible">12</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">链路状态</div>
+                    <div class="info-value" id="linkStatus"><span class="status-indicator status-green"></span>正常</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="right-panel">
+            <div class="control-card">
+                <div class="section-title">🎮 仿真控制</div>
+                <div class="btn-group">
+                    <button class="btn active" id="play-btn" onclick="toggleSimulation()">
+                        ▶ 运行
+                    </button>
+                    <button class="btn" id="reset-btn" onclick="resetSimulation()">
+                        ↺ 重置
+                    </button>
+                </div>
+                
+                <div class="section-title" style="margin-top: 15px;">⚠️ 故障注入</div>
+                <div class="btn-group">
+                    <button class="btn danger" id="rain-btn" onclick="toggleRain()">
+                        🌧️ 雨衰
+                    </button>
+                    <button class="btn danger" id="jam-btn" onclick="toggleJamming()">
+                        📻 干扰
+                    </button>
+                    <button class="btn danger" id="fail-btn" onclick="toggleSatelliteFailure()">
+                        💥 卫星失效
+                    </button>
+                    <button class="btn" id="clear-btn" onclick="clearFaults()">
+                        ✅ 清除故障
+                    </button>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-box success">
+                        <div class="stat-label">EIRP</div>
+                        <div class="stat-value" id="eirp">70 dBW</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">自由空间损耗</div>
+                        <div class="stat-value" id="fspl">180 dB</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">接收功率</div>
+                        <div class="stat-value" id="rxPower">-125 dBm</div>
+                    </div>
+                    <div class="stat-box warn">
+                        <div class="stat-label">链路余量</div>
+                        <div class="stat-value" id="margin">5 dB</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="knowledge-panel">
+                <div class="knowledge-title">📚 卫星通信知识</div>
+                
+                <div class="knowledge-section">
+                    <h4>🛸 低轨卫星 (LEO)</h4>
+                    <p>轨道高度：100-2000 km</p>
+                    <p>周期：90-120分钟</p>
+                    <p>特点：延迟低（50ms），需要星座组网，覆盖全球需要大量卫星（如Starlink）</p>
+                </div>
+                
+                <div class="knowledge-section">
+                    <h4>🛰️ 中轨卫星 (MEO)</h4>
+                    <p>轨道高度：2000-35786 km</p>
+                    <p>周期：6-12小时</p>
+                    <p>特点：平衡延迟和覆盖，常用于导航卫星（如GPS、北斗）</p>
+                </div>
+                
+                <div class="knowledge-section">
+                    <h4>🌏 地球同步卫星 (GEO)</h4>
+                    <p>轨道高度：35786 km</p>
+                    <p>周期：24小时（与地球自转同步）</p>
+                    <p>特点：固定覆盖，延迟高（250ms），常用于广播电视和通信</p>
+                </div>
+                
+                <div class="key-point">
+                    <strong>关键原理：</strong>卫星通信利用电磁波在自由空间传播，通过地面站、卫星转发器实现远距离通信。链路预算是设计卫星通信系统的核心，需考虑发射功率、天线增益、传播损耗等因素。
+                </div>
+                
+                <div class="knowledge-section">
+                    <h4>📡 链路预算公式</h4>
+                    <div class="formula-panel">
+                        <div class="formula-item">
+                            <div class="formula">EIRP = P_t + G_t</div>
+                            <div class="formula-desc">等效全向辐射功率</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula">FSPL = 20log(d) + 20log(f) + 32.45</div>
+                            <div class="formula-desc">自由空间传播损耗</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula">Margin = P_r - P_threshold</div>
+                            <div class="formula-desc">链路余量</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        
+        let orbitType = 'LEO';
+        let altitude = 500;
+        let inclination = 55;
+        let satCount = 60;
+        let txPower = 30;
+        let freq = 12;
+        let rainLoss = 0;
+        
+        let running = true;
+        let time = 0;
+        let satellites = [];
+        let groundStations = [];
+        let signalPaths = [];
+        let particles = [];
+        
+        let hasRain = false;
+        let hasJamming = false;
+        let failedSatellites = new Set();
+        
+        const SPEED_OF_LIGHT = 3e8;
+        const EARTH_RADIUS = 6371;
+        const ORBIT_DATA = {
+            LEO: { alt: 500, period: 95, color: '#22c55e', name: '低轨' },
+            MEO: { alt: 20200, period: 720, color: '#3b82f6', name: '中轨' },
+            GEO: { alt: 35786, period: 1440, color: '#f59e0b', name: '地球同步' }
+        };
+        
+        function init() {
+            resizeCanvas();
+            initSatellites();
+            initGroundStations();
+            initParticles();
+            animate();
+        }
+        
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            width = rect.width;
+            height = rect.height;
+            canvas.width = width * window.devicePixelRatio;
+            canvas.height = height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+        
+        function initSatellites() {
+            satellites = [];
+            const numPlanes = Math.ceil(satCount / 20);
+            const satsPerPlane = Math.ceil(satCount / numPlanes);
+            
+            for (let plane = 0; plane < numPlanes; plane++) {
+                const planeOffset = (plane / numPlanes) * Math.PI * 2;
+                for (let i = 0; i < satsPerPlane; i++) {
+                    const angleOffset = (i / satsPerPlane) * Math.PI * 2;
+                    satellites.push({
+                        id: plane * satsPerPlane + i,
+                        plane,
+                        theta: angleOffset,
+                        phi: planeOffset,
+                        speed: 0.005 * (1 - altitude / 40000),
+                        inclination: inclination * Math.PI / 180
+                    });
+                }
+            }
+        }
+        
+        function initGroundStations() {
+            groundStations = [
+                { x: 0.2, y: 0.5, name: '北京' },
+                { x: 0.5, y: 0.35, name: '纽约' },
+                { x: 0.8, y: 0.55, name: '伦敦' }
+            ];
+        }
+        
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 30; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 2 + 0.5,
+                    speed: Math.random() * 0.5 + 0.1,
+                    opacity: Math.random() * 0.5 + 0.2
+                });
+            }
+        }
+        
+        function setOrbit(type) {
+            orbitType = type;
+            altitude = ORBIT_DATA[type].alt;
+            document.getElementById('altitude').value = altitude;
+            document.getElementById('altitude-val').textContent = altitude;
+            
+            document.querySelectorAll('.orbit-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(type.toLowerCase() + '-btn').classList.add('active');
+            
+            initSatellites();
+            updateStats();
+        }
+        
+        function update() {
+            if (!running) return;
+            time += 0.016;
+            
+            satellites.forEach(sat => {
+                sat.theta += sat.speed;
+                if (sat.theta > Math.PI * 2) sat.theta -= Math.PI * 2;
+            });
+            
+            updateSignalPaths();
+            updateParticles();
+        }
+        
+        function updateSignalPaths() {
+            signalPaths = [];
+            const visibleSats = getVisibleSatellites();
+            
+            groundStations.forEach((gs, gsIdx) => {
+                const nearestSat = findNearestSatellite(gs);
+                if (nearestSat && !failedSatellites.has(nearestSat.id)) {
+                    const satScreenPos = getSatelliteScreenPos(nearestSat);
+                    signalPaths.push({
+                        from: { x: gs.x * width, y: gs.y * height },
+                        to: satScreenPos,
+                        active: !hasJamming,
+                        rainAttenuated: hasRain
+                    });
+                    
+                    if (gsIdx < groundStations.length - 1) {
+                        const nextGs = groundStations[gsIdx + 1];
+                        const nextNearest = findNearestSatellite(nextGs);
+                        if (nextNearest && !failedSatellites.has(nextNearest.id)) {
+                            const nextPos = getSatelliteScreenPos(nextNearest);
+                            signalPaths.push({
+                                from: satScreenPos,
+                                to: nextPos,
+                                active: !hasJamming,
+                                isInterSat: true,
+                                rainAttenuated: false
+                            });
+                        }
+                    }
+                }
+            });
+        }
+        
+        function getVisibleSatellites() {
+            return satellites.filter(sat => {
+                const pos = getSatelliteScreenPos(sat);
+                return pos.y > 0 && !failedSatellites.has(sat.id);
+            });
+        }
+        
+        function findNearestSatellite(gs) {
+            const gsX = gs.x * width;
+            const gsY = gs.y * height;
+            let nearest = null;
+            let minDist = Infinity;
+            
+            satellites.forEach(sat => {
+                if (failedSatellites.has(sat.id)) return;
+                const pos = getSatelliteScreenPos(sat);
+                if (pos.y < 0) return;
+                
+                const dist = Math.sqrt((pos.x - gsX) ** 2 + (pos.y - gsY) ** 2);
+                if (dist < minDist) {
+                    minDist = dist;
+                    nearest = sat;
+                }
+            });
+            
+            return nearest;
+        }
+        
+        function getSatelliteScreenPos(sat) {
+            const orbitScale = 1 - altitude / (40000 + altitude);
+            const baseY = height * 0.3;
+            const orbitRadius = height * 0.25 * (1 + orbitScale);
+            
+            const x = width * 0.5 + Math.cos(sat.theta) * orbitRadius;
+            const y = baseY + Math.sin(sat.theta) * orbitRadius * Math.cos(sat.inclination);
+            
+            return { x, y };
+        }
+        
+        function updateParticles() {
+            particles.forEach(p => {
+                p.x -= p.speed;
+                if (p.x < -10) {
+                    p.x = width + 10;
+                    p.y = Math.random() * height;
+                }
+            });
+        }
+        
+        function draw() {
+            ctx.fillStyle = 'rgba(0,0,0,0.15)';
+            ctx.fillRect(0, 0, width, height);
+            
+            drawStars();
+            drawOrbits();
+            drawEarth();
+            drawGroundStations();
+            drawSatellites();
+            drawSignalPaths();
+            drawAtmosphereEffects();
+        }
+        
+        function drawStars() {
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,255,255,${p.opacity})`;
+                ctx.fill();
+            });
+        }
+        
+        function drawOrbits() {
+            const orbitColor = ORBIT_DATA[orbitType].color;
+            const baseY = height * 0.3;
+            const orbitRadius = height * 0.25;
+            
+            ctx.strokeStyle = `${orbitColor}30`;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([10, 5]);
+            
+            ctx.beginPath();
+            ctx.ellipse(width * 0.5, baseY, orbitRadius, orbitRadius * Math.cos(inclination * Math.PI / 180), 0, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            ctx.setLineDash([]);
+            
+            ctx.fillStyle = `${orbitColor}50`;
+            ctx.font = '12px Orbitron';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${orbitType} 轨道`, width * 0.5, baseY + orbitRadius + 30);
+        }
+        
+        function drawEarth() {
+            const earthX = width * 0.5;
+            const earthY = height * 0.75;
+            const earthRadius = Math.min(width, height) * 0.12;
+            
+            const gradient = ctx.createRadialGradient(
+                earthX - earthRadius * 0.3, earthY - earthRadius * 0.3, 0,
+                earthX, earthY, earthRadius
+            );
+            gradient.addColorStop(0, '#1e40af');
+            gradient.addColorStop(0.5, '#0f172a');
+            gradient.addColorStop(1, '#020617');
+            
+            ctx.beginPath();
+            ctx.arc(earthX, earthY, earthRadius, 0, Math.PI * 2);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            
+            ctx.strokeStyle = 'rgba(14,165,233,0.3)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.arc(earthX, earthY, earthRadius * 1.1, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            ctx.fillStyle = '#0ea5e9';
+            ctx.font = '11px Orbitron';
+            ctx.fillText('地球', earthX, earthY + earthRadius + 25);
+        }
+        
+        function drawGroundStations() {
+            groundStations.forEach(gs => {
+                const x = gs.x * width;
+                const y = gs.y * height;
+                
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = '#22c55e';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.arc(x, y, 15, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#22c55e';
+                ctx.font = '10px Orbitron';
+                ctx.textAlign = 'center';
+                ctx.fillText(gs.name, x, y + 25);
+            });
+        }
+        
+        function drawSatellites() {
+            satellites.forEach(sat => {
+                const pos = getSatelliteScreenPos(sat);
+                if (pos.y < -20) return;
+                
+                const isFailed = failedSatellites.has(sat.id);
+                const satColor = isFailed ? '#ef4444' : ORBIT_DATA[orbitType].color;
+                
+                ctx.save();
+                ctx.translate(pos.x, pos.y);
+                
+                ctx.fillStyle = isFailed ? '#374151' : '#1f2937';
+                ctx.fillRect(-6, -3, 12, 6);
+                
+                ctx.strokeStyle = satColor;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(-6, -3, 12, 6);
+                
+                ctx.fillStyle = satColor;
+                ctx.beginPath();
+                ctx.arc(0, 0, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                if (!isFailed) {
+                    ctx.strokeStyle = `${satColor}60`;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 15, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                
+                ctx.restore();
+            });
+        }
+        
+        function drawSignalPaths() {
+            signalPaths.forEach(path => {
+                const color = path.active ? (path.rainAttenuated ? '#f97316' : '#0ea5e9') : '#ef4444';
+                
+                ctx.beginPath();
+                ctx.moveTo(path.from.x, path.from.y);
+                ctx.lineTo(path.to.x, path.to.y);
+                ctx.strokeStyle = `${color}80`;
+                ctx.lineWidth = path.isInterSat ? 2 : 3;
+                ctx.stroke();
+                
+                ctx.shadowColor = color;
+                ctx.shadowBlur = path.active ? 15 : 5;
+                ctx.beginPath();
+                ctx.moveTo(path.from.x, path.from.y);
+                ctx.lineTo(path.to.x, path.to.y);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = path.isInterSat ? 1 : 2;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                
+                const progress = (time * 3) % 1;
+                const px = path.from.x + (path.to.x - path.from.x) * progress;
+                const py = path.from.y + (path.to.y - path.from.y) * progress;
+                
+                ctx.beginPath();
+                ctx.arc(px, py, 4, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+            });
+        }
+        
+        function drawAtmosphereEffects() {
+            if (hasRain) {
+                ctx.fillStyle = 'rgba(59,130,246,0.2)';
+                ctx.fillRect(0, height * 0.4, width, height * 0.4);
+                
+                for (let i = 0; i < 50; i++) {
+                    const x = (time * 50 + i * 30) % width;
+                    const y = height * 0.4 + (time * 100 + i * 50) % (height * 0.4);
+                    ctx.fillStyle = 'rgba(147,197,253,0.3)';
+                    ctx.fillRect(x, y, 2, 15);
+                }
+            }
+            
+            if (hasJamming) {
+                ctx.fillStyle = 'rgba(239,68,68,0.1)';
+                ctx.fillRect(0, 0, width, height);
+                
+                for (let i = 0; i < 20; i++) {
+                    const x = Math.sin(time * 5 + i) * width * 0.3 + width * 0.5;
+                    const y = Math.cos(time * 3 + i) * height * 0.3 + height * 0.5;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 50 + Math.sin(time * 10 + i) * 20, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(239,68,68,0.2)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        function updateStats() {
+            const period = ORBIT_DATA[orbitType].period;
+            const coverage = Math.min(100, Math.round((1 - altitude / 40000) * 100));
+            const visible = Math.min(satCount, Math.round(getVisibleSatellites().length));
+            
+            document.getElementById('period').textContent = period + ' min';
+            document.getElementById('coverage').textContent = coverage + '%';
+            document.getElementById('visible').textContent = visible;
+            
+            const eirp = txPower + 40 - 30;
+            const fspl = calculateFSPL();
+            const totalLoss = fspl + rainLoss + (hasJamming ? 15 : 0);
+            const rxPower = eirp + 35 - totalLoss + 30;
+            const margin = rxPower + 130;
+            
+            document.getElementById('eirp').textContent = eirp.toFixed(1) + ' dBW';
+            document.getElementById('fspl').textContent = fspl.toFixed(0) + ' dB';
+            document.getElementById('rxPower').textContent = rxPower.toFixed(1) + ' dBm';
+            document.getElementById('margin').textContent = margin.toFixed(1) + ' dB';
+            
+            const marginBox = document.getElementById('margin').parentElement;
+            if (margin > 10) {
+                marginBox.className = 'stat-box success';
+            } else if (margin > 0) {
+                marginBox.className = 'stat-box warn';
+            } else {
+                marginBox.className = 'stat-box fail';
+            }
+            
+            const linkStatus = document.getElementById('linkStatus');
+            if (failedSatellites.size > 0) {
+                linkStatus.innerHTML = '<span class="status-indicator status-red"></span>卫星失效';
+            } else if (hasJamming) {
+                linkStatus.innerHTML = '<span class="status-indicator status-red"></span>信号干扰';
+            } else if (hasRain && rainLoss > 10) {
+                linkStatus.innerHTML = '<span class="status-indicator status-yellow"></span>雨衰严重';
+            } else {
+                linkStatus.innerHTML = '<span class="status-indicator status-green"></span>正常';
+            }
+        }
+        
+        function calculateFSPL() {
+            const d = (EARTH_RADIUS + altitude) * 1000 * 2;
+            const f = freq * 1e9;
+            return 20 * Math.log10(d) + 20 * Math.log10(f) + 20 * Math.log10(4 * Math.PI / SPEED_OF_LIGHT);
+        }
+        
+        function toggleSimulation() {
+            running = !running;
+            const btn = document.getElementById('play-btn');
+            btn.classList.toggle('active');
+            btn.textContent = running ? '⏸ 暂停' : '▶ 运行';
+        }
+        
+        function resetSimulation() {
+            time = 0;
+            failedSatellites.clear();
+            hasRain = false;
+            hasJamming = false;
+            rainLoss = 0;
+            document.getElementById('rainLoss').value = 0;
+            document.getElementById('rainLoss-val').textContent = 0;
+            updateStats();
+        }
+        
+        function toggleRain() {
+            hasRain = !hasRain;
+            const btn = document.getElementById('rain-btn');
+            btn.classList.toggle('active');
+            if (hasRain) {
+                rainLoss = 15;
+                document.getElementById('rainLoss').value = 15;
+                document.getElementById('rainLoss-val').textContent = 15;
+            } else {
+                rainLoss = 0;
+                document.getElementById('rainLoss').value = 0;
+                document.getElementById('rainLoss-val').textContent = 0;
+            }
+            updateStats();
+        }
+        
+        function toggleJamming() {
+            hasJamming = !hasJamming;
+            document.getElementById('jam-btn').classList.toggle('active');
+            updateStats();
+        }
+        
+        function toggleSatelliteFailure() {
+            if (satellites.length > 0) {
+                const randIdx = Math.floor(Math.random() * satellites.length);
+                const satId = satellites[randIdx].id;
+                
+                if (failedSatellites.has(satId)) {
+                    failedSatellites.delete(satId);
+                } else {
+                    failedSatellites.add(satId);
+                }
+            }
+            updateStats();
+        }
+        
+        function clearFaults() {
+            hasRain = false;
+            hasJamming = false;
+            failedSatellites.clear();
+            rainLoss = 0;
+            
+            document.getElementById('rain-btn').classList.remove('active');
+            document.getElementById('jam-btn').classList.remove('active');
+            document.getElementById('rainLoss').value = 0;
+            document.getElementById('rainLoss-val').textContent = 0;
+            updateStats();
+        }
+        
+        function animate() {
+            resizeCanvas();
+            update();
+            draw();
+            requestAnimationFrame(animate);
+        }
+        
+        document.getElementById('altitude').addEventListener('input', (e) => {
+            altitude = parseInt(e.target.value);
+            document.getElementById('altitude-val').textContent = altitude;
+            initSatellites();
+            updateStats();
+        });
+        
+        document.getElementById('inclination').addEventListener('input', (e) => {
+            inclination = parseInt(e.target.value);
+            document.getElementById('inclination-val').textContent = inclination;
+            satellites.forEach(sat => {
+                sat.inclination = inclination * Math.PI / 180;
+            });
+        });
+        
+        document.getElementById('satCount').addEventListener('input', (e) => {
+            satCount = parseInt(e.target.value);
+            document.getElementById('satCount-val').textContent = satCount;
+            initSatellites();
+            updateStats();
+        });
+        
+        document.getElementById('txPower').addEventListener('input', (e) => {
+            txPower = parseInt(e.target.value);
+            document.getElementById('txPower-val').textContent = txPower;
+            updateStats();
+        });
+        
+        document.getElementById('freq').addEventListener('input', (e) => {
+            freq = parseInt(e.target.value);
+            document.getElementById('freq-val').textContent = freq;
+            updateStats();
+        });
+        
+        document.getElementById('rainLoss').addEventListener('input', (e) => {
+            rainLoss = parseInt(e.target.value);
+            document.getElementById('rainLoss-val').textContent = rainLoss;
+            hasRain = rainLoss > 0;
+            document.getElementById('rain-btn').classList.toggle('active', hasRain);
+            updateStats();
+        });
+        
+        window.addEventListener('resize', init);
+        init();
+    </script>
+</body>
+</html>

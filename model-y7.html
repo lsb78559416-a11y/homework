@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>脉冲星辐射束</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #000; color: #f1f5f9; font-family: 'Orbitron', sans-serif; overflow: hidden; height: 100vh; }
+        .bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; background: radial-gradient(ellipse at 30% 40%, rgba(245,158,11,0.3) 0%, transparent 50%), radial-gradient(ellipse at 70% 60%, rgba(217,119,6,0.2) 0%, transparent 50%); animation: pulse 6s infinite; }
+        @keyframes pulse { 0%,100% { opacity:0.6; } 50% { opacity:1; } }
+        header { position: fixed; top:0; left:0; right:0; padding:20px 40px; background: rgba(0,0,0,0.95); border-bottom: 2px solid rgba(245,158,11,0.6); display:flex; justify-content: space-between; z-index:10000; box-shadow:0 5px 30px rgba(0,0,0,0.8); }
+        .logo { font-size:24px; color:#f59e0b; text-shadow:0 0 30px rgba(245,158,11,0.8); }
+        .back-btn { color:#f59e0b; text-decoration:none; border:2px solid rgba(245,158,11,0.8); padding:12px 28px; border-radius:8px; transition:all 0.3s; font-weight:700; letter-spacing:2px; background:rgba(0,0,0,0.8); box-shadow:0 0 20px rgba(245,158,11,0.3); position:relative; z-index:10001; }
+        .back-btn:hover { background: rgba(245,158,11,0.2); box-shadow:0 0 40px rgba(245,158,11,0.6); transform: scale(1.05); }
+        main { position:relative; z-index:10; padding:120px 40px 40px; height:100vh; display:grid; grid-template-columns:1fr 350px; gap:30px; }
+        .hero { grid-column:1/-1; text-align:center; padding:20px 0; }
+        .hero h1 { font-size:48px; color: transparent; background: linear-gradient(135deg, #f59e0b, #d97706, #f59e0b); -webkit-background-clip:text; background-clip:text; animation: glow 3s infinite alternate; }
+        @keyframes glow { from { filter: drop-shadow(0 0 30px rgba(245,158,11,0.8)); } to { filter: drop-shadow(0 0 50px rgba(217,119,6,0.8)); } }
+        .canvas-container { background: rgba(0,0,0,0.6); border:2px solid rgba(245,158,11,0.4); border-radius:15px; padding:20px; position:relative; overflow:hidden; }
+        canvas { width:100%; height:100%; border-radius:10px; display:block; }
+        .controls { background: rgba(0,0,0,0.6); border:2px solid rgba(245,158,11,0.4); border-radius:15px; padding:25px; display:flex; flex-direction:column; gap:20px; overflow-y:auto; max-height: calc(100vh - 200px); }
+        .control-group { background: rgba(245,158,11,0.05); padding:20px; border-radius:10px; border:1px solid rgba(245,158,11,0.2); }
+        .control-label { font-size:14px; color: rgba(255,255,255,0.8); margin-bottom:12px; letter-spacing:1px; }
+        .value-display { color:#f59e0b; font-weight:700; font-size:18px; }
+        input[type="range"] { width:100%; height:8px; background: rgba(245,158,11,0.2); border-radius:4px; -webkit-appearance:none; outline:none; }
+        input[type="range"]::-webkit-slider-thumb { width:20px; height:20px; background: linear-gradient(135deg,#f59e0b,#d97706); border-radius:50%; cursor:pointer; box-shadow:0 0 20px rgba(245,158,11,0.8); -webkit-appearance:none; }
+        .btn-group { display:flex; gap:10px; flex-wrap: wrap; }
+        .btn { flex:1; min-width:100px; padding:12px 20px; background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(217,119,6,0.2)); border:2px solid rgba(245,158,11,0.6); border-radius:8px; color:#f59e0b; font-size:14px; font-weight:700; cursor:pointer; transition:all 0.3s; font-family:'Orbitron', sans-serif; letter-spacing:1px; }
+        .btn:hover { background: linear-gradient(135deg, rgba(245,158,11,0.4), rgba(217,119,6,0.4)); box-shadow:0 0 30px rgba(245,158,11,0.5); transform: translateY(-2px); }
+        .btn.active { background: linear-gradient(135deg,#f59e0b,#d97706); color:#000; box-shadow:0 0 30px rgba(245,158,11,0.8); }
+        .stats { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+        .stat { background: rgba(245,158,11,0.1); padding:15px; border-radius:8px; text-align:center; border:1px solid rgba(245,158,11,0.3); }
+        .stat-label { font-size:11px; color: rgba(255,255,255,0.6); margin-bottom:8px; }
+        .stat-value { font-size:20px; color:#f59e0b; font-weight:700; }
+        .formula-panel { background: rgba(0,0,0,0.7); border:1px solid rgba(217,119,6,0.4); border-radius:10px; padding:20px; }
+        .formula-title { font-size:16px; color:#d97706; margin-bottom:15px; font-weight:700; }
+        .formula-item { margin-bottom:12px; padding:12px; background: rgba(0,0,0,0.5); border-radius:8px; border-left:3px solid #f59e0b; }
+        .formula { font-size:14px; color:#f59e0b; margin-bottom:5px; font-weight:700; }
+        .formula-desc { font-size:11px; color: rgba(255,255,255,0.7); line-height:1.6; }
+        .info-panel { background: rgba(0,0,0,0.7); border:1px solid rgba(245,158,11,0.3); border-radius:10px; padding:20px; margin-top:15px; }
+        .info-title { font-size:14px; color:#f59e0b; margin-bottom:12px; font-weight:700; display:flex; align-items:center; gap:8px; }
+        .info-content { font-size:12px; color:rgba(255,255,255,0.8); line-height:1.8; }
+        .info-content strong { color:#fbbf24; }
+        .info-content ul { margin:10px 0 10px 20px; }
+        .info-content li { margin-bottom:8px; }
+        .key-point { background:rgba(245,158,11,0.1); padding:10px; border-radius:6px; margin:10px 0; border-left:3px solid #f59e0b; }
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <header><span class="logo">⭐ PULSAR LAB</span><a href="index.html" class="back-btn">◀ 返回</a></header>
+    <main>
+        <div class="hero"><h1>🌊 脉冲星辐射束</h1></div>
+        <div class="canvas-container"><canvas id="canvas"></canvas></div>
+        <div class="controls">
+            <div class="control-group">
+                <div class="control-label">🔄 自转周期 <span class="value-display" id="period-val">1.0</span> s</div>
+                <input type="range" id="period" min="0.1" max="5" step="0.1" value="1">
+            </div>
+            <div class="control-group">
+                <div class="control-label">🎯 观测倾角 <span class="value-display" id="view-val">45</span>°</div>
+                <input type="range" id="view" min="0" max="90" step="1" value="45">
+            </div>
+            <div class="control-group">
+                <div class="control-label">📐 束流张角 <span class="value-display" id="beam-val">15</span>°</div>
+                <input type="range" id="beam" min="5" max="45" step="1" value="15">
+            </div>
+            <div class="control-group">
+                <div class="btn-group">
+                    <button class="btn active" id="start-btn">▶ 模拟</button>
+                    <button class="btn" id="reset-btn">↺ 重置</button>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat"><div class="stat-label">脉冲频率</div><div class="stat-value" id="freq">1.0</div></div>
+                <div class="stat"><div class="stat-label">亮温度</div><div class="stat-value" id="temp">1e30</div></div>
+                <div class="stat"><div class="stat-label">探测概率</div><div class="stat-value" id="detect">50%</div></div>
+                <div class="stat"><div class="stat-label">脉冲宽度</div><div class="stat-value" id="width">5%</div></div>
+            </div>
+            <div class="formula-panel">
+                <div class="formula-title">📐 灯塔模型</div>
+                <div class="formula-item"><div class="formula">P = 2π/Ω</div><div class="formula-desc">自转周期与角速度</div></div>
+                <div class="formula-item"><div class="formula">θ_obs ≈ i + α</div><div class="formula-desc">观测几何条件</div></div>
+                <div class="formula-item"><div class="formula">T_b ∝ P⁻³</div><div class="formula-desc">亮温度标度律</div></div>
+            </div>
+            <div class="info-panel">
+                <div class="info-title">🔭 什么是脉冲星？</div>
+                <div class="info-content">
+                    <p><strong>脉冲星</strong>是快速旋转的中子星，其核心由中子组成，密度极高（相当于把太阳质量压缩到直径约20公里的球体中）。脉冲星拥有极强的磁场（可达10¹²高斯），形成沿磁轴方向的辐射束。</p>
+                    <div class="key-point">
+                        <strong>灯塔效应：</strong>脉冲星的辐射束像灯塔光束一样扫过地球，每当辐射束指向地球时，我们就探测到一个脉冲信号。
+                    </div>
+                    <p><strong>关键特性：</strong></p>
+                    <ul>
+                        <li>自转周期：毫秒级到秒级</li>
+                        <li>辐射频率：射电、光学、X射线、γ射线</li>
+                        <li>稳定性：堪比原子钟</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="info-panel">
+                <div class="info-title">🌟 发现历史</div>
+                <div class="info-content">
+                    <p><strong>1967年</strong>，英国天文学家乔斯林·贝尔（Jocelyn Bell）在剑桥大学攻读博士学位时，发现了第一颗脉冲星（PSR B1919+21）。当时她形容信号为"像一颗闪烁的星星"。</p>
+                    <p>脉冲星的发现被誉为20世纪最重要的天文学发现之一，安东尼·休伊什（Anthony Hewish）因此获得1974年诺贝尔物理学奖。</p>
+                </div>
+            </div>
+            <div class="info-panel">
+                <div class="info-title">🔬 科学意义</div>
+                <div class="info-content">
+                    <ul>
+                        <li><strong>检验引力理论：</strong>脉冲星双星系统是验证广义相对论的绝佳实验室</li>
+                        <li><strong>探测引力波：</strong>脉冲星计时阵列用于探测低频引力波</li>
+                        <li><strong>研究极端物理：</strong>研究物质在极端密度和磁场下的行为</li>
+                        <li><strong>宇宙计时：</strong>毫秒脉冲星可作为宇宙尺度的精确时钟</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, running=true, time=0;
+        let rotationPeriod=1.0, viewAngle=45, beamAngle=15;
+        let pulseHistory=[];
+        
+        function init() { resizeCanvas(); animate(); }
+        function resizeCanvas() { const rect=canvas.getBoundingClientRect(); width=rect.width; height=rect.height; canvas.width=width*window.devicePixelRatio; canvas.height=height*window.devicePixelRatio; ctx.scale(window.devicePixelRatio, window.devicePixelRatio); }
+        function update() { if (!running) return; time += 0.02; if (Math.random() > 0.9) { pulseHistory.push(isPulseDetected() ? 1 : 0); if (pulseHistory.length > 100) pulseHistory.shift(); } }
+        function isPulseDetected() { const angle = (time / rotationPeriod * Math.PI * 2) % (Math.PI * 2); const beamRad = beamAngle * Math.PI / 180; const viewRad = viewAngle * Math.PI / 180; const dist = Math.abs(angle - viewRad); return dist < beamRad || dist > Math.PI * 2 - beamRad; }
+        function draw() {
+            ctx.fillStyle='rgba(0,0,0,0.15)'; ctx.fillRect(0,0,width,height);
+            ctx.strokeStyle='rgba(245,158,11,0.2)'; ctx.lineWidth=1; for(let x=0;x<width;x+=40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,height); ctx.stroke(); } for(let y=0;y<height;y+=40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(width,y); ctx.stroke(); }
+            const cx=width/2, cy=height/2;
+            drawPulsar(cx, cy); drawBeams(cx, cy); drawLightCurve(); updateStats();
+        }
+        function drawPulsar(cx, cy) {
+            const r=40; const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,'#fef3c7'); g.addColorStop(0.5,'#f59e0b'); g.addColorStop(1,'#78350f'); ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle='#f59e0b'; ctx.lineWidth=3; ctx.stroke();
+            const rot = time / rotationPeriod * Math.PI * 2; const axis=100; ctx.beginPath(); ctx.moveTo(cx-axis*Math.sin(rot), cy-axis*Math.cos(rot)); ctx.lineTo(cx+axis*Math.sin(rot), cy+axis*Math.cos(rot)); ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2; ctx.stroke();
+        }
+        function drawBeams(cx, cy) {
+            const rot=time/rotationPeriod*Math.PI*2, beamRad=beamAngle*Math.PI/180, len=300;
+            for(let b=0;b<2;b++) { const base=rot + b*Math.PI; for(let l=0;l<3;l++) { const s=(l+1)*0.1; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(base-s)*len, cy+Math.sin(base-s)*len); ctx.lineTo(cx+Math.cos(base+s)*len, cy+Math.sin(base+s)*len); ctx.closePath(); const g=ctx.createRadialGradient(cx,cy,0,cx,cy,len); g.addColorStop(0,`rgba(245,158,11,${0.7-l*0.15})`); g.addColorStop(1,'rgba(245,158,11,0)'); ctx.fillStyle=g; ctx.fill(); } }
+        }
+        function drawLightCurve() {
+            const plotX=30, plotY=height-150, plotW=width-60, plotH=120; ctx.fillStyle='rgba(0,0,0,0.8)'; ctx.fillRect(plotX,plotY,plotW,plotH); ctx.strokeStyle='rgba(245,158,11,0.5)'; ctx.strokeRect(plotX,plotY,plotW,plotH);
+            ctx.beginPath(); for(let i=0;i<pulseHistory.length;i++) { const x=plotX + (i/pulseHistory.length)*plotW; const y=plotY + plotH - pulseHistory[i]*plotH*0.8; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.strokeStyle='rgba(245,158,11,0.9)'; ctx.lineWidth=2; ctx.stroke();
+            const currentPulse = isPulseDetected(); const pulseHeight=currentPulse?0.9:0.1; ctx.beginPath(); ctx.arc(plotX+plotW, plotY+plotH-pulseHeight*plotH*0.8, 6, 0, Math.PI*2); ctx.fillStyle=currentPulse?'#f59e0b':'#78350f'; ctx.fill();
+        }
+        function updateStats() {
+            const freq=(1/rotationPeriod).toFixed(1); const temp=(1e30/Math.pow(rotationPeriod,3)).toExponential(1); const detect=Math.round(beamAngle/90*100); const width=Math.round(beamAngle/3);
+            document.getElementById('freq').textContent=freq+' Hz'; document.getElementById('temp').textContent=temp+' K'; document.getElementById('detect').textContent=detect+'%'; document.getElementById('width').textContent=width+'%';
+        }
+        function animate() { resizeCanvas(); update(); draw(); requestAnimationFrame(animate); }
+        document.getElementById('period').addEventListener('input',e=>{ rotationPeriod=parseFloat(e.target.value); document.getElementById('period-val').textContent=rotationPeriod.toFixed(1); });
+        document.getElementById('view').addEventListener('input',e=>{ viewAngle=parseInt(e.target.value); document.getElementById('view-val').textContent=viewAngle; });
+        document.getElementById('beam').addEventListener('input',e=>{ beamAngle=parseInt(e.target.value); document.getElementById('beam-val').textContent=beamAngle; });
+        document.getElementById('start-btn').addEventListener('click',()=>{ running=!running; document.getElementById('start-btn').classList.toggle('active'); document.getElementById('start-btn').textContent=running?'⏸ 暂停':'▶ 模拟'; });
+        document.getElementById('reset-btn').addEventListener('click',()=>{ time=0; pulseHistory=[]; });
+        window.addEventListener('resize',()=>{}); init();
+    </script>
+</body></html>

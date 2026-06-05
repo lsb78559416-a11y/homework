@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>质谱仪 - 质量分析</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e0e1dd;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: rgba(139, 92, 246, 0.2);
+            border: 2px solid #8b5cf6;
+            border-radius: 8px;
+            color: #8b5cf6;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .back-btn:hover {
+            background: rgba(139, 92, 246, 0.4);
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #8b5cf6;
+            text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 25px;
+        }
+
+        .visualization-area {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .control-panel {
+            background: rgba(10, 10, 26, 0.95);
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .section-title {
+            color: #a855f7;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .control-item {
+            margin-bottom: 18px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        .control-value {
+            color: #8b5cf6;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(139, 92, 246, 0.2);
+            border-radius: 3px;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            background: linear-gradient(135deg, #8b5cf6, #a855f7);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn.secondary {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+        }
+
+        .info-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(6, 182, 212, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .info-title {
+            color: #06b6d4;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .info-text {
+            font-size: 11px;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='index.html'">← 返回主页</button>
+            <h1>⚛️ 质谱仪 - 质量分析</h1>
+            <div style="width: 150px;"></div>
+        </div>
+
+        <div class="subtitle">
+            <strong style="color: #8b5cf6;">电离 → 加速 → 按质量分离 → 出谱图</strong><br>
+            轻的离子偏转多，重的离子偏转少，质量分析器的核心原理！
+        </div>
+
+        <div class="main-grid">
+            <div class="visualization-area">
+                <canvas id="massSpecCanvas" width="1100" height="700"></canvas>
+            </div>
+
+            <div class="control-panel">
+                <div class="section-title">🎛️ 控制参数</div>
+                
+                <div class="control-item">
+                    <div class="control-label">
+                        <span>磁场强度</span>
+                        <span class="control-value" id="magneticFieldValue">0.5 T</span>
+                    </div>
+                    <input type="range" id="magneticField" min="0.2" max="1.0" value="0.5" step="0.05">
+                </div>
+
+                <div class="control-item">
+                    <div class="control-label">
+                        <span>加速电压</span>
+                        <span class="control-value" id="accelerationVoltageValue">2000 V</span>
+                    </div>
+                    <input type="range" id="accelerationVoltage" min="500" max="5000" value="2000" step="100">
+                </div>
+
+                <div class="control-item">
+                    <div class="control-label">
+                        <span>样品流速</span>
+                        <span class="control-value" id="sampleFlowValue">1.0 ×</span>
+                    </div>
+                    <input type="range" id="sampleFlow" min="0.2" max="3.0" value="1.0" step="0.2">
+                </div>
+
+                <button class="btn" id="startBtn" onclick="toggleSimulation()">▶️ 开始运行</button>
+                <button class="btn secondary" onclick="resetSimulation()">🔄 重置谱图</button>
+
+                <div class="info-box">
+                    <div class="info-title">📚 四步流程</div>
+                    <div class="info-text">
+                        <strong style="color: #fbbf24;">1. 离子源</strong>：分子电离成带正电离子<br>
+                        <strong style="color: #06b6d4;">2. 加速区</strong>：电场加速离子<br>
+                        <strong style="color: #ef4444;">3. 质量分析器</strong>：磁场偏转分离离子<br>
+                        <strong style="color: #00ff88;">4. 检测器</strong>：生成质谱图
+                    </div>
+                </div>
+
+                <div class="info-box" style="margin-top: 15px;">
+                    <div class="info-title">⚖️ 三种离子</div>
+                    <div class="info-text">
+                        <span style="color: #06b6d4;">● 轻离子 (H₂O):</span> 偏转最大<br>
+                        <span style="color: #fbbf24;">● 中离子 (CO₂):</span> 偏转适中<br>
+                        <span style="color: #ef4444;">● 重离子 (C₆H₆):</span> 偏转最小
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('massSpecCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let isRunning = false;
+        let animationId;
+        let ions = [];
+        let spectrumData = {
+            light: 0,
+            medium: 0,
+            heavy: 0
+        };
+
+        const ionTypes = [
+            { name: 'H₂O', mass: 18, color: '#06b6d4', charge: 1 },
+            { name: 'CO₂', mass: 44, color: '#fbbf24', charge: 1 },
+            { name: 'C₆H₆', mass: 78, color: '#ef4444', charge: 1 }
+        ];
+
+        let magneticField = 0.5;
+        let accelerationVoltage = 2000;
+        let sampleFlow = 1.0;
+
+        class Ion {
+            constructor(mass, color, x, y, charge) {
+                this.mass = mass;
+                this.color = color;
+                this.x = x;
+                this.y = y;
+                this.charge = charge;
+                this.phase = 'source';
+                this.angle = 0;
+                this.radius = 0;
+                this.detected = false;
+                this.vx = 0;
+                this.vy = 0;
+                this.speed = 0;
+                this.startX = 0;
+                this.startY = 0;
+            }
+
+            update() {
+                if (this.phase === 'source') {
+                    this.x += 1.5 * sampleFlow;
+                    if (this.x > 150) {
+                        this.phase = 'accelerator';
+                        this.speed = Math.sqrt((2 * this.charge * accelerationVoltage) / this.mass);
+                        this.vx = this.speed;
+                    }
+                } else if (this.phase === 'accelerator') {
+                    this.x += 2.5 * sampleFlow;
+                    if (this.x > 400) {
+                        this.phase = 'analyzer';
+                        this.radius = 0.2 + this.mass * 0.006;
+                        this.startX = 400;
+                        this.startY = this.y;
+                        this.angle = 0;
+                    }
+                } else if (this.phase === 'analyzer') {
+                    this.angle += 0.025 / this.radius;
+                    const centerX = 400;
+                    const centerY = 300;
+                    this.x = centerX + this.radius * 200 * Math.sin(this.angle);
+                    this.y = centerY - this.radius * 200 * (1 - Math.cos(this.angle));
+                    if (this.angle > 1.4 && this.y > 350) {
+                        this.phase = 'detector';
+                        if (this.mass === 18) {
+                            this.targetX = 250;
+                        } else if (this.mass === 44) {
+                            this.targetX = 420;
+                        } else {
+                            this.targetX = 590;
+                        }
+                    }
+                } else if (this.phase === 'detector') {
+                    if (this.x < this.targetX) {
+                        this.x += (this.targetX - this.x) * 0.08;
+                    }
+                    this.y += 0.8;
+                    if (!this.detected && this.y > 640) {
+                        this.detected = true;
+                        if (this.mass === 18) spectrumData.light++;
+                        if (this.mass === 44) spectrumData.medium++;
+                        if (this.mass === 78) spectrumData.heavy++;
+                    }
+                }
+            }
+
+            draw() {
+                const size = this.phase === 'analyzer' ? 7 : 5;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, size + 3, 0, Math.PI * 2);
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([3, 3]);
+                ctx.globalAlpha = 0.4;
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function drawStructure() {
+            ctx.strokeStyle = '#8b5cf6';
+            ctx.lineWidth = 3;
+
+            ctx.fillStyle = 'rgba(139, 92, 246, 0.1)';
+            ctx.fillRect(50, 200, 120, 200);
+            ctx.strokeRect(50, 200, 120, 200);
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('1. 离子源', 110, 430);
+            ctx.font = '12px Arial';
+            ctx.fillText('分子 → 正离子', 110, 450);
+
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.1)';
+            ctx.fillRect(150, 220, 270, 160);
+            ctx.strokeRect(150, 220, 270, 160);
+            ctx.fillStyle = '#06b6d4';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('2. 加速区', 285, 430);
+
+            for (let i = 0; i < 6; i++) {
+                ctx.beginPath();
+                ctx.moveTo(180 + i * 40, 220);
+                ctx.lineTo(180 + i * 40, 380);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.1)';
+            ctx.beginPath();
+            ctx.arc(420, 300, 240, -Math.PI / 2, Math.PI / 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ef4444';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('3. 质量分析器', 420, 560);
+            ctx.font = '12px Arial';
+            ctx.fillText('(磁场偏转分离)', 420, 580);
+
+            ctx.fillStyle = 'rgba(0, 255, 136, 0.1)';
+            ctx.fillRect(150, 600, 540, 80);
+            ctx.strokeRect(150, 600, 540, 80);
+            ctx.fillStyle = '#00ff88';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('4. 检测器', 420, 655);
+
+            ctx.fillStyle = '#06b6d4';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('H₂O (轻)', 250, 695);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillText('CO₂ (中)', 420, 695);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillText('C₆H₆ (重)', 590, 695);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(700, 200, 380, 200);
+            ctx.strokeStyle = '#8b5cf6';
+            ctx.strokeRect(700, 200, 380, 200);
+
+            ctx.fillStyle = '#a855f7';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('质谱图 (m/z)', 890, 260);
+            ctx.font = '11px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText('丰度', 710, 240);
+            ctx.textAlign = 'center';
+            ctx.fillText('18', 780, 395);
+            ctx.fillText('44', 890, 395);
+            ctx.fillText('78', 1000, 395);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText('0', 710, 380);
+            ctx.fillText('100%', 710, 280);
+        }
+
+        function drawSpectrum() {
+            const max = Math.max(spectrumData.light, spectrumData.medium, spectrumData.heavy, 1);
+            
+            const lightHeight = (spectrumData.light / max) * 100;
+            ctx.fillStyle = '#06b6d4';
+            ctx.fillRect(740, 370 - lightHeight, 80, lightHeight);
+            ctx.fillStyle = '#06b6d4';
+            ctx.font = '10px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(spectrumData.light, 780, 360 - lightHeight);
+
+            const mediumHeight = (spectrumData.medium / max) * 100;
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(850, 370 - mediumHeight, 80, mediumHeight);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillText(spectrumData.medium, 890, 360 - mediumHeight);
+
+            const heavyHeight = (spectrumData.heavy / max) * 100;
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(960, 370 - heavyHeight, 80, heavyHeight);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillText(spectrumData.heavy, 1000, 360 - heavyHeight);
+        }
+
+        function spawnIons() {
+            if (isRunning && Math.random() < 0.03 * sampleFlow) {
+                const type = ionTypes[Math.floor(Math.random() * ionTypes.length)];
+                const y = 280 + Math.random() * 40;
+                ions.push(new Ion(type.mass, type.color, 60, y, type.charge));
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawStructure();
+
+            spawnIons();
+
+            ions = ions.filter(ion => ion.x < 1000 && ion.y < 600);
+            ions.forEach(ion => {
+                ion.update();
+                ion.draw();
+            });
+
+            drawSpectrum();
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function toggleSimulation() {
+            isRunning = !isRunning;
+            const btn = document.getElementById('startBtn');
+            if (isRunning) {
+                btn.textContent = '⏸️ 暂停运行';
+            } else {
+                btn.textContent = '▶️ 开始运行';
+            }
+        }
+
+        function resetSimulation() {
+            spectrumData = { light: 0, medium: 0, heavy: 0 };
+            ions = [];
+        }
+
+        document.getElementById('magneticField').addEventListener('input', (e) => {
+            magneticField = parseFloat(e.target.value);
+            document.getElementById('magneticFieldValue').textContent = magneticField.toFixed(2) + ' T';
+        });
+
+        document.getElementById('accelerationVoltage').addEventListener('input', (e) => {
+            accelerationVoltage = parseInt(e.target.value);
+            document.getElementById('accelerationVoltageValue').textContent = accelerationVoltage + ' V';
+        });
+
+        document.getElementById('sampleFlow').addEventListener('input', (e) => {
+            sampleFlow = parseFloat(e.target.value);
+            document.getElementById('sampleFlowValue').textContent = sampleFlow.toFixed(1) + ' ×';
+        });
+
+        animate();
+    </script>
+</body>
+</html>

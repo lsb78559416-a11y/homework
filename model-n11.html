@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电动机原理 - 左手定则与安培力</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .container { max-width: 1800px; margin: 0 auto; }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px; padding: 10px;
+            background: rgba(245, 158, 11, 0.1); border-radius: 10px;
+        }
+        .back-btn {
+            padding: 10px 20px;
+            background: rgba(245, 158, 11, 0.2);
+            border: 2px solid #f59e0b;
+            border-radius: 8px; color: #f59e0b;
+            cursor: pointer; font-size: 14px;
+        }
+        h1 { font-size: 24px; color: #f59e0b; text-shadow: 0 0 15px rgba(245, 158, 11, 0.5); }
+        .main-grid { display: grid; grid-template-columns: 350px 1fr 350px; gap: 15px; }
+        .panel {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 10px; padding: 15px;
+        }
+        .section-title {
+            color: #f59e0b; font-size: 13px; font-weight: bold;
+            margin-bottom: 12px; padding-bottom: 8px;
+            border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .control-group { margin-bottom: 15px; }
+        .control-label {
+            font-size: 11px; color: #94a3b8; margin-bottom: 6px;
+            display: flex; justify-content: space-between;
+        }
+        .control-value { color: #f59e0b; font-weight: bold; }
+        input[type="range"] {
+            width: 100%; height: 6px;
+            background: rgba(245, 158, 11, 0.2);
+            border-radius: 3px; appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none; width: 18px; height: 18px;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            border-radius: 50%; cursor: pointer;
+        }
+        .btn {
+            width: 100%; padding: 12px; margin-top: 8px;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            border: none; border-radius: 8px;
+            color: #1e293b; font-size: 13px; font-weight: bold;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.5); }
+        canvas {
+            display: block; width: 100%; height: auto;
+            border-radius: 8px; background: #0f172a;
+        }
+        .info-box {
+            margin-top: 15px; padding: 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .info-title { color: #10b981; font-size: 12px; font-weight: bold; margin-bottom: 8px; }
+        .info-text { font-size: 10px; color: #94a3b8; line-height: 1.6; }
+        .status-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-top: 15px;
+        }
+        .status-item {
+            padding: 10px; background: rgba(245, 158, 11, 0.1);
+            border-radius: 6px; text-align: center;
+        }
+        .status-label { font-size: 10px; color: #94a3b8; margin-bottom: 4px; }
+        .status-value { font-size: 16px; font-weight: bold; color: #f59e0b; }
+        .vector-arrow { position: absolute; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='index.html'">← 返回主页</button>
+            <h1>🔋 电动机原理 - 左手定则与安培力</h1>
+            <div style="width: 150px;"></div>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="section-title">🎛️ 参数控制</div>
+                <div class="control-group">
+                    <div class="control-label"><span>电流强度</span><span class="control-value" id="current">2 A</span></div>
+                    <input type="range" id="currentSlider" min="0.5" max="5" value="2" step="0.5">
+                </div>
+                <div class="control-group">
+                    <div class="control-label"><span>磁场强度</span><span class="control-value" id="magneticField">1.5 T</span></div>
+                    <input type="range" id="magneticSlider" min="0.5" max="3" value="1.5" step="0.1">
+                </div>
+                <div class="control-group">
+                    <div class="control-label"><span>线圈匝数</span><span class="control-value" id="turns">10 匝</span></div>
+                    <input type="range" id="turnsSlider" min="5" max="20" value="10" step="1">
+                </div>
+
+                <div class="section-title">⚙️ 显示选项</div>
+                <button class="btn" onclick="toggleFieldLines()">📡 磁场线</button>
+                <button class="btn" onclick="toggleForceVector()">➡️ 受力方向</button>
+                <button class="btn" onclick="toggleCoilRotation()">🔄 线圈旋转</button>
+
+                <div class="btn-group" style="margin-top: 15px; display: grid; grid-template-columns: 1fr 1fr;">
+                    <button class="btn" onclick="startMotor()">▶️ 启动</button>
+                    <button class="btn" onclick="stopMotor()">⏹️ 停止</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <canvas id="motorCanvas" width="800" height="550"></canvas>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <div class="status-label">安培力</div>
+                        <div class="status-value" id="force">0 N</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">转速</div>
+                        <div class="status-value" id="rpm">0 RPM</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">扭矩</div>
+                        <div class="status-value" id="torque">0 N·m</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">状态</div>
+                        <div class="status-value" id="status">待机</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="section-title">📐 左手定则演示</div>
+                <canvas id="leftHandCanvas" width="320" height="180"></canvas>
+
+                <div class="info-box">
+                    <div class="info-title">⚡ 工作原理</div>
+                    <div class="info-text">
+                        <strong>左手定则:</strong><br>
+                        伸开左手，让磁感线穿过手心，四指指向电流方向，大拇指所指方向就是安培力方向。<br><br>
+                        <strong>安培力公式:</strong><br>
+                        F = BIL sin(θ)<br><br>
+                        <strong>电动机原理:</strong><br>
+                        通电线圈在磁场中受到安培力作用而转动。
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-title">🔧 关键部件</div>
+                    <div class="info-text">
+                        • <strong>定子:</strong> 固定不动的线圈或永磁体<br>
+                        • <strong>转子:</strong> 可旋转的线圈<br>
+                        • <strong>换向器:</strong> 改变电流方向<br>
+                        • <strong>电刷:</strong> 连接外部电源
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-title">📊 物理公式</div>
+                    <div class="info-text">
+                        <strong>安培力:</strong><br>
+                        F = BIL<br><br>
+                        <strong>力矩:</strong><br>
+                        τ = r × F<br><br>
+                        <strong>功率:</strong><br>
+                        P = τ × ω
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('motorCanvas');
+        const ctx = canvas.getContext('2d');
+        const handCanvas = document.getElementById('leftHandCanvas');
+        const handCtx = handCanvas.getContext('2d');
+
+        let running = false;
+        let current = 2;
+        let magneticField = 1.5;
+        let turns = 10;
+        let showFieldLines = true;
+        let showForceVector = true;
+        let showRotation = true;
+
+        let time = 0;
+        let rotationAngle = 0;
+        let rpm = 0;
+
+        function startMotor() {
+            if (!running) {
+                running = true;
+                animate();
+            }
+        }
+
+        function stopMotor() {
+            running = false;
+            document.getElementById('status').textContent = '已停止';
+        }
+
+        function toggleFieldLines() {
+            showFieldLines = !showFieldLines;
+        }
+
+        function toggleForceVector() {
+            showForceVector = !showForceVector;
+        }
+
+        function toggleCoilRotation() {
+            showRotation = !showRotation;
+        }
+
+        function drawMotor() {
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            if (showFieldLines) {
+                ctx.strokeStyle = 'rgba(59, 130, 246, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                for (let i = -3; i <= 3; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(100, centerY + i * 60);
+                    ctx.lineTo(canvas.width - 100, centerY + i * 60);
+                    ctx.stroke();
+                }
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#3b82f6';
+                ctx.font = '12px Arial';
+                ctx.fillText('N', canvas.width - 80, centerY - 100);
+                ctx.fillText('S', canvas.width - 80, centerY + 100);
+            }
+
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            if (showRotation && running) {
+                rotationAngle += 0.02 * current * magneticField;
+            }
+            ctx.rotate(rotationAngle);
+
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            const coilRadius = 80;
+            for (let i = 0; i < turns / 2; i++) {
+                const r = coilRadius - i * 8;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, r, 30, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(-coilRadius, 0, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(coilRadius, 0, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (showForceVector) {
+                const force = current * magneticField * 0.2;
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 3;
+                ctx.shadowColor = '#fbbf24';
+                ctx.shadowBlur = 10;
+                
+                ctx.beginPath();
+                ctx.moveTo(-coilRadius, 0);
+                ctx.lineTo(-coilRadius - force * 30, 30);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(coilRadius, 0);
+                ctx.lineTo(coilRadius + force * 30, -30);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('F', -coilRadius - force * 35, 45);
+                ctx.fillText('F', coilRadius + force * 25, -45);
+            }
+
+            ctx.restore();
+
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 120, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(centerX - 8, centerY - 150, 16, 30);
+            ctx.fillStyle = '#6b7280';
+            ctx.font = '10px Arial';
+            ctx.fillText('轴', centerX - 5, centerY - 130);
+        }
+
+        function drawLeftHand() {
+            handCtx.fillStyle = '#0f172a';
+            handCtx.fillRect(0, 0, handCanvas.width, handCanvas.height);
+
+            const cx = handCanvas.width / 2;
+            const cy = handCanvas.height / 2;
+
+            handCtx.fillStyle = '#f59e0b';
+            handCtx.beginPath();
+            handCtx.arc(cx, cy, 30, 0, Math.PI * 2);
+            handCtx.fill();
+
+            handCtx.strokeStyle = '#fbbf24';
+            handCtx.lineWidth = 3;
+            
+            handCtx.beginPath();
+            handCtx.moveTo(cx, cy - 30);
+            handCtx.lineTo(cx, cy - 60);
+            handCtx.stroke();
+            handCtx.fillStyle = '#fbbf24';
+            handCtx.beginPath();
+            handCtx.moveTo(cx - 8, cy - 60);
+            handCtx.lineTo(cx, cy - 70);
+            handCtx.lineTo(cx + 8, cy - 60);
+            handCtx.fill();
+
+            handCtx.strokeStyle = '#3b82f6';
+            handCtx.beginPath();
+            handCtx.moveTo(cx - 60, cy);
+            handCtx.lineTo(cx + 60, cy);
+            handCtx.stroke();
+            handCtx.fillStyle = '#3b82f6';
+            handCtx.beginPath();
+            handCtx.moveTo(cx + 60, cy - 8);
+            handCtx.lineTo(cx + 70, cy);
+            handCtx.lineTo(cx + 60, cy + 8);
+            handCtx.fill();
+
+            handCtx.strokeStyle = '#10b981';
+            handCtx.beginPath();
+            handCtx.moveTo(cx, cy);
+            handCtx.lineTo(cx + 40, cy + 40);
+            handCtx.stroke();
+            handCtx.fillStyle = '#10b981';
+            handCtx.beginPath();
+            handCtx.moveTo(cx + 40, cy + 40);
+            handCtx.lineTo(cx + 50, cy + 35);
+            handCtx.lineTo(cx + 55, cy + 45);
+            handCtx.lineTo(cx + 45, cy + 50);
+            handCtx.closePath();
+            handCtx.fill();
+
+            handCtx.fillStyle = '#94a3b8';
+            handCtx.font = '10px Arial';
+            handCtx.fillText('磁场 B', cx - 50, cy - 15);
+            handCtx.fillText('电流 I', cx + 20, cy - 50);
+            handCtx.fillText('力 F', cx + 50, cy + 50);
+        }
+
+        function animate() {
+            if (!running) return;
+
+            time += 0.016;
+
+            if (running) {
+                rpm = current * magneticField * 50;
+            } else {
+                rpm *= 0.95;
+            }
+
+            const force = current * magneticField * turns * 0.1;
+            const torque = force * 0.08;
+
+            document.getElementById('force').textContent = force.toFixed(2) + ' N';
+            document.getElementById('rpm').textContent = Math.round(rpm) + ' RPM';
+            document.getElementById('torque').textContent = torque.toFixed(2) + ' N·m';
+            document.getElementById('status').textContent = running ? '运行中' : '待机';
+
+            drawMotor();
+            drawLeftHand();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function() {
+            document.getElementById('currentSlider').addEventListener('input', (e) => {
+                current = parseFloat(e.target.value);
+                document.getElementById('current').textContent = current + ' A';
+            });
+
+            document.getElementById('magneticSlider').addEventListener('input', (e) => {
+                magneticField = parseFloat(e.target.value);
+                document.getElementById('magneticField').textContent = magneticField + ' T';
+            });
+
+            document.getElementById('turnsSlider').addEventListener('input', (e) => {
+                turns = parseInt(e.target.value);
+                document.getElementById('turns').textContent = turns + ' 匝';
+            });
+
+            drawMotor();
+            drawLeftHand();
+        };
+    </script>
+</body>
+</html>

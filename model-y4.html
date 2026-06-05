@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光子纠缠与量子通信</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0a0a1a; color:#fff; font-family:'Segoe UI',Arial,sans-serif; overflow:hidden; }
+        
+        header { padding:20px 30px; background:linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-bottom:2px solid #8b5cf6; display:flex; justify-content:space-between; align-items:center; }
+        .logo { font-size:24px; color:#8b5cf6; font-weight:bold; text-shadow:0 0 20px rgba(139,92,246,0.5); }
+        .back-btn { padding:12px 24px; background:linear-gradient(135deg, #8b5cf6, #a78bfa); color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:bold; }
+        
+        .main { display:flex; height:calc(100vh - 80px); }
+        
+        .visual-area { flex:1; display:flex; flex-direction:column; }
+        .canvas-row { flex:1; display:flex; gap:10px; padding:10px; }
+        .canvas-wrap { flex:1; background:rgba(0,0,0,0.5); border:2px solid #8b5cf6; border-radius:15px; overflow:hidden; position:relative; }
+        canvas { width:100%; height:100%; cursor:crosshair; }
+        
+        .control-panel { width:480px; background:linear-gradient(180deg, #1a1a2e 0%, #0f0f1a 100%); border-left:2px solid #8b5cf6; padding:20px; overflow-y:auto; }
+        
+        .section { margin-bottom:25px; }
+        .section-title { color:#8b5cf6; font-size:18px; font-weight:bold; margin-bottom:15px; padding-bottom:10px; border-bottom:1px solid rgba(139,92,246,0.3); }
+        
+        .btn { padding:12px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; transition:all 0.3s; margin:5px 0; width:100%; font-size:14px; }
+        .btn-purple { background:linear-gradient(135deg, #8b5cf6, #a78bfa); color:#fff; }
+        .btn-purple:hover { transform:scale(1.02); box-shadow:0 5px 20px rgba(139,92,246,0.4); }
+        .btn-green { background:linear-gradient(135deg, #22c55e, #4ade80); color:#000; }
+        .btn-green:hover { transform:scale(1.02); box-shadow:0 5px 20px rgba(34,197,94,0.4); }
+        .btn-red { background:linear-gradient(135deg, #ef4444, #f87171); color:#fff; }
+        .btn-red:hover { transform:scale(1.02); box-shadow:0 5px 20px rgba(239,68,68,0.4); }
+        .btn-blue { background:linear-gradient(135deg, #06b6d4, #22d3ee); color:#000; }
+        .btn-blue:hover { transform:scale(1.02); box-shadow:0 5px 20px rgba(6,182,212,0.4); }
+        
+        .slider-group { margin-bottom:15px; }
+        .slider-label { display:flex; justify-content:space-between; font-size:13px; color:#aaa; margin-bottom:5px; }
+        .slider-value { color:#8b5cf6; font-weight:bold; }
+        input[type="range"] { width:100%; height:8px; background:#333; border-radius:4px; outline:none; cursor:pointer; }
+        input[type="range"]::-webkit-slider-thumb { width:20px; height:20px; background:#8b5cf6; border-radius:50%; cursor:pointer; }
+        
+        .stats-grid { display:grid; grid-template-columns:2fr 2fr; gap:12px; }
+        .stat-card { background:rgba(139,92,246,0.1); border-radius:10px; padding:15px; text-align:center; transition:all 0.3s; }
+        .stat-card:hover { background:rgba(139,92,246,0.2); transform:scale(1.02); }
+        .stat-label { font-size:11px; color:#aaa; margin-bottom:5px; }
+        .stat-value { font-size:24px; font-weight:bold; color:#8b5cf6; }
+        
+        .principle-box { background:rgba(0,0,0,0.5); border-left:4px solid #8b5cf6; border-radius:0 10px 10px 0; padding:15px; margin-bottom:10px; cursor:pointer; transition:all 0.3s; }
+        .principle-box:hover { background:rgba(139,92,246,0.1); }
+        .principle-title { color:#8b5cf6; font-size:14px; font-weight:bold; margin-bottom:8px; }
+        .principle-text { font-size:12px; color:#aaa; line-height:1.6; }
+        
+        .bell-states { display:grid; grid-template-columns:2fr 2fr; gap:10px; }
+        .bell-btn { padding:12px; border:1px solid #8b5cf6; border-radius:8px; background:rgba(139,92,246,0.1); cursor:pointer; transition:all 0.3s; font-size:14px; }
+        .bell-btn:hover { background:rgba(139,92,246,0.3); }
+        .bell-btn.active { background:#8b5cf6; color:#000; transform:scale(1.05); }
+        
+        .fidelity-bar { height:25px; background:#333; border-radius:12px; overflow:hidden; margin:10px 0; }
+        .fidelity-fill { height:100%; background:linear-gradient(90deg, #22c55e, #8b5cf6); transition:width 0.5s; }
+        
+        .experiment-panel { background:rgba(0,0,0,0.5); border:2px solid #8b5cf6; border-radius:15px; padding:20px; margin-bottom:20px; }
+        .experiment-title { color:#8b5cf6; font-size:16px; font-weight:bold; margin-bottom:15px; }
+        .experiment-btn { padding:10px 20px; margin-right:10px; margin-bottom:10px; }
+        
+        .playback-controls { display:flex; gap:10px; margin-bottom:20px; }
+        .playback-btn { padding:10px 20px; border-radius:8px; border:none; cursor:pointer; font-weight:bold; }
+        
+        .drag-indicator { position:absolute; top:10px; right:10px; background:rgba(139,92,246,0.2); border:1px solid #8b5cf6; border-radius:8px; padding:10px; font-size:11px; color:#aaa; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">⚛️ 光子纠缠与量子通信</div>
+        <button class="back-btn" onclick="window.location.href='index.html'">返回主页</button>
+    </header>
+    
+    <div class="main">
+        <div class="visual-area">
+            <div class="canvas-row">
+                <div class="canvas-wrap">
+                    <canvas id="blochCanvas"></canvas>
+                    <div class="drag-indicator">🖱️ 拖拽球体改变量子态</div>
+                </div>
+                <div class="canvas-wrap">
+                    <canvas id="spdcCanvas"></canvas>
+                    <div class="drag-indicator">🖱️ 拖拽晶体调整角度</div>
+                </div>
+            </div>
+            <div class="canvas-row">
+                <div class="canvas-wrap">
+                    <canvas id="teleportCanvas"></canvas>
+                    <div class="drag-indicator">🖱️ 点击光子查看详情</div>
+                </div>
+                <div class="canvas-wrap">
+                    <canvas id="bellCanvas"></canvas>
+                    <div class="drag-indicator">🖱️ 点击粒子测量状态</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <div class="section">
+                <div class="section-title">� 演示控制</div>
+                <div class="playback-controls">
+                    <button class="playback-btn btn-green" onclick="togglePlay()">▶️ 播放</button>
+                    <button class="playback-btn btn-red" onclick="resetSimulation()">↺ 重置</button>
+                    <button class="playback-btn btn-blue" onclick="stepSimulation()">⏭️ 单步</button>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">🎯 实验模式</div>
+                <div class="experiment-panel">
+                    <div class="experiment-title">🔬 贝尔不等式测试</div>
+                    <button class="btn btn-purple experiment-btn" onclick="startBellTest()">开始测试</button>
+                    <button class="btn btn-green experiment-btn" onclick="showBellResults()">查看结果</button>
+                    <div class="stats-grid" style="margin-top:15px;">
+                        <div class="stat-card"><div class="stat-label">S值</div><div class="stat-value" id="bellS">0.00</div></div>
+                        <div class="stat-card"><div class="stat-label">违背度</div><div class="stat-value" id="bellViolation">0.00%</div></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">🔢 贝尔态选择</div>
+                <div class="bell-states">
+                    <button class="bell-btn active" id="bell0" onclick="setBellState(0)">|Φ⁺⟩</button>
+                    <button class="bell-btn" id="bell1" onclick="setBellState(1)">|Φ⁻⟩</button>
+                    <button class="bell-btn" id="bell2" onclick="setBellState(2)">|Ψ⁺⟩</button>
+                    <button class="bell-btn" id="bell3" onclick="setBellState(3)">|Ψ⁻⟩</button>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">🎛️ 参数控制</div>
+                <div class="slider-group">
+                    <div class="slider-label">晶体角度: <span class="slider-value" id="angleVal">45°</span></div>
+                    <input type="range" id="angleSlider" min="0" max="90" value="45">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">信道噪声: <span class="slider-value" id="noiseVal">5%</span></div>
+                    <input type="range" id="noiseSlider" min="0" max="30" value="5">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">探测器效率: <span class="slider-value" id="detectorVal">95%</span></div>
+                    <input type="range" id="detectorSlider" min="50" max="100" value="95">
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">📊 实时数据</div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-label">保真度</div><div class="stat-value" id="fidelity">95%</div></div>
+                    <div class="stat-card"><div class="stat-label">误码率</div><div class="stat-value" id="ber">2.5%</div></div>
+                    <div class="stat-card"><div class="stat-label">纠缠产额</div><div class="stat-value" id="yield">88%</div></div>
+                    <div class="stat-card"><div class="stat-label">贝尔违背</div><div class="stat-value" id="bellValue">2.828</div></div>
+                </div>
+                <div class="fidelity-bar"><div class="fidelity-fill" id="fidelityFill" style="width:95%"></div></div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">💡 核心原理</div>
+                <div class="principle-box" onclick="showPrinciple('entanglement')">
+                    <div class="principle-title">🔑 量子纠缠</div>
+                    <div class="principle-text">两个或多个粒子形成的量子系统，其量子态无法单独描述，必须作为整体描述。测量一个粒子会瞬间影响另一个，无论距离多远。</div>
+                </div>
+                <div class="principle-box" onclick="showPrinciple('teleport')">
+                    <div class="principle-title">📡 量子隐形传态</div>
+                    <div class="principle-text">利用纠缠对作为"传送通道"，将未知量子态从一个粒子传送到另一个粒子，原始态在发送端消失。</div>
+                </div>
+                <div class="principle-box" onclick="showPrinciple('bell')">
+                    <div class="principle-title">⚛️ 贝尔不等式</div>
+                    <div class="principle-text">验证量子力学与经典局域实在论的关键实验。量子纠缠会违背贝尔不等式。</div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">📜 物理公式</div>
+                <div class="principle-box">
+                    <div class="principle-title">保真度</div>
+                    <div class="principle-text">F = ⟨ψ|ρ|ψ⟩，衡量实际态与理想态的接近程度</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let bellState = 0;
+        let crystalAngle = 45;
+        let noise = 5;
+        let detectorEff = 95;
+        let time = 0;
+        let isPlaying = true;
+        let blochTheta = Math.PI/4, blochPhi = 0;
+        let isDragging = false;
+        
+        const blochCanvas = document.getElementById('blochCanvas');
+        const blochCtx = blochCanvas.getContext('2d');
+        const spdcCanvas = document.getElementById('spdcCanvas');
+        const spdcCtx = spdcCanvas.getContext('2d');
+        const teleportCanvas = document.getElementById('teleportCanvas');
+        const teleportCtx = teleportCanvas.getContext('2d');
+        const bellCanvas = document.getElementById('bellCanvas');
+        const bellCtx = bellCanvas.getContext('2d');
+        
+        function resize() {
+            const canvasWidth = document.querySelector('.canvas-wrap').clientWidth;
+            const canvasHeight = document.querySelector('.canvas-wrap').clientHeight;
+            [blochCanvas, spdcCanvas, teleportCanvas, bellCanvas].forEach(c => {
+                c.width = canvasWidth;
+                c.height = canvasHeight;
+            });
+        }
+        resize();
+        window.addEventListener('resize', resize);
+        
+        blochCanvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+        
+        blochCanvas.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                blochPhi += (e.clientX - lastX) * 0.01;
+                blochTheta += (e.clientY - lastY) * 0.01;
+                blochTheta = Math.max(0.1, Math.min(Math.PI-0.1, blochTheta));
+                lastX = e.clientX;
+                lastY = e.clientY;
+            }
+        });
+        
+        blochCanvas.addEventListener('mouseup', () => isDragging = false);
+        blochCanvas.addEventListener('mouseleave', () => isDragging = false);
+        
+        spdcCanvas.addEventListener('mousemove', (e) => {
+            const rect = spdcCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            crystalAngle = Math.round(((x / spdcCanvas.width) * 90));
+            document.getElementById('angleVal').textContent = crystalAngle + '°';
+            document.getElementById('angleSlider').value = crystalAngle;
+        });
+        
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            const btn = document.querySelector('.playback-btn.btn-green');
+            btn.textContent = isPlaying ? '⏸️ 暂停' : '▶️ 播放';
+        }
+        
+        function resetSimulation() {
+            time = 0;
+            blochTheta = Math.PI/4;
+            blochPhi = 0;
+            updateStats();
+        }
+        
+        function stepSimulation() {
+            time += 0.5;
+            updateStats();
+        }
+        
+        function startBellTest() {
+            document.getElementById('bellS').textContent = '测量中...';
+            document.getElementById('bellViolation').textContent = '计算中...';
+            setTimeout(() => {
+                const sValue = 2.5 + Math.random() * 0.5;
+                const violation = ((sValue - 2) / 2 * 100).toFixed(1);
+                document.getElementById('bellS').textContent = sValue.toFixed(3);
+                document.getElementById('bellViolation').textContent = violation + '%';
+            }, 2000);
+        }
+        
+        function showBellResults() {
+            alert('贝尔不等式测试结果：\n\nS = ' + document.getElementById('bellS').textContent + '\n违背度 = ' + document.getElementById('bellViolation').textContent + '\n\n量子力学违背贝尔不等式！');
+        }
+        
+        function showPrinciple(type) {
+            const principles = {
+                entanglement: { title: '🔑 量子纠缠', content: '量子纠缠是量子力学中最神奇的现象之一。当两个粒子发生纠缠时，它们形成一个不可分割的整体系统，即使相隔遥远距离，测量一个粒子的状态会立即影响另一个粒子的状态。' },
+                teleport: { title: '📡 量子隐形传态', content: '量子隐形传态利用纠缠对作为"传送通道"，将未知量子态从一个位置传送到另一个位置。传送过程中，原始态在发送端消失，信息通过经典信道传输。' },
+                bell: { title: '⚛️ 贝尔不等式', content: '贝尔不等式是验证量子力学与经典局域实在论的关键实验。如果量子世界满足局域实在论，测量结果必须满足贝尔不等式。' }
+            };
+            const p = principles[type];
+            alert(p.title + '\n\n' + p.content);
+        }
+        
+        function setBellState(state) {
+            bellState = state;
+            document.querySelectorAll('.bell-btn').forEach((b, i) => {
+                b.classList.toggle('active', i === state);
+            });
+        }
+        
+        function drawBloch(ctx, w, h) {
+            ctx.fillStyle = '#0a0a1a'; ctx.fillRect(0, 0, w, h);
+            const cx = w/2, cy = h/2, r = Math.min(w, h)*0.35;
+            
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+            ctx.strokeStyle = 'rgba(139,92,246,0.3)'; ctx.lineWidth = 2; ctx.stroke();
+            
+            const x = r * Math.sin(blochTheta) * Math.cos(blochPhi);
+            const z = r * Math.cos(blochTheta);
+            
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + x, cy + z);
+            ctx.strokeStyle = '#8b5cf6'; ctx.lineWidth = 3; ctx.stroke();
+            
+            ctx.beginPath(); ctx.arc(cx + x, cy + z, 8, 0, Math.PI*2);
+            ctx.fillStyle = '#8b5cf6'; ctx.fill();
+            
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
+            ctx.fillText('|0⟩', cx, cy - r - 15);
+            ctx.fillText('|1⟩', cx, cy + r + 25);
+        }
+        
+        function drawSPDC(ctx, w, h) {
+            ctx.fillStyle = '#0a0a1a'; ctx.fillRect(0, 0, w, h);
+            const cx = w/2, cy = h/2;
+            
+            ctx.fillStyle = '#6b7280'; ctx.fillRect(cx - 60, cy - 30, 120, 60);
+            ctx.strokeStyle = '#8b5cf6'; ctx.lineWidth = 2; ctx.strokeRect(cx - 60, cy - 30, 120, 60);
+            
+            const angleRad = (crystalAngle * Math.PI) / 180;
+            const pumpX = cx - 150;
+            ctx.beginPath(); ctx.moveTo(pumpX, cy); ctx.lineTo(cx - 60, cy);
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.stroke();
+            
+            const signalX = cx + 60 + 100 * Math.cos(angleRad);
+            const signalY = cy + 100 * Math.sin(angleRad);
+            ctx.beginPath(); ctx.moveTo(cx + 60, cy); ctx.lineTo(signalX, signalY);
+            ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2; ctx.stroke();
+            
+            const idlerX = cx + 60 + 100 * Math.cos(-angleRad);
+            const idlerY = cy + 100 * Math.sin(-angleRad);
+            ctx.beginPath(); ctx.moveTo(cx + 60, cy); ctx.lineTo(idlerX, idlerY);
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.stroke();
+        }
+        
+        function drawTeleport(ctx, w, h) {
+            ctx.fillStyle = '#0a0a1a'; ctx.fillRect(0, 0, w, h);
+            const aliceX = 100, bobX = w - 100, cy = h/2;
+            
+            ctx.beginPath(); ctx.arc(aliceX, cy, 45, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(99,102,241,0.2)'; ctx.fill(); ctx.strokeStyle = '#6366f1'; ctx.stroke();
+            
+            ctx.beginPath(); ctx.arc(bobX, cy, 45, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(34,197,94,0.2)'; ctx.fill(); ctx.strokeStyle = '#22c55e'; ctx.stroke();
+            
+            ctx.beginPath(); ctx.moveTo(aliceX + 45, cy); ctx.lineTo(bobX - 45, cy);
+            ctx.strokeStyle = '#8b5cf6'; ctx.setLineDash([10,5]); ctx.stroke(); ctx.setLineDash([]);
+        }
+        
+        function drawBell(ctx, w, h) {
+            ctx.fillStyle = '#0a0a1a'; ctx.fillRect(0, 0, w, h);
+            const cx = w/2, cy = h/2;
+            
+            ctx.beginPath(); ctx.arc(cx - 80, cy - 30, 25, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(99,102,241,0.3)'; ctx.fill(); ctx.strokeStyle = '#6366f1'; ctx.stroke();
+            
+            ctx.beginPath(); ctx.arc(cx + 80, cy - 30, 25, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(34,197,94,0.3)'; ctx.fill(); ctx.strokeStyle = '#22c55e'; ctx.stroke();
+            
+            ctx.strokeStyle = '#8b5cf6';
+            ctx.beginPath(); ctx.moveTo(cx - 80, cy - 30); ctx.lineTo(cx + 80, cy - 30); ctx.stroke();
+        }
+        
+        function draw() {
+            const w = blochCanvas.width, h = blochCanvas.height;
+            drawBloch(blochCtx, w, h);
+            drawSPDC(spdcCtx, w, h);
+            drawTeleport(teleportCtx, w, h);
+            drawBell(bellCtx, w, h);
+            
+            if (isPlaying) time += 0.02;
+            updateStats();
+            requestAnimationFrame(draw);
+        }
+        
+        function updateStats() {
+            const fidelity = 100 - noise * 0.5;
+            const ber = noise * 0.5;
+            const yield_ = 80 + crystalAngle * 0.1;
+            const bellViolation = 2.828 - noise * 0.01;
+            
+            document.getElementById('fidelity').textContent = fidelity.toFixed(1) + '%';
+            document.getElementById('ber').textContent = ber.toFixed(1) + '%';
+            document.getElementById('yield').textContent = yield_.toFixed(1) + '%';
+            document.getElementById('bellValue').textContent = bellViolation.toFixed(3);
+            document.getElementById('fidelityFill').style.width = fidelity + '%';
+        }
+        
+        document.getElementById('angleSlider').addEventListener('input', (e) => {
+            crystalAngle = parseInt(e.target.value);
+            document.getElementById('angleVal').textContent = crystalAngle + '°';
+        });
+        
+        document.getElementById('noiseSlider').addEventListener('input', (e) => {
+            noise = parseInt(e.target.value);
+            document.getElementById('noiseVal').textContent = noise + '%';
+        });
+        
+        document.getElementById('detectorSlider').addEventListener('input', (e) => {
+            detectorEff = parseInt(e.target.value);
+            document.getElementById('detectorVal').textContent = detectorEff + '%';
+        });
+        
+        draw();
+    </script>
+</body>
+</html>

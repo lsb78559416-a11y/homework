@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电磁能量可视化 - 电磁学虚拟实验室</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #050810 0%, #1a0a30 50%, #050810 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        header {
+            padding: 15px 30px;
+            background: rgba(5, 8, 16, 0.95);
+            border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        header h1 {
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #f59e0b, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .back-btn {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            color: #a855f7;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .container {
+            padding: 100px 30px 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .canvas-wrap {
+            background: rgba(5, 8, 16, 0.9);
+            border-radius: 16px;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        canvas {
+            width: 100%;
+            height: 450px;
+            border-radius: 12px;
+            background: #020617;
+            display: block;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-e { background: rgba(245, 158, 11, 0.2); border: 1px solid #f59e0b; color: #f59e0b; }
+        .btn-b { background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; color: #38bdf8; }
+        .btn-s { background: rgba(168, 85, 247, 0.2); border: 1px solid #a855f7; color: #a855f7; }
+        .btn-reset { background: #a855f7; color: #fff; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .stat-box {
+            padding: 20px;
+            background: rgba(15, 31, 53, 0.9);
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+        .stat-box h4 { font-size: 0.9rem; color: #94a3b8; margin-bottom: 10px; }
+        .stat-box p { font-size: 1.3rem; font-weight: 700; font-family: monospace; }
+        .formula-section {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+            background: rgba(15, 31, 53, 0.9);
+            border-radius: 12px;
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+        .formula-section h3 { color: #a855f7; margin-bottom: 15px; text-align: center; }
+        .formula { margin: 10px 0; font-family: serif; font-size: 1.1rem; }
+        .highlight-e { color: #f59e0b; }
+        .highlight-b { color: #38bdf8; }
+        .highlight-s { color: #a855f7; }
+        @media (max-width: 800px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="back-btn">← 返回实验室</a>
+        <h1>💫 电磁能量可视化</h1>
+        <div style="width: 150px;"></div>
+    </header>
+
+    <div class="container">
+        <div class="canvas-wrap">
+            <canvas id="canvas" width="900" height="450"></canvas>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-e" onclick="toggleE()">⚡ 电场</button>
+            <button class="btn btn-b" onclick="toggleB()">🧲 磁场</button>
+            <button class="btn btn-s" onclick="toggleS()">💫 能流</button>
+            <button class="btn btn-reset" onclick="reset()">↺ 重置</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box"><h4>电场能密度 u_E</h4><p style="color: #f59e0b;" id="uE">0 J/m³</p></div>
+            <div class="stat-box"><h4>磁场能密度 u_B</h4><p style="color: #38bdf8;" id="uB">0 J/m³</p></div>
+            <div class="stat-box"><h4>坡印廷矢量 S</h4><p style="color: #a855f7;" id="S">0 W/m²</p></div>
+            <div class="stat-box"><h4>总能流</h4><p style="color: #ec4899;" id="total">0 kW/m²</p></div>
+        </div>
+
+        <div class="formula-section">
+            <h3>📐 核心公式</h3>
+            <div class="formula"><strong>电场能密度:</strong> <span class="highlight-e">u_E = ½ε₀E²</span></div>
+            <div class="formula"><strong>磁场能密度:</strong> <span class="highlight-b">u_B = B²/(2μ₀)</span></div>
+            <div class="formula"><strong>坡印廷矢量:</strong> <span class="highlight-s">S = E × B / μ₀</span></div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        const eps0 = 8.854e-12;
+        const mu0 = 4 * Math.PI * 1e-7;
+
+        let time = 0;
+        let showE = true;
+        let showB = true;
+        let showS = true;
+
+        const arrows = [];
+        for (let i = 0; i < 12; i++) {
+            for (let j = 0; j < 6; j++) {
+                arrows.push({
+                    x: 80 + i * ((canvas.width - 160) / 12) + 25,
+                    y: 60 + j * ((canvas.height - 120) / 6) + 30,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'rgba(168, 85, 247, 0.08)';
+            for (let x = 0; x < canvas.width; x += 30) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += 30) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+
+            const omega = 0.05;
+
+            for (const a of arrows) {
+                const Ex = 5 * Math.sin(0.02 * a.x - omega * time + a.phase);
+                const By = 5 * Math.cos(0.02 * a.x - omega * time + a.phase);
+                const Sx = (Ex * By) / mu0 * 1e-10;
+
+                if (showS && Math.abs(Sx) > 0.1) {
+                    const len = 15 + Math.abs(Sx) * 50;
+                    const dir = Sx > 0 ? 1 : -1;
+
+                    ctx.strokeStyle = '#a855f7';
+                    ctx.lineWidth = 2;
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = '#a855f7';
+                    ctx.beginPath();
+                    ctx.moveTo(a.x - dir * len / 2, a.y);
+                    ctx.lineTo(a.x + dir * len / 2, a.y);
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                }
+
+                if (showE && Math.abs(Ex) > 1) {
+                    const intensity = Math.abs(Ex) / 5;
+                    ctx.fillStyle = `rgba(245, 158, 11, ${0.5 + intensity * 0.5})`;
+                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = '#f59e0b';
+                    ctx.beginPath();
+                    ctx.arc(a.x, a.y - 18, 4 + intensity * 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+
+                if (showB && Math.abs(By) > 1) {
+                    const intensity = Math.abs(By) / 5;
+                    ctx.fillStyle = `rgba(56, 189, 248, ${0.5 + intensity * 0.5})`;
+                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(a.x, a.y + 18, 4 + intensity * 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            const uE = 0.5 * eps0 * 25;
+            const uB = 25 / (2 * mu0);
+            const S = 25 / mu0 * 1e-10;
+
+            document.getElementById('uE').textContent = uE.toExponential(2) + ' J/m³';
+            document.getElementById('uB').textContent = uB.toExponential(2) + ' J/m³';
+            document.getElementById('S').textContent = S.toFixed(2) + ' W/m²';
+            document.getElementById('total').textContent = (S / 1000).toFixed(4) + ' kW/m²';
+        }
+
+        function animate() {
+            time += 1;
+            draw();
+            requestAnimationFrame(animate);
+        }
+
+        function toggleE() { showE = !showE; }
+        function toggleB() { showB = !showB; }
+        function toggleS() { showS = !showS; }
+        function reset() {
+            time = 0;
+            showE = true;
+            showB = true;
+            showS = true;
+        }
+
+        animate();
+    </script>
+</body>
+</html>

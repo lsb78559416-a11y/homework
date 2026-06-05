@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELECTROMAGNETIC LAB | USTC Physics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00f0ff;
+            --neon-purple: #bf00ff;
+            --neon-pink: #ff006e;
+            --neon-blue: #0066ff;
+            --neon-green: #00ff9d;
+            --neon-yellow: #f0ff00;
+            --dark-void: #000005;
+            --dark-surface: #0a0a1a;
+            --dark-card: #12122a;
+            --wuhan-pink: #ffb7c5;
+            --wuhan-cherry: #ffc0cb;
+            --wuhan-white: #fff0f5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Rajdhani', 'Noto Sans SC', sans-serif;
+            background: var(--dark-void);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding: 30px 20px;
+        }
+
+        #nebula-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+        }
+
+        .energy-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none;
+            background: 
+                radial-gradient(ellipse at 5% 5%, rgba(191, 0, 255, 0.35) 0%, transparent 50%),
+                radial-gradient(ellipse at 95% 95%, rgba(0, 240, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255, 0, 110, 0.25) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(0, 255, 157, 0.15) 0%, transparent 40%),
+                radial-gradient(ellipse at 80% 20%, rgba(240, 255, 0, 0.1) 0%, transparent 40%);
+            animation: energyPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes energyPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .grid-cyber {
+            position: fixed; top: -100%; left: -50%; width: 200%; height: 200%; z-index: 2; pointer-events: none;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: perspective(800px) rotateX(70deg);
+            transform-origin: center top;
+            animation: gridScroll 40s linear infinite;
+        }
+
+        @keyframes gridScroll {
+            0% { transform: perspective(800px) rotateX(70deg) translateY(0); }
+            100% { transform: perspective(800px) rotateX(70deg) translateY(100px); }
+        }
+
+        .scanline-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 3px,
+                rgba(0, 240, 255, 0.03) 3px,
+                rgba(0, 240, 255, 0.03) 6px
+            );
+            animation: scanlineMove 8s linear infinite;
+        }
+
+        @keyframes scanlineMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100px; }
+        }
+
+        .hologram-glow {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none;
+            background: 
+                radial-gradient(ellipse at 50% 0%, rgba(0, 240, 255, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 100%, rgba(191, 0, 255, 0.05) 0%, transparent 50%);
+        }
+
+        .particle-field {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 6px var(--neon-cyan), 0 0 12px var(--neon-cyan);
+            animation: particleFloat 15s ease-in-out infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { transform: translateY(100vh) translateX(0) scale(0); opacity: 0; }
+            10% { opacity: 1; transform: translateY(80vh) translateX(20px) scale(1); }
+            50% { opacity: 0.8; transform: translateY(40vh) translateX(-10px) scale(0.8); }
+            90% { opacity: 0.5; transform: translateY(10vh) translateX(30px) scale(0.6); }
+            100% { opacity: 0; transform: translateY(-10vh) translateX(10px) scale(0); }
+        }
+
+        .corner-decor {
+            position: fixed; width: 200px; height: 200px; z-index: 6; pointer-events: none;
+            border: 1px solid rgba(0, 240, 255, 0.2);
+        }
+
+        .corner-tl { top: 20px; left: 20px; border-right: none; border-bottom: none; }
+        .corner-tr { top: 20px; right: 20px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 20px; left: 20px; border-right: none; border-top: none; }
+        .corner-br { bottom: 20px; right: 20px; border-left: none; border-top: none; }
+
+        .glow-orbs {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.5;
+            animation: orbPulse 6s ease-in-out infinite;
+        }
+
+        .orb-1 { width: 400px; height: 400px; top: -100px; left: -100px; background: rgba(191, 0, 255, 0.4); animation-delay: 0s; }
+        .orb-2 { width: 300px; height: 300px; bottom: -50px; right: -50px; background: rgba(0, 240, 255, 0.3); animation-delay: 2s; }
+        .orb-3 { width: 250px; height: 250px; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(255, 0, 110, 0.2); animation-delay: 4s; }
+
+        @keyframes orbPulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.3); opacity: 0.6; }
+        }
+
+
+
+        .container {
+            max-width: 1500px; margin: 0 auto; position: relative; z-index: 10;
+        }
+
+        .hero-section {
+            text-align: center; padding: 80px 0 100px; position: relative;
+        }
+
+        .hero-section::before {
+            content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 1000px; height: 500px;
+            background: radial-gradient(ellipse, rgba(191, 0, 255, 0.35) 0%, rgba(0, 240, 255, 0.25) 40%, transparent 70%);
+            filter: blur(100px);
+            animation: heroGlowPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes heroGlowPulse {
+            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.4); }
+        }
+
+        .hero-section::after {
+            content: ''; position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+            width: 400px; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-purple), transparent);
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(4rem, 10vw, 7rem);
+            font-weight: 900;
+            letter-spacing: 8px;
+            margin-bottom: 25px;
+            position: relative;
+            background: linear-gradient(90deg, 
+                var(--neon-cyan) 0%, 
+                var(--neon-purple) 50%, 
+                var(--neon-pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 
+                0 0 30px rgba(0, 240, 255, 0.8),
+                0 0 60px rgba(191, 0, 255, 0.6),
+                0 0 100px rgba(255, 0, 110, 0.4);
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            font-weight: 700;
+            letter-spacing: 6px;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 40px rgba(0, 240, 255, 0.7);
+            margin-bottom: 15px;
+            animation: subtitlePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes subtitlePulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .hero-motto {
+            font-size: clamp(1.2rem, 3vw, 1.6rem);
+            font-weight: 900;
+            letter-spacing: 12px;
+            color: var(--wuhan-pink);
+            text-shadow: 0 0 30px rgba(255, 183, 197, 0.8);
+            margin-bottom: 20px;
+            font-family: 'Noto Sans SC', serif;
+            animation: mottoGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes mottoGlow {
+            0%, 100% { text-shadow: 0 0 30px rgba(255, 183, 197, 0.6); }
+            50% { text-shadow: 0 0 50px rgba(255, 183, 197, 0.9), 0 0 80px rgba(255, 192, 203, 0.6); }
+        }
+
+        .wuhan-university-badge {
+            width: 450px;
+            height: auto;
+            margin: 0 auto 30px;
+            position: relative;
+            animation: badgeFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes badgeFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .badge-ring {
+            display: none;
+        }
+
+        .badge-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .whu-logo {
+            width: 400px;
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 0 20px rgba(255, 183, 197, 0.8));
+            animation: logoGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { 
+                filter: drop-shadow(0 0 10px rgba(255, 183, 197, 0.5));
+            }
+            50% { 
+                filter: drop-shadow(0 0 20px rgba(255, 183, 197, 0.9));
+            }
+        }
+
+        .logo-placeholder {
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(0, 120, 60, 0.9), rgba(0, 100, 50, 0.95));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--wuhan-pink);
+            box-shadow: 0 0 20px rgba(255, 183, 197, 0.5);
+        }
+
+        .logo-text-whu {
+            font-family: 'Orbitron', monospace;
+            font-size: 16px;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-text-physics {
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--wuhan-pink);
+            margin-top: 2px;
+            letter-spacing: 1px;
+        }
+
+        .badge-sakura {
+            font-size: 32px;
+            animation: sakuraFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes sakuraFloat {
+            0%, 100% { transform: scale(1) rotate(-5deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        .badge-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--wuhan-pink);
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(255, 183, 197, 0.8);
+            margin-top: 2px;
+        }
+
+        .hero-tagline {
+            font-size: 1rem;
+            letter-spacing: 8px;
+            color: #8080aa;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .hero-decoration {
+            display: flex; justify-content: center; gap: 15px; margin-top: 40px;
+        }
+
+        .decor-dot {
+            width: 12px; height: 12px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            box-shadow: 0 0 20px var(--neon-cyan);
+            animation: dotPulse 1.5s ease-in-out infinite;
+        }
+
+        .decor-dot:nth-child(2) { animation-delay: 0.2s; }
+        .decor-dot:nth-child(3) { animation-delay: 0.4s; }
+        .decor-dot:nth-child(4) { animation-delay: 0.6s; }
+        .decor-dot:nth-child(5) { animation-delay: 0.8s; }
+
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+
+        .section-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 25px 0;
+            margin-bottom: 35px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+            position: relative;
+        }
+
+        .section-header::after {
+            content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-purple), transparent);
+            animation: headerGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes headerGlow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--neon-cyan);
+            letter-spacing: 4px;
+            display: flex; align-items: center; gap: 18px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 8px; height: 36px;
+            background: linear-gradient(180deg, var(--neon-cyan), var(--neon-purple));
+            border-radius: 4px;
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        .module-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 35px; margin-bottom: 60px;
+        }
+
+        .module-card {
+            background: rgba(18, 18, 42, 0.85);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-radius: 24px;
+            padding: 35px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(25px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        .module-card:hover::before { opacity: 1; }
+
+        .module-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            background: rgba(18, 18, 42, 0.95);
+            border-color: rgba(0, 240, 255, 0.7);
+            box-shadow: 
+                0 0 40px rgba(0, 240, 255, 0.35),
+                0 0 80px rgba(191, 0, 255, 0.25),
+                0 30px 60px -15px rgba(0, 0, 0, 0.6);
+        }
+
+        .module-card.featured {
+            border-color: rgba(255, 255, 0, 0.4);
+            background: linear-gradient(135deg, rgba(25, 25, 55, 0.95), rgba(12, 12, 35, 0.95));
+        }
+
+        .module-card.featured::before {
+            background: linear-gradient(90deg, var(--neon-yellow), var(--neon-pink), var(--neon-purple), var(--neon-yellow));
+            box-shadow: 0 0 20px var(--neon-yellow);
+        }
+
+        .module-card.featured:hover {
+            border-color: rgba(255, 255, 0, 0.8);
+            box-shadow: 
+                0 0 40px rgba(255, 255, 0, 0.35),
+                0 0 80px rgba(255, 0, 110, 0.25),
+                0 30px 60px -15px rgba(0, 0, 0, 0.6);
+        }
+
+        .module-icon {
+            font-size: 5rem;
+            text-align: center;
+            margin-bottom: 25px;
+            filter: drop-shadow(0 0 30px rgba(0, 240, 255, 0.7));
+            animation: iconFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.05); }
+        }
+
+        .module-card.featured .module-icon {
+            filter: drop-shadow(0 0 30px rgba(255, 255, 0, 0.7));
+            animation: iconFloatSpecial 4s ease-in-out infinite;
+        }
+
+        @keyframes iconFloatSpecial {
+            0%, 100% { transform: translateY(0) scale(1) rotate(-2deg); }
+            50% { transform: translateY(-10px) scale(1.05) rotate(2deg); }
+        }
+
+        .module-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #ffffff;
+            letter-spacing: 3px;
+        }
+
+        .module-card.featured .module-title {
+            background: linear-gradient(135deg, var(--neon-yellow), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .module-desc {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #a0a0c0;
+            text-align: center;
+            margin-bottom: 22px;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .module-tags {
+            display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+            margin-bottom: 22px;
+        }
+
+        .tag {
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            color: var(--neon-cyan);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.3s;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .tag:hover {
+            background: rgba(0, 240, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .module-card.featured .tag {
+            background: rgba(255, 255, 0, 0.08);
+            border-color: rgba(255, 255, 0, 0.3);
+            color: var(--neon-yellow);
+        }
+
+        .module-card.featured .tag:hover {
+            background: rgba(255, 255, 0, 0.2);
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.4);
+        }
+
+        .enter-button {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(191, 0, 255, 0.15));
+            border: 1px solid rgba(0, 240, 255, 0.5);
+            border-radius: 14px;
+            color: var(--neon-cyan);
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 3px;
+            font-family: 'Orbitron', monospace;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .enter-button::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .enter-button:hover {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(191, 0, 255, 0.25));
+            border-color: rgba(0, 240, 255, 0.9);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .enter-button:hover::before { left: 100%; }
+
+        .module-card.featured .enter-button {
+            background: linear-gradient(135deg, rgba(255, 255, 0, 0.15), rgba(255, 0, 110, 0.15));
+            border-color: rgba(255, 255, 0, 0.5);
+            color: var(--neon-yellow);
+        }
+
+        .module-card.featured .enter-button:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 0, 0.25), rgba(255, 0, 110, 0.25));
+            border-color: rgba(255, 255, 0, 0.9);
+            box-shadow: 0 0 30px rgba(255, 255, 0, 0.5);
+        }
+
+        .footer-section {
+            text-align: center;
+            padding: 50px 0;
+            border-top: 1px solid rgba(0, 240, 255, 0.2);
+            margin-top: 50px;
+            position: relative;
+        }
+
+        .footer-section::before {
+            content: ''; position: absolute; top: -1px; left: 0; width: 100%; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-purple), transparent);
+        }
+
+        .footer-stats {
+            display: flex; justify-content: center; gap: 80px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-block {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(0, 240, 255, 0.6);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #8080aa;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .footer-copyright {
+            font-size: 0.85rem;
+            color: #606080;
+            letter-spacing: 2px;
+            font-family: 'Orbitron', monospace;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: clamp(2.8rem, 12vw, 5rem); letter-spacing: 4px; }
+            .hero-subtitle { letter-spacing: 3px; }
+            .footer-stats { gap: 40px; }
+            .stat-value { font-size: 2.2rem; }
+        }
+
+        .philosophy-section {
+            margin: 60px 0 80px;
+            display: grid;
+            gap: 30px;
+        }
+
+        .quote-card {
+            background: linear-gradient(135deg, rgba(18, 18, 42, 0.9), rgba(25, 25, 55, 0.85));
+            border: 2px solid rgba(191, 0, 255, 0.3);
+            border-radius: 20px;
+            padding: 40px 50px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(25px);
+        }
+
+        .quote-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink), var(--neon-cyan));
+            animation: quoteLinePulse 3s linear infinite;
+            background-size: 300% 100%;
+        }
+
+        @keyframes quoteLinePulse {
+            0% { background-position: 300% 0; }
+            100% { background-position: 0% 0; }
+        }
+
+        .quote-text {
+            font-size: 1.4rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 20px;
+            font-style: italic;
+            position: relative;
+            padding: 0 30px;
+        }
+
+        .quote-text::before,
+        .quote-text::after {
+            content: '"';
+            font-size: 4rem;
+            position: absolute;
+            color: var(--neon-cyan);
+            opacity: 0.4;
+            font-family: Georgia, serif;
+        }
+
+        .quote-text::before {
+            top: -25px;
+            left: 0;
+        }
+
+        .quote-text::after {
+            bottom: -45px;
+            right: 0;
+        }
+
+        .quote-author {
+            font-size: 1.1rem;
+            color: var(--neon-purple);
+            text-align: right;
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .formula-wall {
+            margin: 80px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .formula-card {
+            background: linear-gradient(135deg, rgba(18, 18, 42, 0.95), rgba(12, 12, 35, 0.9));
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            border-radius: 18px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            cursor: pointer;
+            max-height: 250px;
+        }
+
+        .formula-card.expanded {
+            max-height: 600px;
+            border-color: rgba(0, 240, 255, 0.7);
+            box-shadow: 
+                0 0 40px rgba(0, 240, 255, 0.3),
+                0 0 80px rgba(191, 0, 255, 0.2);
+        }
+
+        .formula-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.08), transparent 60%);
+            animation: formulaGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes formulaGlow {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        .formula-card:hover:not(.expanded) {
+            transform: translateY(-10px) scale(1.03);
+            border-color: rgba(0, 240, 255, 0.7);
+            box-shadow: 
+                0 0 40px rgba(0, 240, 255, 0.3),
+                0 0 80px rgba(191, 0, 255, 0.2);
+        }
+
+        .formula-card.expanded:hover {
+            transform: translateY(-10px);
+        }
+
+        .formula-expression {
+            font-size: 2.5rem;
+            color: var(--neon-cyan);
+            margin-bottom: 15px;
+            font-family: 'Times New Roman', serif;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+            position: relative;
+            z-index: 1;
+            transition: font-size 0.4s ease;
+        }
+
+        .formula-card.expanded .formula-expression {
+            font-size: 3rem;
+        }
+
+        .formula-name {
+            font-size: 1.1rem;
+            color: var(--neon-purple);
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-family: 'Orbitron', monospace;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .formula-desc {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 20px;
+        }
+
+        .formula-expand {
+            font-size: 0.85rem;
+            color: var(--neon-green);
+            letter-spacing: 2px;
+            font-family: 'Orbitron', monospace;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .formula-expand svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.3s;
+        }
+
+        .formula-card.expanded .formula-expand svg {
+            transform: rotate(180deg);
+        }
+
+        .formula-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s ease, padding 0.6s ease;
+            position: relative;
+            z-index: 1;
+            text-align: left;
+        }
+
+        .formula-card.expanded .formula-details {
+            max-height: 300px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 240, 255, 0.2);
+            margin-top: 15px;
+        }
+
+        .detail-section {
+            margin-bottom: 18px;
+        }
+
+        .detail-title {
+            font-size: 0.95rem;
+            color: var(--neon-cyan);
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .detail-content {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.7;
+            padding-left: 10px;
+            border-left: 2px solid var(--neon-purple);
+        }
+
+        .detail-equation {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.1rem;
+            color: var(--neon-yellow);
+            text-align: center;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            text-shadow: 0 0 15px rgba(255, 255, 0, 0.5);
+        }
+
+        .detail-variables {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .variable-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(0, 240, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .variable-symbol {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.1rem;
+            color: var(--neon-cyan);
+            font-weight: 700;
+        }
+
+        .variable-name {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .divider-section {
+            text-align: center;
+            margin: 50px 0;
+            position: relative;
+        }
+
+        .divider-line {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-purple), transparent);
+            position: relative;
+        }
+
+        .divider-text {
+            display: inline-block;
+            background: var(--dark-void);
+            padding: 0 30px;
+            position: relative;
+            top: -15px;
+            font-size: 0.9rem;
+            color: var(--neon-cyan);
+            letter-spacing: 3px;
+            font-family: 'Orbitron', monospace;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="nebula-canvas"></canvas>
+    <div class="glow-orbs">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+    <div class="energy-layer"></div>
+    <div class="grid-cyber"></div>
+    <div class="scanline-overlay"></div>
+    <div class="hologram-glow"></div>
+    <div class="particle-field">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 25%; animation-delay: 3s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: 6s;"></div>
+        <div class="particle" style="left: 55%; animation-delay: 9s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: 12s;"></div>
+        <div class="particle" style="left: 85%; animation-delay: 15s;"></div>
+        <div class="particle" style="left: 15%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 35%; animation-delay: 5s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: 8s;"></div>
+        <div class="particle" style="left: 65%; animation-delay: 11s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: 14s;"></div>
+        <div class="particle" style="left: 95%; animation-delay: 1s;"></div>
+    </div>
+    <div class="corner-decor corner-tl"></div>
+    <div class="corner-decor corner-tr"></div>
+    <div class="corner-decor corner-bl"></div>
+    <div class="corner-decor corner-br"></div>
+    
+    <div class="container">
+        <div class="hero-section">
+            <div class="wuhan-university-badge">
+                <div class="badge-ring"></div>
+                <div class="badge-content">
+                    <div class="badge-logo">
+                        <img src="whu.png" alt="武汉大学物理科学与技术学院" class="whu-logo">
+                    </div>
+                </div>
+            </div>
+            <h1 class="hero-title">⚡ ELECTROMAGNETIC LAB</h1>
+            <p class="hero-subtitle">武汉大学物理科学与技术学院</p>
+            <p class="hero-motto">自强弘毅 · 求是拓新</p>
+            <p class="hero-tagline">Explore the Beauty of Physics</p>
+            <div class="hero-decoration">
+                <div class="decor-dot"></div>
+                <div class="decor-dot"></div>
+                <div class="decor-dot"></div>
+                <div class="decor-dot"></div>
+                <div class="decor-dot"></div>
+            </div>
+        </div>
+
+        <div class="philosophy-section">
+            <div class="quote-card">
+                <p class="quote-text">The most beautiful thing we can experience is the mysterious. It is the source of all true art and science.</p>
+                <p class="quote-author">— ALBERT EINSTEIN</p>
+            </div>
+            
+            <div class="quote-card">
+                <p class="quote-text">What we observe is not nature itself, but nature exposed to our method of questioning.</p>
+                <p class="quote-author">— WERNER HEISENBERG</p>
+            </div>
+        </div>
+
+        <div class="divider-section">
+            <div class="divider-line"></div>
+            <div class="divider-text">✦ FUNDAMENTAL EQUATIONS ✦</div>
+        </div>
+
+        <div class="formula-wall">
+            <div class="formula-card" onclick="toggleFormula(this)">
+                <div class="formula-expression">∇ · E = ρ/ε₀</div>
+                <div class="formula-name">GAUSS'S LAW</div>
+                <div class="formula-desc">Electric field divergence relates to charge density</div>
+                <div class="formula-expand">
+                    <span>EXPLORE</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12l7 7 7-7"/>
+                    </svg>
+                </div>
+                <div class="formula-details">
+                    <div class="detail-section">
+                        <div class="detail-title">PHYSICAL MEANING</div>
+                        <div class="detail-content">This law states that the electric flux through a closed surface is proportional to the total electric charge enclosed within that surface. It quantifies how electric charges produce electric fields.</div>
+                    </div>
+                    <div class="detail-equation">∮_S E · dA = Q_enclosed / ε₀</div>
+                    <div class="detail-section">
+                        <div class="detail-title">VARIABLES</div>
+                        <div class="detail-variables">
+                            <div class="variable-item"><span class="variable-symbol">∇ · E</span><span class="variable-name">Divergence of E-field</span></div>
+                            <div class="variable-item"><span class="variable-symbol">ρ</span><span class="variable-name">Charge density</span></div>
+                            <div class="variable-item"><span class="variable-symbol">ε₀</span><span class="variable-name">Permittivity of free space</span></div>
+                            <div class="variable-item"><span class="variable-symbol">Q</span><span class="variable-name">Enclosed charge</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="formula-card" onclick="toggleFormula(this)">
+                <div class="formula-expression">∇ · B = 0</div>
+                <div class="formula-name">GAUSS'S MAGNETISM</div>
+                <div class="formula-desc">No magnetic monopoles exist in nature</div>
+                <div class="formula-expand">
+                    <span>EXPLORE</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12l7 7 7-7"/>
+                    </svg>
+                </div>
+                <div class="formula-details">
+                    <div class="detail-section">
+                        <div class="detail-title">PHYSICAL MEANING</div>
+                        <div class="detail-content">This law asserts that magnetic monopoles (isolated magnetic poles) do not exist. Magnetic field lines always form closed loops, meaning every north pole is paired with a south pole.</div>
+                    </div>
+                    <div class="detail-equation">∮_S B · dA = 0</div>
+                    <div class="detail-section">
+                        <div class="detail-title">VARIABLES</div>
+                        <div class="detail-variables">
+                            <div class="variable-item"><span class="variable-symbol">∇ · B</span><span class="variable-name">Divergence of B-field</span></div>
+                            <div class="variable-item"><span class="variable-symbol">B</span><span class="variable-name">Magnetic flux density</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="formula-card" onclick="toggleFormula(this)">
+                <div class="formula-expression">∇ × E = -∂B/∂t</div>
+                <div class="formula-name">FARADAY'S LAW</div>
+                <div class="formula-desc">Changing magnetic field creates electric field</div>
+                <div class="formula-expand">
+                    <span>EXPLORE</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12l7 7 7-7"/>
+                    </svg>
+                </div>
+                <div class="formula-details">
+                    <div class="detail-section">
+                        <div class="detail-title">PHYSICAL MEANING</div>
+                        <div class="detail-content">This law describes electromagnetic induction - a changing magnetic field induces an electric field. This is the fundamental principle behind generators and transformers.</div>
+                    </div>
+                    <div class="detail-equation">∮_C E · dl = -dΦ_B/dt</div>
+                    <div class="detail-section">
+                        <div class="detail-title">VARIABLES</div>
+                        <div class="detail-variables">
+                            <div class="variable-item"><span class="variable-symbol">∇ × E</span><span class="variable-name">Curl of E-field</span></div>
+                            <div class="variable-item"><span class="variable-symbol">∂B/∂t</span><span class="variable-name">Time derivative of B</span></div>
+                            <div class="variable-item"><span class="variable-symbol">Φ_B</span><span class="variable-name">Magnetic flux</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="formula-card" onclick="toggleFormula(this)">
+                <div class="formula-expression">∇ × B = μ₀J + μ₀ε₀ ∂E/∂t</div>
+                <div class="formula-name">AMPÈRE-MAXWELL</div>
+                <div class="formula-desc">Electric current and changing E-field create B-field</div>
+                <div class="formula-expand">
+                    <span>EXPLORE</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12l7 7 7-7"/>
+                    </svg>
+                </div>
+                <div class="formula-details">
+                    <div class="detail-section">
+                        <div class="detail-title">PHYSICAL MEANING</div>
+                        <div class="detail-content">This law unifies magnetism with electricity. It shows that magnetic fields are generated by both electric currents and changing electric fields (displacement current).</div>
+                    </div>
+                    <div class="detail-equation">∮_C B · dl = μ₀(I + ε₀ dΦ_E/dt)</div>
+                    <div class="detail-section">
+                        <div class="detail-title">VARIABLES</div>
+                        <div class="detail-variables">
+                            <div class="variable-item"><span class="variable-symbol">∇ × B</span><span class="variable-name">Curl of B-field</span></div>
+                            <div class="variable-item"><span class="variable-symbol">μ₀</span><span class="variable-name">Permeability of free space</span></div>
+                            <div class="variable-item"><span class="variable-symbol">J</span><span class="variable-name">Current density</span></div>
+                            <div class="variable-item"><span class="variable-symbol">∂E/∂t</span><span class="variable-name">Displacement current</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider-section">
+            <div class="divider-line"></div>
+            <div class="divider-text">✦ WISDOM OF PHYSICS ✦</div>
+        </div>
+
+        <div class="philosophy-section">
+            <div class="quote-card">
+                <p class="quote-text">Physics is mathematical not because we know so much about the physical world, but because we know so little.</p>
+                <p class="quote-author">— BERTRAND RUSSELL</p>
+            </div>
+            
+            <div class="quote-card">
+                <p class="quote-text">Not only is the universe stranger than we think, it is stranger than we can think.</p>
+                <p class="quote-author">— WERNER HEISENBERG</p>
+            </div>
+        </div>
+
+        <div class="formula-wall">
+            <div class="formula-card" onclick="toggleFormula(this)">
+                <div class="formula-expression">F = q(E + v × B)</div>
+                <div class="formula-name">LORENTZ FORCE</div>
+                <div class="formula-desc">Force on a charge in electromagnetic field</div>
+                <div class="formula-expand">
+                    <span>EXPLORE</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12l7 7 7-7"/>
+                    </svg>
+                </div>
+                <div class="formula-details">
+                    <div class="detail-section">
+                        <div class="detail-title">PHYSICAL MEANING</div>
+                        <div class="detail-content">The Lorentz force describes the force experienced by a charged particle moving through electric and magnetic fields. It combines the electric force and the magnetic force.</div>
+                    </div>
+                    <div class="detail-equation">F_electric = qE | F_magnetic = q(v × B)</div>
+                    <div class="detail-section">
+                        <div class="detail-title">VARIABLES</div>
+                        <div class="detail-variables">
+                            <div class="variable-item"><span class="variable-symbol">F</span><span class="variable-name">Force on charge</span></div>
+                            <div class="variable-item"><span class="variable-symbol">q</span><span class="variable-name">Electric charge</span></div>
+                            <div class="variable-item"><span class="variable-symbol">v</span><span class="variable-name">Velocity</span></div>
+                            <div class="variable-item"><span class="variable-symbol">×</span><span class="variable-name">Cross product</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="formula-card" onclick="toggleFormula(this)">
+                <div class="formula-expression">E = mc²</div>
+                <div class="formula-name">MASS-ENERGY</div>
+                <div class="formula-desc">Equivalence of mass and energy</div>
+                <div class="formula-expand">
+                    <span>EXPLORE</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12l7 7 7-7"/>
+                    </svg>
+                </div>
+                <div class="formula-details">
+                    <div class="detail-section">
+                        <div class="detail-title">PHYSICAL MEANING</div>
+                        <div class="detail-content">This iconic equation shows that mass and energy are equivalent and interchangeable. A small amount of mass can be converted into a tremendous amount of energy.</div>
+                    </div>
+                    <div class="detail-equation">ΔE = Δmc²</div>
+                    <div class="detail-section">
+                        <div class="detail-title">VARIABLES</div>
+                        <div class="detail-variables">
+                            <div class="variable-item"><span class="variable-symbol">E</span><span class="variable-name">Energy</span></div>
+                            <div class="variable-item"><span class="variable-symbol">m</span><span class="variable-name">Mass</span></div>
+                            <div class="variable-item"><span class="variable-symbol">c</span><span class="variable-name">Speed of light</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="formula-card" onclick="toggleFormula(this)">
+                <div class="formula-expression">ΔxΔp ≥ ħ/2</div>
+                <div class="formula-name">UNCERTAINTY PRINCIPLE</div>
+                <div class="formula-desc">Fundamental limit to measurement precision</div>
+                <div class="formula-expand">
+                    <span>EXPLORE</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12l7 7 7-7"/>
+                    </svg>
+                </div>
+                <div class="formula-details">
+                    <div class="detail-section">
+                        <div class="detail-title">PHYSICAL MEANING</div>
+                        <div class="detail-content">Heisenberg's uncertainty principle states that the position and momentum of a particle cannot both be precisely known simultaneously. This is a fundamental limit of nature.</div>
+                    </div>
+                    <div class="detail-equation">ΔxΔp ≥ h/(4π)</div>
+                    <div class="detail-section">
+                        <div class="detail-title">VARIABLES</div>
+                        <div class="detail-variables">
+                            <div class="variable-item"><span class="variable-symbol">Δx</span><span class="variable-name">Position uncertainty</span></div>
+                            <div class="variable-item"><span class="variable-symbol">Δp</span><span class="variable-name">Momentum uncertainty</span></div>
+                            <div class="variable-item"><span class="variable-symbol">ħ</span><span class="variable-name">Reduced Planck constant</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="formula-card" onclick="toggleFormula(this)">
+                <div class="formula-expression">S = k log W</div>
+                <div class="formula-name">ENTROPY</div>
+                <div class="formula-desc">Entropy relates to the number of microstates</div>
+                <div class="formula-expand">
+                    <span>EXPLORE</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12l7 7 7-7"/>
+                    </svg>
+                </div>
+                <div class="formula-details">
+                    <div class="detail-section">
+                        <div class="detail-title">PHYSICAL MEANING</div>
+                        <div class="detail-content">Boltzmann's entropy formula relates entropy to the number of possible microscopic configurations (microstates) that correspond to a given macroscopic state.</div>
+                    </div>
+                    <div class="detail-equation">ΔS = Q_rev / T</div>
+                    <div class="detail-section">
+                        <div class="detail-title">VARIABLES</div>
+                        <div class="detail-variables">
+                            <div class="variable-item"><span class="variable-symbol">S</span><span class="variable-name">Entropy</span></div>
+                            <div class="variable-item"><span class="variable-symbol">k</span><span class="variable-name">Boltzmann constant</span></div>
+                            <div class="variable-item"><span class="variable-symbol">W</span><span class="variable-name">Number of microstates</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider-section">
+            <div class="divider-line"></div>
+            <div class="divider-text">✦ MODULES AWAIT ✦</div>
+        </div>
+
+        <div class="section-header">
+            <h2 class="section-title">SPECIAL EXHIBITION</h2>
+        </div>
+
+        <div class="module-grid">
+            <div class="module-card featured" onclick="window.location.href='model-y11.html'">
+                <div class="module-icon">🏆</div>
+                <div class="module-title">NOBEL PRIZE EXHIBITION</div>
+                <div class="module-desc">诺贝尔物理学奖百年巡礼：从伦琴X射线到2022年量子纠缠，见证电磁学改变世界的光辉历程。</div>
+                <div class="module-tags">
+                    <span class="tag">NOBEL LAUREATES</span>
+                    <span class="tag">1901-2022</span>
+                    <span class="tag">SCIENTIFIC LEGACY</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-m.html'">
+                <div class="module-icon">📜</div>
+                <div class="module-title">HISTORY OF ELECTROMAGNETISM</div>
+                <div class="module-desc">从吉尔伯特到麦克斯韦，再到爱因斯坦，电磁学四百年辉煌史诗。每一步都改变了人类文明的进程。</div>
+                <div class="module-tags">
+                    <span class="tag">HISTORY</span>
+                    <span class="tag">SCIENTISTS</span>
+                    <span class="tag">TIMELINE</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-y12.html'">
+                <div class="module-icon">🏅</div>
+                <div class="module-title">ELECTROMAGNETISM HALL OF FAME</div>
+                <div class="module-desc">12位电磁学巨匠的精彩生平故事：富兰克林放风筝、法拉第从学徒到大师、特斯拉的传奇人生...有趣又有料！</div>
+                <div class="module-tags">
+                    <span class="tag">名人堂</span>
+                    <span class="tag">12 SCIENTISTS</span>
+                    <span class="tag">FUN FACTS</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h2 class="section-title">CORE MODULES</h2>
+        </div>
+
+        <div class="module-grid">
+            <div class="module-card" onclick="window.location.href='model-a.html'">
+                <div class="module-icon">⚡</div>
+                <div class="module-title">点电荷电场</div>
+                <div class="module-desc">探索库仑定律，观察正电荷和负电荷的电场分布，实时计算电势和电场强度。</div>
+                <div class="module-tags">
+                    <span class="tag">库仑定律</span>
+                    <span class="tag">电场线</span>
+                    <span class="tag">电势分布</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-b.html'">
+                <div class="module-icon">🌀</div>
+                <div class="module-title">螺线管磁场</div>
+                <div class="module-desc">探索通电螺线管的磁场分布，验证安培环路定理，观察磁场线的空间结构。</div>
+                <div class="module-tags">
+                    <span class="tag">安培定律</span>
+                    <span class="tag">磁场线</span>
+                    <span class="tag">毕奥-萨伐尔</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-c.html'">
+                <div class="module-icon">⚛️</div>
+                <div class="module-title">电偶极子教学仿真</div>
+                <div class="module-desc">从两个点电荷到等效偶极子，实时观察电场线与等势面，使用探针测量空间各点电势和场强，探索外电场中的偶极子行为，以及从静态到振荡偶极子(天线)的跃迁。</div>
+                <div class="module-tags">
+                    <span class="tag">电场线</span>
+                    <span class="tag">等势面</span>
+                    <span class="tag">偶极辐射</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+
+
+            <div class="module-card" onclick="window.location.href='model-e.html'">
+                <div class="module-icon">🧲</div>
+                <div class="module-title">磁偶极子场</div>
+                <div class="module-desc">研究磁偶极子的磁场分布，对比电偶极子，理解磁单极子的概念。</div>
+                <div class="module-tags">
+                    <span class="tag">磁偶极</span>
+                    <span class="tag">磁场</span>
+                    <span class="tag">磁单极</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-f.html'">
+                <div class="module-icon">⚡</div>
+                <div class="module-title">导体静电平衡</div>
+                <div class="module-desc">模拟接地导体附近的电荷分布，使用电像法等效替代感应电荷。</div>
+                <div class="module-tags">
+                    <span class="tag">电像法</span>
+                    <span class="tag">静电平衡</span>
+                    <span class="tag">唯一性定理</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-g.html'">
+                <div class="module-icon">🔋</div>
+                <div class="module-title">LC振荡电路</div>
+                <div class="module-desc">模拟电容器和电感器之间能量的周期性转换，支持多种振荡模式。</div>
+                <div class="module-tags">
+                    <span class="tag">LC振荡</span>
+                    <span class="tag">能量转换</span>
+                    <span class="tag">品质因数</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+
+
+
+
+            <div class="module-card" onclick="window.location.href='model-k.html'">
+                <div class="module-icon">🔬</div>
+                <div class="module-title">电磁波谱</div>
+                <div class="module-desc">探索电磁波谱的各个波段，从无线电波到伽马射线。</div>
+                <div class="module-tags">
+                    <span class="tag">电磁波谱</span>
+                    <span class="tag">频率范围</span>
+                    <span class="tag">应用领域</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-l.html'">
+                <div class="module-icon">⚡</div>
+                <div class="module-title">电磁能量可视化</div>
+                <div class="module-desc">炫酷的电磁场能量可视化，展示电场能、磁场能的动态转换。</div>
+                <div class="module-tags">
+                    <span class="tag">能量密度</span>
+                    <span class="tag">坡印廷矢量</span>
+                    <span class="tag">能量传输</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card featured" onclick="window.location.href='model-p.html'">
+                <div class="module-icon">⚡</div>
+                <div class="module-title">电磁感应</div>
+                <div class="module-desc">探索变化磁场如何产生电场，验证法拉第电磁感应定律。</div>
+                <div class="module-tags">
+                    <span class="tag">法拉第定律</span>
+                    <span class="tag">楞次定律</span>
+                    <span class="tag">感应电动势</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-q.html'">
+                <div class="module-icon">🌀</div>
+                <div class="module-title">涡流现象</div>
+                <div class="module-desc">可视化涡流的形成过程，分析涡流损耗与趋肤效应。</div>
+                <div class="module-tags">
+                    <span class="tag">涡流</span>
+                    <span class="tag">趋肤效应</span>
+                    <span class="tag">电磁阻尼</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-r.html'">
+                <div class="module-icon">🔌</div>
+                <div class="module-title">电磁继电器</div>
+                <div class="module-desc">探索继电器的电磁控制机制，观察线圈励磁与触点切换过程。</div>
+                <div class="module-tags">
+                    <span class="tag">继电器</span>
+                    <span class="tag">电磁开关</span>
+                    <span class="tag">自动控制</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card featured" onclick="window.location.href='model-s.html'">
+                <div class="module-icon">🌌</div>
+                <div class="module-title">宇宙宏观磁场</div>
+                <div class="module-desc">探索宇宙尺度的磁场结构，从地球到银河系的磁场分布与演化。</div>
+                <div class="module-tags">
+                    <span class="tag">银河系磁场</span>
+                    <span class="tag">恒星磁场</span>
+                    <span class="tag">MHD</span>
+                </div>
+                <button class="enter-button">EXPLORE</button>
+            </div>
+
+            <div class="module-card featured" onclick="window.location.href='model-mw.html'">
+                <div class="module-icon">∇·E</div>
+                <div class="module-title">Maxwell方程组</div>
+                <div class="module-desc">探索麦克斯韦四个基本方程，理解电场、磁场与电荷电流的统一描述。</div>
+                <div class="module-tags">
+                    <span class="tag">高斯定律</span>
+                    <span class="tag">法拉第定律</span>
+                    <span class="tag">安培定律</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-u.html'">
+                <div class="module-icon">🌊</div>
+                <div class="module-title">电磁波介质传播</div>
+                <div class="module-desc">观察电磁波在不同介质中的反射、折射和全反射现象。</div>
+                <div class="module-tags">
+                    <span class="tag">斯涅尔定律</span>
+                    <span class="tag">全反射</span>
+                    <span class="tag">菲涅耳系数</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-w.html'">
+                <div class="module-icon">📡</div>
+                <div class="module-title">天线辐射方向图</div>
+                <div class="module-desc">可视化不同类型天线的辐射方向图和波束特性。</div>
+                <div class="module-tags">
+                    <span class="tag">增益</span>
+                    <span class="tag">主瓣宽度</span>
+                    <span class="tag">旁瓣电平</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            
+        </div>
+
+        <div class="section-header">
+            <h2 class="section-title">ADVANCED EXHIBITION</h2>
+        </div>
+
+        <div class="module-grid">
+            <div class="module-card featured" onclick="window.location.href='model-y1.html'">
+                <div class="module-icon">🧲</div>
+                <div class="module-title">MRI核磁共振成像</div>
+                <div class="module-desc">探索核磁共振成像原理，自旋排列、射频激发、弛豫过程与图像重建。</div>
+                <div class="module-tags">
+                    <span class="tag">拉莫尔频率</span>
+                    <span class="tag">T1/T2弛豫</span>
+                    <span class="tag">K空间</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-y2.html'">
+                <div class="module-icon">📡</div>
+                <div class="module-title">雷达原理</div>
+                <div class="module-desc">脉冲雷达与多普勒雷达原理，目标探测、距离测量与速度估算。</div>
+                <div class="module-tags">
+                    <span class="tag">雷达方程</span>
+                    <span class="tag">多普勒频移</span>
+                    <span class="tag">脉冲压缩</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-y3.html'">
+                <div class="module-icon">🛰️</div>
+                <div class="module-title">卫星通信链路预算</div>
+                <div class="module-desc">卫星通信系统链路计算，自由空间损耗、大气吸收、降雨衰减。</div>
+                <div class="module-tags">
+                    <span class="tag">EIRP</span>
+                    <span class="tag">G/T值</span>
+                    <span class="tag">链路余量</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-y4.html'">
+                <div class="module-icon">⚛️</div>
+                <div class="module-title">光子纠缠与通信</div>
+                <div class="module-desc">量子纠缠可视化，Bell态演示与量子隐形传态模拟。</div>
+                <div class="module-tags">
+                    <span class="tag">EPR佯谬</span>
+                    <span class="tag">量子比特</span>
+                    <span class="tag">超距作用</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-y5.html'">
+                <div class="module-icon">🔐</div>
+                <div class="module-title">量子密钥分发</div>
+                <div class="module-desc">BB84协议模拟，窃听检测与误码率计算，绝对安全通信。</div>
+                <div class="module-tags">
+                    <span class="tag">BB84</span>
+                    <span class="tag">不可克隆</span>
+                    <span class="tag">量子密码</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card featured" onclick="window.location.href='model-y6.html'">
+                <div class="module-icon">⭐</div>
+                <div class="module-title">中子星磁场</div>
+                <div class="module-desc">极端磁场环境可视化，10^12特斯拉磁场强度与脉冲辐射机制。</div>
+                <div class="module-tags">
+                    <span class="tag">脉冲星</span>
+                    <span class="tag">磁星</span>
+                    <span class="tag">磁场线</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-y7.html'">
+                <div class="module-icon">💫</div>
+                <div class="module-title">脉冲星辐射束</div>
+                <div class="module-desc">灯塔效应模拟，脉冲波形与观测视角对信号的影响。</div>
+                <div class="module-tags">
+                    <span class="tag">灯塔效应</span>
+                    <span class="tag">同步辐射</span>
+                    <span class="tag">时间序列</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-y8.html'">
+                <div class="module-icon">🌌</div>
+                <div class="module-title">星际介质磁流体</div>
+                <div class="module-desc">星际磁场线缠绕，等离子体运动与阿尔芬波传播。</div>
+                <div class="module-tags">
+                    <span class="tag">MHD</span>
+                    <span class="tag">阿尔芬波</span>
+                    <span class="tag">磁重联</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-y9.html'">
+                <div class="module-icon">☀️</div>
+                <div class="module-title">太阳耀斑磁重联</div>
+                <div class="module-desc">太阳耀斑能量释放机制，磁场线重联与粒子加速过程。</div>
+                <div class="module-tags">
+                    <span class="tag">日冕环</span>
+                    <span class="tag">耀斑</span>
+                    <span class="tag">CME</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-y10.html'">
+                <div class="module-icon">🌃</div>
+                <div class="module-title">银河磁场结构</div>
+                <div class="module-desc">银河系螺旋磁场可视化，法拉第旋转与宇宙射线传播。</div>
+                <div class="module-tags">
+                    <span class="tag">银河磁场</span>
+                    <span class="tag">法拉第旋转</span>
+                    <span class="tag">磁通量管</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h2 class="section-title">TECHNOLOGY EXHIBITION</h2>
+        </div>
+
+        <div class="module-grid">
+            <div class="module-card" onclick="window.location.href='model-n1.html'">
+                <div class="module-icon">⚙️</div>
+                <div class="module-title">发电机原理</div>
+                <div class="module-desc">法拉第圆盘发电机，世界第一台发电机，演示电磁感应的实际应用。</div>
+                <div class="module-tags">
+                    <span class="tag">法拉第</span>
+                    <span class="tag">电磁感应</span>
+                    <span class="tag">发电</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-n11.html'">
+                <div class="module-icon">🔋</div>
+                <div class="module-title">电动机原理</div>
+                <div class="module-desc">通电线圈在磁场中受力转动，演示电动机的工作原理和左手定则。</div>
+                <div class="module-tags">
+                    <span class="tag">电动机</span>
+                    <span class="tag">左手定则</span>
+                    <span class="tag">安培力</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-n10.html'">
+                <div class="module-icon">⚡</div>
+                <div class="module-title">特斯拉线圈</div>
+                <div class="module-desc">谐振耦合与高压放电：观察能量传递、波形谐振和火花放电现象。</div>
+                <div class="module-tags">
+                    <span class="tag">谐振耦合</span>
+                    <span class="tag">高压放电</span>
+                    <span class="tag">电弧</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-n2.html'">
+                <div class="module-icon">🌀</div>
+                <div class="module-title">回旋加速器</div>
+                <div class="module-desc">虚拟实验：粒子螺旋加速、频率匹配、故障注入练习。</div>
+                <div class="module-tags">
+                    <span class="tag">粒子加速</span>
+                    <span class="tag">D形盒</span>
+                    <span class="tag">磁约束</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-n9.html'">
+                <div class="module-icon">🔬</div>
+                <div class="module-title">电子显微镜</div>
+                <div class="module-desc">虚拟实验：电子束聚焦、成像模式切换、对焦与像散校正。</div>
+                <div class="module-tags">
+                    <span class="tag">电子光学</span>
+                    <span class="tag">明场/暗场</span>
+                    <span class="tag">衍射</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-n6.html'">
+                <div class="module-icon">⚛️</div>
+                <div class="module-title">质谱仪</div>
+                <div class="module-desc">利用磁场分离不同质量的离子，精确测量物质的原子量。</div>
+                <div class="module-tags">
+                    <span class="tag">质谱分析</span>
+                    <span class="tag">同位素</span>
+                    <span class="tag">质量分析</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card featured" onclick="window.location.href='model-n7.html'">
+                <div class="module-icon">⚡</div>
+                <div class="module-title">电磁武器系统</div>
+                <div class="module-desc">从轨道炮到激光武器，探索电磁学在现代武器中的应用。涵盖洛伦兹力加速、高能激光、微波武器等前沿技术。</div>
+                <div class="module-tags">
+                    <span class="tag featured">轨道炮</span>
+                    <span class="tag">激光武器</span>
+                    <span class="tag">微波武器</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-n8.html'">
+                <div class="module-icon">🚄</div>
+                <div class="module-title">磁悬浮列车</div>
+                <div class="module-desc">未来交通，零摩擦高速行驶，600+ km/h。</div>
+                <div class="module-tags">
+                    <span class="tag">磁悬浮</span>
+                    <span class="tag">直线电机</span>
+                    <span class="tag">600km/h</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-t.html'">
+                <div class="module-icon">☀️</div>
+                <div class="module-title">托卡马克核聚变</div>
+                <div class="module-desc">人造太阳！用磁场把等离子体悬空关在甜甜圈里。展示螺旋磁笼子约束、D-T聚变反应原理。</div>
+                <div class="module-tags">
+                    <span class="tag featured">磁约束</span>
+                    <span class="tag">螺旋磁场</span>
+                    <span class="tag">D-T聚变</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card" onclick="window.location.href='model-o1.html'">
+                <div class="module-icon">🛡️</div>
+                <div class="module-title">法拉第笼</div>
+                <div class="module-desc">探索静电屏蔽原理：自由电子重新分布产生反向电场，使导体内部电场为零。体验汽车、飞机、微波炉等真实应用场景。</div>
+                <div class="module-tags">
+                    <span class="tag">静电屏蔽</span>
+                    <span class="tag">等势体</span>
+                    <span class="tag">电磁防护</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card featured" onclick="window.location.href='model-y4.html'">
+                <div class="module-icon">⚛️</div>
+                <div class="module-title">量子通信与纠缠</div>
+                <div class="module-desc">探索光子纠缠、量子通信和量子密钥分发，通过直观的可视化理解量子力学的奇妙特性。</div>
+                <div class="module-tags">
+                    <span class="tag">量子比特</span>
+                    <span class="tag">叠加态</span>
+                    <span class="tag">量子门</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+
+            <div class="module-card featured" onclick="window.location.href='model-v.html'">
+                <div class="module-icon">⚡</div>
+                <div class="module-title">范德格拉夫起电器</div>
+                <div class="module-desc">交互式高压静电发生器仿真，体验电荷喷射→皮带传送→电荷收集→高压积累的完整过程，支持人工闪电和静电风车演示。</div>
+                <div class="module-tags">
+                    <span class="tag">静电起电</span>
+                    <span class="tag">电晕放电</span>
+                    <span class="tag">人工闪电</span>
+                </div>
+                <button class="enter-button">ENTER</button>
+            </div>
+        </div>
+
+        <div class="footer-section">
+            <div class="footer-stats">
+                <div class="stat-block">
+                    <div class="stat-value">30+</div>
+                    <div class="stat-label">Simulation Modules</div>
+                </div>
+                <div class="stat-block">
+                    <div class="stat-value">∞</div>
+                    <div class="stat-label">Physics Formulas</div>
+                </div>
+                <div class="stat-block">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">Scientific Accuracy</div>
+                </div>
+            </div>
+            <div class="footer-copyright">© 2024 ELECTROMAGNETIC LAB | 武汉大学物理科学与技术学院</div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('nebula-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = 20;
+            const colors = [
+                [0, 240, 255], [191, 0, 255], [255, 0, 110], [0, 102, 255], [0, 255, 157]
+            ];
+            
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 3 + 0.5,
+                    speedX: (Math.random() - 0.5) * 0.15,
+                    speedY: (Math.random() - 0.5) * 0.15,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: Math.random() * 0.3 + 0.1,
+                    pulse: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function drawParticles() {
+            ctx.fillStyle = 'rgba(0, 5, 15, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const len = particles.length;
+            for (let i = 0; i < len; i++) {
+                const p = particles[i];
+                
+                p.x += p.speedX;
+                p.y += p.speedY;
+                p.pulse += 0.02;
+                const pulseSize = p.size * (1 + Math.sin(p.pulse) * 0.2);
+                const pulseAlpha = p.alpha * (0.8 + Math.sin(p.pulse) * 0.2);
+
+                if (p.x < -pulseSize * 4) p.x = canvas.width + pulseSize * 4;
+                if (p.x > canvas.width + pulseSize * 4) p.x = -pulseSize * 4;
+                if (p.y < -pulseSize * 4) p.y = canvas.height + pulseSize * 4;
+                if (p.y > canvas.height + pulseSize * 4) p.y = -pulseSize * 4;
+
+                const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, pulseSize * 4);
+                gradient.addColorStop(0, `rgba(${p.color[0]}, ${p.color[1]}, ${p.color[2]}, ${pulseAlpha})`);
+                gradient.addColorStop(0.3, `rgba(${p.color[0]}, ${p.color[1]}, ${p.color[2]}, ${pulseAlpha * 0.4})`);
+                gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, pulseSize * 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            animationId = requestAnimationFrame(drawParticles);
+        }
+
+        document.querySelectorAll('.module-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-12px) scale(1.02)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1)';
+            });
+        });
+
+        function toggleFormula(card) {
+            const isExpanded = card.classList.contains('expanded');
+            
+            document.querySelectorAll('.formula-card').forEach(c => {
+                if (c !== card) {
+                    c.classList.remove('expanded');
+                }
+            });
+            
+            card.classList.toggle('expanded');
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        drawParticles();
+    </script>
+</body>
+</html>

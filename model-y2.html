@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雷达教学仿真</title>
+    <style>
+        body { margin: 0; padding: 0; background: #0a0a1a; color: #e5e7eb; font-family: Arial, sans-serif; overflow: hidden; }
+        #canvas { display: block; width: 100vw; height: 100vh; }
+        .ui-panel { position: fixed; top: 15px; left: 15px; background: rgba(0,0,0,0.85); padding: 15px; border-radius: 10px; border: 1px solid #3b82f6; z-index: 100; min-width: 280px; }
+        .panel-title { color: #3b82f6; font-size: 16px; font-weight: bold; margin-bottom: 15px; }
+        .section-title { color: #60a5fa; font-size: 12px; margin: 12px 0 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(59,130,246,0.3); }
+        .btn-group { display: flex; flex-wrap: wrap; gap: 5px; }
+        .mode-btn { padding: 6px 12px; background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.5); border-radius: 4px; color: #3b82f6; font-size: 11px; cursor: pointer; transition: all 0.2s; }
+        .mode-btn:hover { background: rgba(59,130,246,0.3); }
+        .mode-btn.active { background: #3b82f6; color: #000; }
+        .slider-item { margin-bottom: 10px; }
+        .slider-label { font-size: 11px; color: #9ca3af; margin-bottom: 4px; display: flex; justify-content: space-between; }
+        .slider-label span { color: #3b82f6; font-weight: bold; }
+        input[type="range"] { width: 100%; height: 4px; background: rgba(59,130,246,0.3); border-radius: 2px; -webkit-appearance: none; }
+        input[type="range"]::-webkit-slider-thumb { width: 12px; height: 12px; background: #3b82f6; border-radius: 50%; -webkit-appearance: none; }
+        .control-btn { padding: 8px 16px; background: #3b82f6; color: #000; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 8px; margin-top: 10px; }
+        .control-btn:hover { background: #60a5fa; }
+        .control-btn.danger { background: rgba(239,68,68,0.8); }
+        .control-btn.danger:hover { background: #ef4444; }
+        .stats-panel { position: fixed; bottom: 15px; left: 15px; background: rgba(0,0,0,0.85); padding: 15px; border-radius: 10px; border: 1px solid #3b82f6; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .stat-item { text-align: center; }
+        .stat-label { font-size: 10px; color: #9ca3af; }
+        .stat-value { font-size: 14px; color: #3b82f6; font-weight: bold; }
+        .stat-value.ok { color: #22c55e; }
+        .stat-value.warn { color: #eab308; }
+        .stat-value.error { color: #ef4444; }
+        .signal-canvas { position: fixed; top: 15px; right: 15px; background: rgba(0,0,0,0.85); padding: 10px; border-radius: 10px; border: 1px solid #3b82f6; }
+        .signal-canvas canvas { display: block; margin-bottom: 8px; }
+        .signal-label { font-size: 10px; color: #60a5fa; }
+        .info-panel { position: fixed; bottom: 15px; right: 15px; background: rgba(0,0,0,0.85); padding: 15px; border-radius: 10px; border: 1px solid #3b82f6; max-width: 300px; max-height: 300px; overflow-y: auto; }
+        .info-title { color: #3b82f6; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+        .info-text { font-size: 10px; color: #d1d5db; line-height: 1.5; margin-bottom: 8px; }
+        .info-text strong { color: #60a5fa; }
+        .back-btn { position: fixed; top: 15px; right: 15px; padding: 8px 16px; background: rgba(0,0,0,0.85); border: 1px solid #3b82f6; color: #3b82f6; text-decoration: none; border-radius: 4px; font-size: 12px; }
+        .back-btn:hover { background: rgba(59,130,246,0.2); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-btn" style="top: 15px; right: 15px; z-index: 200;">◀ 返回主页</a>
+    
+    <div class="ui-panel">
+        <div class="panel-title">📡 雷达仿真控制台</div>
+        
+        <div class="section-title">雷达体制</div>
+        <div class="btn-group">
+            <button class="mode-btn active" onclick="setMode('pulse')">脉冲雷达</button>
+            <button class="mode-btn" onclick="setMode('fmcw')">FMCW</button>
+            <button class="mode-btn" onclick="setMode('sar')">SAR</button>
+            <button class="mode-btn" onclick="setMode('phased')">相控阵</button>
+        </div>
+        <div id="modeInfo" style="margin-top: 10px; padding: 10px; background: rgba(59,130,246,0.1); border-radius: 5px; font-size: 11px; color: #60a5fa;">
+            当前模式：脉冲雷达 | 特点：发射短脉冲，结构简单，适合目标探测
+        </div>
+        
+        <div class="section-title">波形参数</div>
+        <div class="slider-item">
+            <div class="slider-label">脉冲宽度 <span id="pulseWidth">1 μs</span></div>
+            <input type="range" id="pulseWidthSlider" min="0.1" max="10" step="0.1" value="1" oninput="updateParams()">
+        </div>
+        <div class="slider-item">
+            <div class="slider-label">带宽 <span id="bandwidth">10 MHz</span></div>
+            <input type="range" id="bandwidthSlider" min="1" max="50" step="1" value="10" oninput="updateParams()">
+        </div>
+        <div class="slider-item">
+            <div class="slider-label">重复频率 <span id="prf">1 kHz</span></div>
+            <input type="range" id="prfSlider" min="0.1" max="10" step="0.1" value="1" oninput="updateParams()">
+        </div>
+        
+        <div class="section-title">天线参数</div>
+        <div class="slider-item">
+            <div class="slider-label">发射功率 <span id="txPower">100 kW</span></div>
+            <input type="range" id="txPowerSlider" min="10" max="500" step="10" value="100" oninput="updateParams()">
+        </div>
+        <div class="slider-item">
+            <div class="slider-label">天线增益 <span id="gain">30 dB</span></div>
+            <input type="range" id="gainSlider" min="10" max="50" step="1" value="30" oninput="updateParams()">
+        </div>
+        
+        <div class="section-title">目标参数</div>
+        <div class="slider-item">
+            <div class="slider-label">目标距离 <span id="distance">50 km</span></div>
+            <input type="range" id="distanceSlider" min="10" max="200" step="1" value="50" oninput="updateParams()">
+        </div>
+        <div class="slider-item">
+            <div class="slider-label">目标速度 <span id="velocity">200 m/s</span></div>
+            <input type="range" id="velocitySlider" min="-500" max="500" step="10" value="200" oninput="updateParams()">
+        </div>
+        
+        <div class="section-title">故障注入</div>
+        <div class="btn-group">
+            <button class="mode-btn danger" onclick="toggleNoise()">🌫️ 噪声</button>
+            <button class="mode-btn danger" onclick="toggleClutter()">🌊 杂波</button>
+            <button class="mode-btn danger" onclick="toggleJamming()">📻 干扰</button>
+            <button class="mode-btn" onclick="clearFaults()">✅ 清除</button>
+        </div>
+        
+        <button class="control-btn" onclick="toggleSimulation()">▶ 运行</button>
+        <button class="control-btn" onclick="resetSimulation()">↺ 重置</button>
+    </div>
+    
+    <div class="stats-panel">
+        <div class="stats-grid">
+            <div class="stat-item"><div class="stat-label">探测距离</div><div class="stat-value" id="detectRange">85 km</div></div>
+            <div class="stat-item"><div class="stat-label">距离分辨率</div><div class="stat-value" id="rangeRes">15 m</div></div>
+            <div class="stat-item"><div class="stat-label">速度分辨率</div><div class="stat-value" id="velRes">1.5 m/s</div></div>
+            <div class="stat-item"><div class="stat-label">SNR</div><div class="stat-value" id="snr">18 dB</div></div>
+            <div class="stat-item"><div class="stat-label">多普勒频移</div><div class="stat-value" id="doppler">1.3 kHz</div></div>
+            <div class="stat-item"><div class="stat-label">探测概率</div><div class="stat-value ok" id="pd">98%</div></div>
+            <div class="stat-item" style="grid-column: span 2;"><div class="stat-label">目标状态</div><div class="stat-value" id="targetStatus">未探测</div></div>
+        </div>
+    </div>
+    
+    <div class="signal-canvas" style="top: 15px; right: 15px; width: 320px;">
+        <div class="signal-label">中频信号 (IF)</div>
+        <canvas id="ifCanvas" width="300" height="80"></canvas>
+        <div class="signal-label">距离-多普勒图</div>
+        <canvas id="rdCanvas" width="300" height="100"></canvas>
+    </div>
+    
+    <div class="info-panel">
+        <div class="info-title">� 雷达探测原理</div>
+        <div class="info-text"><strong>工作流程：</strong>雷达发射脉冲电磁波 → 脉冲遇到目标反射 → 接收机接收回波 → 信号处理提取目标信息</div>
+        <div class="info-text"><strong>距离测量：</strong>通过测量发射到接收的时间差计算距离：R = c * t / 2（c为光速）</div>
+        <div class="info-text"><strong>速度测量：</strong>利用多普勒效应：fd = 2v * f0 / c（v为目标速度）</div>
+        <div class="info-text"><strong>雷达方程：</strong> R_max = (Pt * G² * λ² * σ / (4π)³ * Pmin)^(1/4)</div>
+        <div class="info-text"><strong>探测条件：</strong>接收功率 > 最小可检测功率 + 噪声</div>
+        <div class="info-text"><strong>脉冲压缩：</strong>通过匹配滤波在保持大时宽带宽积的同时获得高距离分辨率</div>
+        <div class="info-text"><strong>CFAR：</strong>恒虚警率检测器在杂波环境中保持恒定虚警概率</div>
+        <div class="info-text"><strong>模糊函数：</strong>描述雷达对距离和速度的联合分辨能力</div>
+        <div style="margin-top: 15px; padding-top: 10px; border-top: 1px solid rgba(59,130,246,0.3);">
+            <div class="info-title" style="margin-bottom: 8px;">🎯 探测现象说明</div>
+            <div class="info-text"><strong>扫描线：</strong>蓝色射线表示雷达波束的瞬时方向</div>
+            <div class="info-text"><strong>脉冲波：</strong>扇形波纹表示发射的电磁波向外传播</div>
+            <div class="info-text"><strong>目标变色：</strong>红色→绿色表示目标被成功探测</div>
+            <div class="info-text"><strong>PPI显示：</strong>右下角显示平面位置指示器，模拟真实雷达显示器</div>
+        </div>
+        
+        <div style="margin-top: 15px; padding-top: 10px; border-top: 1px solid rgba(59,130,246,0.3);">
+            <div class="info-title" style="margin-bottom: 8px;">⚡ 雷达体制对比</div>
+            <div style="background: rgba(59,130,246,0.1); padding: 8px; border-radius: 5px; margin-bottom: 8px;">
+                <div class="info-text" style="margin-bottom: 4px;"><strong>🔹 脉冲雷达 (Pulse Radar)</strong></div>
+                <div class="info-text" style="font-size: 9px;">• 原理：发射短脉冲，测量回波时间计算距离</div>
+                <div class="info-text" style="font-size: 9px;">• 特点：结构简单，适合目标探测和跟踪</div>
+                <div class="info-text" style="font-size: 9px;">• 应用：防空雷达、气象雷达</div>
+            </div>
+            <div style="background: rgba(34,197,94,0.1); padding: 8px; border-radius: 5px; margin-bottom: 8px;">
+                <div class="info-text" style="margin-bottom: 4px;"><strong>🔹 FMCW雷达 (调频连续波)</strong></div>
+                <div class="info-text" style="font-size: 9px;">• 原理：发射频率线性变化的连续波</div>
+                <div class="info-text" style="font-size: 9px;">• 特点：近距离高精度，无距离盲区</div>
+                <div class="info-text" style="font-size: 9px;">• 应用：汽车雷达、高度计</div>
+            </div>
+            <div style="background: rgba(234,179,8,0.1); padding: 8px; border-radius: 5px; margin-bottom: 8px;">
+                <div class="info-text" style="margin-bottom: 4px;"><strong>🔹 SAR雷达 (合成孔径)</strong></div>
+                <div class="info-text" style="font-size: 9px;">• 原理：利用平台运动合成大孔径</div>
+                <div class="info-text" style="font-size: 9px;">• 特点：高分辨率成像，全天候工作</div>
+                <div class="info-text" style="font-size: 9px;">• 应用：遥感卫星、地形测绘</div>
+            </div>
+            <div style="background: rgba(239,68,68,0.1); padding: 8px; border-radius: 5px;">
+                <div class="info-text" style="margin-bottom: 4px;"><strong>🔹 相控阵雷达 (Phased Array)</strong></div>
+                <div class="info-text" style="font-size: 9px;">• 原理：电子扫描，控制相位改变波束方向</div>
+                <div class="info-text" style="font-size: 9px;">• 特点：快速波束扫描，多目标跟踪</div>
+                <div class="info-text" style="font-size: 9px;">• 应用：预警雷达、火控雷达</div>
+            </div>
+        </div>
+    </div>
+    
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const ifCanvas = document.getElementById('ifCanvas');
+        const ifCtx = ifCanvas.getContext('2d');
+        const rdCanvas = document.getElementById('rdCanvas');
+        const rdCtx = rdCanvas.getContext('2d');
+        
+        let width, height;
+        let mode = 'pulse';
+        let running = true;
+        let time = 0;
+        
+        let pulseWidth = 1, bandwidth = 10, prf = 1;
+        let txPower = 100, gain = 30;
+        let distance = 50, velocity = 200;
+        
+        let hasNoise = false, hasClutter = false, hasJamming = false;
+        let scanAngle = 0;
+        let targetX = 0.7;
+        let targetDetected = false;
+        let detectTimer = 0;
+        let pulses = [];
+        let echoes = [];
+        let signalData = [];
+        let rdData = [];
+        
+        function init() {
+            resize();
+            initData();
+            animate();
+        }
+        
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        
+        function initData() {
+            signalData = new Array(100).fill(0);
+            rdData = Array.from({length: 30}, () => new Array(30).fill(0));
+            pulses = [];
+            echoes = [];
+        }
+        
+        function setMode(newMode) {
+            mode = newMode;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const modeInfo = document.getElementById('modeInfo');
+            
+            switch(newMode) {
+                case 'pulse':
+                    bandwidth = 10;
+                    prf = 1;
+                    pulseWidth = 1;
+                    modeInfo.innerHTML = '<strong>当前模式：脉冲雷达</strong> | 特点：发射短脉冲，测量回波时间计算距离，结构简单，适合目标探测和跟踪';
+                    modeInfo.style.background = 'rgba(59,130,246,0.1)';
+                    break;
+                case 'fmcw':
+                    bandwidth = 50;
+                    prf = 10;
+                    pulseWidth = 0.1;
+                    modeInfo.innerHTML = '<strong>当前模式：FMCW雷达</strong> | 特点：发射频率线性变化的连续波，近距离高精度，无距离盲区，适合汽车雷达';
+                    modeInfo.style.background = 'rgba(34,197,94,0.1)';
+                    break;
+                case 'sar':
+                    bandwidth = 50;
+                    prf = 5;
+                    pulseWidth = 0.5;
+                    modeInfo.innerHTML = '<strong>当前模式：SAR雷达</strong> | 特点：利用平台运动合成大孔径，高分辨率成像，全天候工作，适合遥感测绘';
+                    modeInfo.style.background = 'rgba(234,179,8,0.1)';
+                    break;
+                case 'phased':
+                    bandwidth = 20;
+                    prf = 2;
+                    pulseWidth = 0.8;
+                    modeInfo.innerHTML = '<strong>当前模式：相控阵雷达</strong> | 特点：电子扫描，快速波束指向，多目标跟踪，适合预警和火控';
+                    modeInfo.style.background = 'rgba(239,68,68,0.1)';
+                    break;
+            }
+            
+            document.getElementById('bandwidth').textContent = bandwidth + ' MHz';
+            document.getElementById('bandwidthSlider').value = bandwidth;
+            document.getElementById('prf').textContent = prf + ' kHz';
+            document.getElementById('prfSlider').value = prf;
+            document.getElementById('pulseWidth').textContent = pulseWidth + ' μs';
+            document.getElementById('pulseWidthSlider').value = pulseWidth;
+        }
+        
+        function updateParams() {
+            pulseWidth = parseFloat(document.getElementById('pulseWidthSlider').value);
+            bandwidth = parseFloat(document.getElementById('bandwidthSlider').value);
+            prf = parseFloat(document.getElementById('prfSlider').value);
+            txPower = parseFloat(document.getElementById('txPowerSlider').value);
+            gain = parseFloat(document.getElementById('gainSlider').value);
+            distance = parseFloat(document.getElementById('distanceSlider').value);
+            velocity = parseFloat(document.getElementById('velocitySlider').value);
+            
+            document.getElementById('pulseWidth').textContent = pulseWidth + ' μs';
+            document.getElementById('bandwidth').textContent = bandwidth + ' MHz';
+            document.getElementById('prf').textContent = prf + ' kHz';
+            document.getElementById('txPower').textContent = txPower + ' kW';
+            document.getElementById('gain').textContent = gain + ' dB';
+            document.getElementById('distance').textContent = distance + ' km';
+            document.getElementById('velocity').textContent = velocity + ' m/s';
+            
+            updateStats();
+        }
+        
+        function toggleNoise() { hasNoise = !hasNoise; event.target.classList.toggle('active'); updateStats(); }
+        function toggleClutter() { hasClutter = !hasClutter; event.target.classList.toggle('active'); updateStats(); }
+        function toggleJamming() { hasJamming = !hasJamming; event.target.classList.toggle('active'); updateStats(); }
+        function clearFaults() { hasNoise = hasClutter = hasJamming = false; document.querySelectorAll('.mode-btn.danger').forEach(b => b.classList.remove('active')); updateStats(); }
+        
+        function toggleSimulation() {
+            running = !running;
+            event.target.textContent = running ? '⏸ 暂停' : '▶ 运行';
+        }
+        
+        function resetSimulation() {
+            time = 0;
+            scanAngle = 0;
+            targetX = 0.7;
+            initData();
+        }
+        
+        function update() {
+            if (!running) return;
+            
+            time += 0.016;
+            scanAngle += 0.02;
+            
+            if (time % (1/prf) < 0.016) {
+                pulses.push({ angle: scanAngle, radius: 0, time: time });
+            }
+            
+            pulses.forEach(p => {
+                p.radius += 4;
+            });
+            pulses = pulses.filter(p => p.radius < 600);
+            
+            const targetDist = distance * 5;
+            targetDetected = false;
+            
+            pulses.forEach(p => {
+                if (Math.abs(p.radius - targetDist) < 10) {
+                    echoes.push({ angle: p.angle, radius: targetDist, alpha: 1 });
+                    targetDetected = true;
+                    detectTimer = 1;
+                }
+            });
+            
+            echoes.forEach(e => {
+                e.radius -= 4;
+                e.alpha *= 0.95;
+            });
+            echoes = echoes.filter(e => e.alpha > 0.1);
+            
+            if (detectTimer > 0) {
+                detectTimer -= 0.016;
+            }
+            
+            targetX += (velocity / 100000);
+            if (targetX > 0.9 || targetX < 0.4) {
+                velocity *= -1;
+                document.getElementById('velocity').textContent = velocity + ' m/s';
+                document.getElementById('velocitySlider').value = velocity;
+            }
+            
+            updateSignalData();
+            updateStats();
+        }
+        
+        function updateSignalData() {
+            signalData.shift();
+            const noise = hasNoise ? (Math.random() - 0.5) * 0.4 : 0;
+            const clutter = hasClutter ? Math.sin(time * 20) * 0.2 : 0;
+            signalData.push(Math.sin(time * 50) * 0.3 + noise + clutter);
+            
+            for (let i = 0; i < 30; i++) {
+                for (let j = 0; j < 30; j++) {
+                    const rangeDist = Math.abs(i - 15 - distance / 7);
+                    const velDist = Math.abs(j - 15 - velocity / 35);
+                    let val = Math.exp(-rangeDist * 0.2 - velDist * 0.15);
+                    if (hasClutter) val += Math.random() * 0.15;
+                    if (hasJamming) val += Math.sin(time * 10 + i) * 0.1;
+                    rdData[i][j] = Math.min(1, val);
+                }
+            }
+        }
+        
+        function updateStats() {
+            const rangeRes = (3e8 / (2 * bandwidth * 1e6)).toFixed(1);
+            const velRes = (3e8 * prf / (2 * bandwidth * 1e6)).toFixed(1);
+            const rxPower = txPower + 2 * gain - 30 - 32.45 - 20 * Math.log10(distance) - 20 * Math.log10(10) - 10 * Math.log10(10) + 10 * Math.log10(Math.pow(4 * Math.PI, 3));
+            const noiseFig = hasNoise ? 10 : 0;
+            const clutterFig = hasClutter ? 15 : 0;
+            const jamFig = hasJamming ? 20 : 0;
+            const snr = rxPower + 174 - 10 * Math.log10(bandwidth * 1e6) - noiseFig - clutterFig - jamFig;
+            const doppler = (2 * velocity * 10e9 / 3e8 / 1000).toFixed(1);
+            const pd = Math.min(99, Math.max(50, 50 + snr * 3));
+            
+            document.getElementById('detectRange').textContent = Math.round(100 * Math.pow(txPower / 100, 0.25)) + ' km';
+            document.getElementById('rangeRes').textContent = rangeRes + ' m';
+            document.getElementById('velRes').textContent = velRes + ' m/s';
+            document.getElementById('snr').textContent = Math.round(snr) + ' dB';
+            document.getElementById('doppler').textContent = doppler + ' kHz';
+            document.getElementById('pd').textContent = pd + '%';
+            
+            const snrElem = document.getElementById('snr');
+            const pdElem = document.getElementById('pd');
+            const targetStatusElem = document.getElementById('targetStatus');
+            
+            if (snr > 15) { snrElem.className = 'stat-value ok'; pdElem.className = 'stat-value ok'; }
+            else if (snr > 5) { snrElem.className = 'stat-value warn'; pdElem.className = 'stat-value warn'; }
+            else { snrElem.className = 'stat-value error'; pdElem.className = 'stat-value error'; }
+            
+            if (targetDetected) {
+                targetStatusElem.textContent = '✅ 已探测到目标';
+                targetStatusElem.className = 'stat-value ok';
+            } else {
+                targetStatusElem.textContent = '❌ 未探测到目标';
+                targetStatusElem.className = 'stat-value';
+            }
+        }
+        
+        function draw() {
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, width, height);
+            
+            drawGrid();
+            drawRadar();
+            drawPulses();
+            drawEchoes();
+            drawTarget();
+            drawPPI();
+            drawSignalDisplay();
+        }
+        
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(59,130,246,0.1)';
+            for (let x = 0; x < width; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+            for (let y = 0; y < height; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+        }
+        
+        function drawRadar() {
+            const cx = 80, cy = height / 2;
+            
+            ctx.fillStyle = '#1e40af';
+            ctx.beginPath(); ctx.arc(cx, cy, 25, 0, Math.PI * 2); ctx.fill();
+            
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(scanAngle) * 400, cy + Math.sin(scanAngle) * 400); ctx.stroke();
+            
+            ctx.fillStyle = 'rgba(59,130,246,0.15)';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(scanAngle - 0.08) * 400, cy + Math.sin(scanAngle - 0.08) * 400);
+            ctx.lineTo(cx + Math.cos(scanAngle + 0.08) * 400, cy + Math.sin(scanAngle + 0.08) * 400);
+            ctx.closePath(); ctx.fill();
+        }
+        
+        function drawPulses() {
+            const cx = 80, cy = height / 2;
+            pulses.forEach(p => {
+                ctx.strokeStyle = `rgba(59,130,246,${0.7 - p.radius / 700})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, p.radius * 0.4, p.angle - 0.2, p.angle + 0.2);
+                ctx.stroke();
+            });
+        }
+        
+        function drawEchoes() {
+            const cx = 80, cy = height / 2;
+            echoes.forEach(e => {
+                ctx.strokeStyle = `rgba(14,165,233,${e.alpha})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, e.radius * 0.4, e.angle - 0.15, e.angle + 0.15);
+                ctx.stroke();
+            });
+        }
+        
+        function drawTarget() {
+            const tx = width * targetX;
+            const ty = height / 2;
+            const detectPulse = detectTimer > 0 ? Math.sin(detectTimer * 30) * 0.5 + 0.5 : 0;
+            
+            if (detectPulse > 0) {
+                ctx.fillStyle = `rgba(34,197,94,${detectPulse})`;
+                ctx.beginPath(); ctx.arc(tx, ty, 30 + detectPulse * 20, 0, Math.PI * 2); ctx.fill();
+            }
+            
+            ctx.fillStyle = targetDetected ? '#22c55e' : '#ef4444';
+            ctx.beginPath(); ctx.arc(tx, ty, 12 + detectPulse * 5, 0, Math.PI * 2); ctx.fill();
+            
+            ctx.strokeStyle = targetDetected ? 'rgba(34,197,94,0.8)' : 'rgba(239,68,68,0.5)';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath(); ctx.arc(tx, ty, 25 + detectPulse * 10, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+            
+            if (targetDetected) {
+                ctx.fillStyle = '#22c55e';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('探测到!', tx + 20, ty + 5);
+            }
+        }
+        
+        function drawPPI() {
+            const px = width - 120;
+            const py = height - 120;
+            const pr = 80;
+            
+            ctx.fillStyle = 'rgba(0,0,0,0.8)';
+            ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+            
+            ctx.strokeStyle = 'rgba(59,130,246,0.5)';
+            ctx.strokeRect(px - pr, py - pr, pr * 2, pr * 2);
+            
+            for (let r = 20; r < pr; r += 20) {
+                ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(59,130,246,0.3)'; ctx.stroke();
+            }
+            
+            ctx.strokeStyle = 'rgba(14,165,233,0.8)';
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(scanAngle) * (pr - 5), py + Math.sin(scanAngle) * (pr - 5)); ctx.stroke();
+            
+            const tAngle = Math.atan2(height / 2 - (height / 2), width * targetX - 80);
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.arc(px + Math.cos(tAngle) * pr * 0.5, py + Math.sin(tAngle) * pr * 0.5, 4, 0, Math.PI * 2); ctx.fill();
+            
+            ctx.fillStyle = '#3b82f6';
+            ctx.font = '10px Arial';
+            ctx.fillText('PPI', px - pr + 8, py - pr + 15);
+        }
+        
+        function drawSignalDisplay() {
+            ifCtx.fillStyle = '#000';
+            ifCtx.fillRect(0, 0, 300, 80);
+            
+            ifCtx.strokeStyle = '#3b82f6';
+            ifCtx.lineWidth = 1.5;
+            ifCtx.beginPath();
+            for (let i = 0; i < signalData.length; i++) {
+                const x = (i / signalData.length) * 300;
+                const y = 40 + signalData[i] * 30;
+                if (i === 0) ifCtx.moveTo(x, y);
+                else ifCtx.lineTo(x, y);
+            }
+            ifCtx.stroke();
+            
+            rdCtx.fillStyle = '#000';
+            rdCtx.fillRect(0, 0, 300, 100);
+            
+            for (let i = 0; i < 30; i++) {
+                for (let j = 0; j < 30; j++) {
+                    const val = rdData[i][j];
+                    rdCtx.fillStyle = `rgba(59,130,246,${val})`;
+                    rdCtx.fillRect((j / 30) * 300, (i / 30) * 100, 10, 3.33);
+                }
+            }
+            
+            rdCtx.fillStyle = '#ef4444';
+            const tx = Math.round(15 + distance / 7);
+            const ty = Math.round(15 + velocity / 35);
+            rdCtx.fillRect((tx / 30) * 300, (ty / 30) * 100, 10, 3.33);
+        }
+        
+        function animate() {
+            resize();
+            update();
+            draw();
+            requestAnimationFrame(animate);
+        }
+        
+        window.addEventListener('resize', resize);
+        init();
+    </script>
+</body>
+</html>

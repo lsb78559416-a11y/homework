@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>法拉第笼 - 静电屏蔽实验</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: #0f172a;
+            color: #f1f5f9;
+            font-family: 'Orbitron', 'Segoe UI', Arial, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .cosmic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: 
+                radial-gradient(ellipse at 20% 30%, rgba(239,68,68,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(59,130,246,0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(139,92,246,0.05) 0%, transparent 60%);
+            animation: bgPulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(239,68,68,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(239,68,68,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 1;
+            animation: gridMove 5s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            from { transform: translateY(0); }
+            to { transform: translateY(50px); }
+        }
+        
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 40px;
+            background: rgba(0,0,0,0.95);
+            border-bottom: 1px solid rgba(239,68,68,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10000;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 30px rgba(0,0,0,0.8);
+        }
+        
+        .logo {
+            font-size: 20px;
+            font-weight: 900;
+            color: #ef4444;
+            text-shadow: 0 0 20px rgba(239,68,68,0.6);
+            letter-spacing: 3px;
+        }
+        
+        .back-btn {
+            color: #ef4444;
+            text-decoration: none;
+            border: 2px solid rgba(239,68,68,0.4);
+            padding: 12px 24px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: rgba(0,0,0,0.8);
+            box-shadow: 0 0 20px rgba(239,68,68,0.3);
+            position: relative;
+            z-index: 10001;
+        }
+        
+        .back-btn:hover {
+            background: rgba(239,68,68,0.1);
+            box-shadow: 0 0 40px rgba(239,68,68,0.6);
+            transform: scale(1.05);
+        }
+        
+        main {
+            position: relative;
+            z-index: 10;
+            padding: 100px 30px 50px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 40px 0;
+        }
+        
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 900;
+            color: transparent;
+            background: linear-gradient(135deg, #ef4444, #f59e0b, #ef4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            margin-bottom: 15px;
+            letter-spacing: 6px;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            from { filter: drop-shadow(0 0 20px rgba(239,68,68,0.6)); }
+            to { filter: drop-shadow(0 0 40px rgba(245,158,11,0.6)); }
+        }
+        
+        .action-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 15px 30px;
+            background: linear-gradient(90deg, rgba(239,68,68,0.1), rgba(251,191,46,0.1), rgba(239,68,68,0.1));
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 30px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: #94a3b8;
+            animation: bannerPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes bannerPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(239,68,68,0.2); }
+            50% { box-shadow: 0 0 40px rgba(239,68,68,0.4); }
+        }
+        
+        .hero-subtitle {
+            font-size: 18px;
+            color: #f59e0b;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .hero-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .info-badge {
+            padding: 12px 24px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 8px;
+            min-width: 150px;
+        }
+        
+        .info-badge .label {
+            font-size: 10px;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+        
+        .info-badge .value {
+            font-size: 16px;
+            color: #ef4444;
+            font-weight: 700;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .simulation-section {
+            padding: 30px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 12px;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            color: #ef4444;
+            margin-bottom: 25px;
+            letter-spacing: 4px;
+            text-align: center;
+        }
+        
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        canvas {
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 8px;
+            background: #0f172a;
+        }
+        
+        .control-panel {
+            padding: 25px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 2px solid rgba(239,68,68,0.5);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(239,68,68,0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .control-group {
+            padding: 15px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 8px;
+        }
+        
+        .control-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(239,68,68,0.2);
+            border-radius: 3px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            width: 16px;
+            height: 16px;
+            background: #ef4444;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(239,68,68,0.6);
+        }
+        
+        .slider-value {
+            font-size: 14px;
+            color: #ef4444;
+            font-weight: 700;
+            min-width: 60px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        select {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 6px;
+            color: #ef4444;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 14px 12px;
+            background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(239,68,68,0.05));
+            border: 2px solid rgba(239,68,68,0.6);
+            border-radius: 8px;
+            color: #ef4444;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(135deg, rgba(239,68,68,0.3), rgba(239,68,68,0.1));
+            box-shadow: 0 0 30px rgba(239,68,68,0.5);
+            transform: translateY(-2px);
+            border-color: #ef4444;
+        }
+        
+        .btn.active {
+            background: linear-gradient(135deg, rgba(239,68,68,0.4), rgba(239,68,68,0.2));
+            box-shadow: 0 0 40px rgba(239,68,68,0.6);
+            border-color: #ef4444;
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            padding: 15px;
+            background: rgba(239,68,68,0.08);
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 10px;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            color: #ef4444;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .info-section {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        
+        .info-card {
+            padding: 25px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .info-card:hover {
+            border-color: rgba(239,68,68,0.5);
+            transform: translateY(-3px);
+        }
+        
+        .info-card h3 {
+            font-size: 18px;
+            color: #ef4444;
+            margin-bottom: 15px;
+            letter-spacing: 3px;
+        }
+        
+        .info-card p {
+            color: #94a3b8;
+            line-height: 1.8;
+            font-size: 13px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        .formula-box {
+            padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+        
+        .formula {
+            font-family: 'JetBrains Mono', monospace;
+            color: #f1f5f9;
+            font-size: 12px;
+            margin: 8px 0;
+        }
+        
+        .formula-description {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        
+        .theory-section {
+            margin-top: 40px;
+            padding: 30px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 12px;
+        }
+        
+        .theory-title {
+            font-size: 20px;
+            color: #ef4444;
+            margin-bottom: 20px;
+            letter-spacing: 4px;
+        }
+        
+        .theory-content {
+            color: #94a3b8;
+            line-height: 2;
+            font-size: 14px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        .theory-content strong {
+            color: #f59e0b;
+        }
+        
+        .equation-box {
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .equation {
+            font-family: 'JetBrains Mono', monospace;
+            color: #22d3ee;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255,255,255,0.3);
+            font-size: 10px;
+            letter-spacing: 3px;
+            margin-top: 40px;
+        }
+
+        .applications-table {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        .applications-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .applications-table th {
+            background: rgba(239,68,68,0.1);
+            color: #ef4444;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border-bottom: 2px solid rgba(239,68,68,0.3);
+        }
+
+        .applications-table td {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: #94a3b8;
+            vertical-align: top;
+        }
+
+        .applications-table tr:hover td {
+            background: rgba(239,68,68,0.05);
+        }
+
+        .factor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .factor-item {
+            background: rgba(255,255,255,0.03);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .factor-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .factor-title {
+            color: #fbbf24;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .factor-desc {
+            color: #94a3b8;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .tech-specs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .spec-item {
+            background: rgba(255,255,255,0.03);
+            padding: 10px 15px;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 200px;
+        }
+
+        .spec-label {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .spec-value {
+            color: #22c55e;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="cosmic-bg"></div>
+    <div class="grid-overlay"></div>
+    
+    <header>
+        <span class="logo">⚡ EM LAB</span>
+        <a href="index.html" class="back-btn">◀ 返回</a>
+    </header>
+    
+    <main>
+        <div class="hero">
+            <div class="action-banner">
+                <span style="color: #fbbf24;">⚡</span>
+                <span>点击右侧 <strong style="color:#ef4444;">⚡ CHARGE</strong> 按钮开始演示静电屏蔽效果</span>
+                <span style="color: #22c55e;">→</span>
+            </div>
+            <h1>🛡️ 法拉第笼 FARADAY CAGE</h1>
+            <div class="hero-subtitle">ELECTROSTATIC SHIELDING EXPERIMENT</div>
+            <div class="hero-info">
+                <div class="info-badge">
+                    <div class="label">发现年份</div>
+                    <div class="value">1836</div>
+                </div>
+                <div class="info-badge">
+                    <div class="label">发明者</div>
+                    <div class="value">MICHAEL FARADAY</div>
+                </div>
+                <div class="info-badge">
+                    <div class="label">核心原理</div>
+                    <div class="value">静电屏蔽</div>
+                </div>
+                <div class="info-badge">
+                    <div class="label">物理定律</div>
+                    <div class="value">高斯定理</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="control-panel">
+                <div class="control-group">
+                    <div class="control-label">◆ 外部电压 (kV)</div>
+                    <div class="slider-container">
+                        <input type="range" id="voltageSlider" min="0" max="200" value="100">
+                        <span class="slider-value" id="voltageValue">100</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">◆ 笼体材质</div>
+                    <select id="materialSelect">
+                        <option value="copper">COPPER (σ=5.96×10⁷ S/m)</option>
+                        <option value="aluminum">ALUMINUM (σ=3.77×10⁷ S/m)</option>
+                        <option value="steel">STEEL (σ=1.00×10⁷ S/m)</option>
+                        <option value="mesh">WIRE MESH (σ=1.50×10⁷ S/m)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">◆ 笼体厚度 (mm)</div>
+                    <div class="slider-container">
+                        <input type="range" id="thicknessSlider" min="0.5" max="10" value="2" step="0.5">
+                        <span class="slider-value" id="thicknessValue">2.0</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">◆ 网孔尺寸 (mm)</div>
+                    <div class="slider-container">
+                        <input type="range" id="meshSlider" min="1" max="20" value="5">
+                        <span class="slider-value" id="meshValue">5</span>
+                    </div>
+                </div>
+
+                <div class="operation-guide">
+                    <div style="font-size: 12px; color: #fbbf24; margin-bottom: 10px; font-weight: 600; letter-spacing: 1px;">🎮 HOW TO USE</div>
+                    <div style="font-size: 11px; color: #94a3b8; line-height: 1.6;">
+                        <div>• <strong style="color:#ef4444;">点击充电按钮</strong>：开始演示静电屏蔽效果</div>
+                        <div>• <strong style="color:#ef4444;">调节电压</strong>：改变外部电场强度</div>
+                        <div>• <strong style="color:#ef4444;">选择材质</strong>：不同导电率影响屏蔽效果</div>
+                        <div>• <strong style="color:#ef4444;">显示选项</strong>：切换电场线、粒子等显示</div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn active" id="chargeBtn">⚡ CHARGE</button>
+                    <button class="btn" id="dischargeBtn">⚡ DISCHARGE</button>
+                </div>
+
+                <button class="btn" id="resetBtn">↺ RESET</button>
+
+                <div class="control-group" style="margin-top: 10px;">
+                    <div class="control-label">◆ 显示选项</div>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="showFieldLines" checked>
+                            <span style="font-size: 12px; color: #94a3b8;">电场线</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="showParticles" checked>
+                            <span style="font-size: 12px; color: #94a3b8;">电荷粒子</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="showEquipotentials">
+                            <span style="font-size: 12px; color: #94a3b8;">等势线</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="showInsideField">
+                            <span style="font-size: 12px; color: #94a3b8;">内部场强</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="control-group" style="margin-top: 10px;">
+                    <div class="control-label">◆ 理论计算</div>
+                    <div class="formula-box">
+                        <div class="formula">E_out = V / d</div>
+                        <div class="formula-description">外部电场强度</div>
+                        <div class="formula">σ = ε₀ · E_out</div>
+                        <div class="formula-description">表面电荷密度</div>
+                        <div class="formula">E_in = 0 (导体内部)</div>
+                        <div class="formula-description">静电平衡条件</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="simulation-section">
+                <div class="section-title">◈ 交互式静电屏蔽演示 ◈</div>
+                <div class="canvas-container">
+                    <canvas id="cageCanvas" width="900" height="500"></canvas>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label">外部电场强度</div>
+                        <div class="stat-value" id="externalField">0.00 kV/m</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">内部电场强度</div>
+                        <div class="stat-value" id="internalField">0.00 V/m</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">表面电荷密度</div>
+                        <div class="stat-value" id="surfaceCharge">0.00 μC/m²</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">屏蔽效率</div>
+                        <div class="stat-value" id="shieldEfficiency">100.0%</div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+
+        <div class="theory-section">
+            <div class="theory-title">🔬 物理原理</div>
+            <div class="theory-content">
+                <p><strong>法拉第笼效应</strong>是静电场中的一个基本现象，基于高斯定理和导体静电平衡原理。当一个导体外壳处于外部电场中时，导体中的自由电子会在电场力作用下重新分布：</p>
+                <ol style="margin: 15px 30px;">
+                    <li>外部电场使导体表面感应出等量异号电荷</li>
+                    <li>感应电荷产生的电场与外部电场相互抵消</li>
+                    <li>导体内部合电场强度为零</li>
+                    <li>导体内部电势处处相等，成为等势体</li>
+                </ol>
+                <div class="equation-box">
+                    <div class="equation">∮<sub>S</sub> E·dA = Q_enclosed / ε₀</div>
+                    <div style="text-align: center; color: #64748b; font-size: 12px; margin-top: 10px;">高斯定理：通过闭合曲面的电通量等于曲面内电荷除以真空介电常数</div>
+                </div>
+                <p>在导体内部取任意高斯面，由于导体内部电场为零，所以通过高斯面的电通量为零，因此高斯面内的净电荷也为零。这意味着所有感应电荷都分布在导体的外表面。</p>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-card">
+                <h3>📚 历史背景</h3>
+                <p>
+                    1836年，英国物理学家<strong>迈克尔·法拉第</strong>进行了一项革命性的实验。他用金属丝网制作了一个笼子，将自己关在里面，然后用静电起电机对笼子外部施加高压。法拉第发现，尽管笼子外部火花四溅，但笼子内部的验电器完全没有反应。这一发现揭示了静电屏蔽的原理：导体外壳会将内部空间与外部电场完全隔离。
+                </p>
+                <p style="margin-top: 10px; color: #fbbf24; font-style: italic;">
+                    "我发现自己置身于电火之中，但却安然无恙。" —— 迈克尔·法拉第
+                </p>
+            </div>
+            
+            <div class="info-card">
+                <h3>⚙️ 工作原理</h3>
+                <p>
+                    法拉第笼的核心原理在于导电材料上的<strong>自由电子</strong>会对外部电场做出反应：
+                </p>
+                <ol style="margin: 15px 25px;">
+                    <li><strong>外部电场作用</strong>：当外部电场接触笼子时，导体中的自由电子受到电场力作用</li>
+                    <li><strong>电荷重新分布</strong>：自由电子在电场力作用下重新排列，在导体表面感应出等量异号电荷</li>
+                    <li><strong>电场相互抵消</strong>：感应电荷产生的电场与外部电场方向完全相反</li>
+                    <li><strong>内部电场为零</strong>：两个电场相互抵消，使得笼子内部的合电场为零</li>
+                    <li><strong>等势体形成</strong>：导体内部电势处处相等，成为等势体</li>
+                </ol>
+                <div class="formula-box">
+                    <div class="formula">E_in = 0 (导体内部)</div>
+                    <div class="formula">σ = ε₀ · E_out (表面电荷密度)</div>
+                    <div class="formula">∮<sub>S</sub> E·dA = Q_enclosed / ε₀ (高斯定理)</div>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h3>🌍 应用领域</h3>
+                <div class="applications-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>应用领域</th>
+                                <th>具体实例</th>
+                                <th>工作原理</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>⚡ 防雷击</td>
+                                <td>汽车、飞机</td>
+                                <td>雷电流沿金属外壳表面流过，通过轮胎或机翼释放，保护内部人员安全</td>
+                            </tr>
+                            <tr>
+                                <td>🏠 日常电器</td>
+                                <td>微波炉</td>
+                                <td>金属腔体将微波能量限制在内部，防止泄漏伤害人体</td>
+                            </tr>
+                            <tr>
+                                <td>🔒 信息安全</td>
+                                <td>政府保密会议室</td>
+                                <td>金属屏蔽网阻止电磁辐射泄露，隔绝外部窃听信号</td>
+                            </tr>
+                            <tr>
+                                <td>🏗️ 建筑结构</td>
+                                <td>高层建筑</td>
+                                <td>钢筋结构等电位连接后，作为大型避雷网将雷电流导入地下</td>
+                            </tr>
+                            <tr>
+                                <td>👷 电力作业</td>
+                                <td>高压电工服</td>
+                                <td>金属丝网防护服使人体与高压设备等电位，避免触电</td>
+                            </tr>
+                            <tr>
+                                <td>🏥 医疗设备</td>
+                                <td>MRI屏蔽室</td>
+                                <td>高导电性金属板屏蔽强磁场，保护患者和设备</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h3>🔬 屏蔽效果影响因素</h3>
+                <div class="factor-grid">
+                    <div class="factor-item">
+                        <div class="factor-icon">📡</div>
+                        <div class="factor-title">屏蔽频率</div>
+                        <div class="factor-desc">对低频磁场（如地磁场）屏蔽效果较差，指南针在笼内仍可正常工作</div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-icon">🔩</div>
+                        <div class="factor-title">材质导电率</div>
+                        <div class="factor-desc">材料电导率越高，电荷重新分布越快，屏蔽效果越好</div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-icon">📏</div>
+                        <div class="factor-title">导体厚度</div>
+                        <div class="factor-desc">足够的厚度可防止电击穿，确保结构完整性</div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-icon">🕸️</div>
+                        <div class="factor-title">网孔尺寸</div>
+                        <div class="factor-desc">网孔越小，能屏蔽的波长越短，高频屏蔽效果越好</div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-icon">⚡</div>
+                        <div class="factor-title">接地状态</div>
+                        <div class="factor-desc">良好接地可将感应电荷导入大地，增强屏蔽效果</div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-icon">🔗</div>
+                        <div class="factor-title">接缝质量</div>
+                        <div class="factor-desc">连接处的导电连续性至关重要，缝隙会降低屏蔽效能</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h3>🔍 技术参数</h3>
+                <div class="tech-specs">
+                    <div class="spec-item">
+                        <span class="spec-label">铜的电导率</span>
+                        <span class="spec-value">5.96 × 10⁷ S/m</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">铝的电导率</span>
+                        <span class="spec-value">3.77 × 10⁷ S/m</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">钢的电导率</span>
+                        <span class="spec-value">1.00 × 10⁷ S/m</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">临界网孔尺寸</span>
+                        <span class="spec-value">&lt; λ/10（λ为波长）</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">空气击穿场强</span>
+                        <span class="spec-value">~3 × 10⁶ V/m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 EM LAB | FARADAY CAGE - ELECTROSTATIC SHIELDING EXPERIMENT</p>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('cageCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let voltage = 100;
+        let charged = false;
+        let particles = [];
+        let electricFieldLines = [];
+        let sparks = [];
+        let time = 0;
+        let materialConductivity = 5.96e7;
+        let thickness = 2;
+        let meshSize = 5;
+        let electroscopeLeaves = 0;
+        let electroscopeCharged = false;
+        
+        const voltageSlider = document.getElementById('voltageSlider');
+        const materialSelect = document.getElementById('materialSelect');
+        const thicknessSlider = document.getElementById('thicknessSlider');
+        const meshSlider = document.getElementById('meshSlider');
+        
+        const conductivities = {
+            copper: 5.96e7,
+            aluminum: 3.77e7,
+            steel: 1.00e7,
+            mesh: 1.50e7
+        };
+        
+        voltageSlider.addEventListener('input', (e) => {
+            voltage = parseInt(e.target.value);
+            document.getElementById('voltageValue').textContent = voltage;
+        });
+        
+        materialSelect.addEventListener('change', (e) => {
+            materialConductivity = conductivities[e.target.value];
+        });
+        
+        thicknessSlider.addEventListener('input', (e) => {
+            thickness = parseFloat(e.target.value);
+            document.getElementById('thicknessValue').textContent = thickness.toFixed(1);
+        });
+        
+        meshSlider.addEventListener('input', (e) => {
+            meshSize = parseInt(e.target.value);
+            document.getElementById('meshValue').textContent = meshSize;
+        });
+        
+        document.getElementById('chargeBtn').addEventListener('click', () => {
+            charged = true;
+            document.getElementById('chargeBtn').classList.add('active');
+            document.getElementById('dischargeBtn').classList.remove('active');
+            initParticles();
+        });
+        
+        document.getElementById('dischargeBtn').addEventListener('click', () => {
+            charged = false;
+            document.getElementById('chargeBtn').classList.remove('active');
+            document.getElementById('dischargeBtn').classList.add('active');
+            particles = [];
+        });
+        
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            charged = false;
+            voltage = 100;
+            thickness = 2;
+            meshSize = 5;
+            voltageSlider.value = 100;
+            thicknessSlider.value = 2;
+            meshSlider.value = 5;
+            document.getElementById('voltageValue').textContent = '100';
+            document.getElementById('thicknessValue').textContent = '2.0';
+            document.getElementById('meshValue').textContent = '5';
+            particles = [];
+            document.getElementById('chargeBtn').classList.add('active');
+            document.getElementById('dischargeBtn').classList.remove('active');
+        });
+        
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * 100,
+                    vx: (Math.random() - 0.5) * 1.5,
+                    vy: Math.random() * 0.8 + 0.3,
+                    life: 1
+                });
+            }
+        }
+        
+        function drawCage() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawBackground();
+            
+            const cageX = 250;
+            const cageY = 80;
+            const cageW = 400;
+            const cageH = 350;
+            const gridSize = meshSize * 4;
+            
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.8)';
+            ctx.fillRect(cageX, cageY, cageW, cageH);
+            
+            const wireColor = charged ? '#ef4444' : '#64748b';
+            ctx.strokeStyle = wireColor;
+            ctx.lineWidth = 2;
+            
+            for (let i = 0; i <= cageW / gridSize; i++) {
+                const x = cageX + i * gridSize;
+                ctx.beginPath();
+                ctx.moveTo(x, cageY);
+                ctx.lineTo(x, cageY + cageH);
+                ctx.stroke();
+            }
+            
+            for (let i = 0; i <= cageH / gridSize; i++) {
+                const y = cageY + i * gridSize;
+                ctx.beginPath();
+                ctx.moveTo(cageX, y);
+                ctx.lineTo(cageX + cageW, y);
+                ctx.stroke();
+            }
+            
+            if (charged) {
+                ctx.shadowColor = '#ef4444';
+                ctx.shadowBlur = 15;
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.rect(cageX, cageY, cageW, cageH);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                
+                drawSurfaceCharges(cageX, cageY, cageW, cageH);
+            }
+            
+            drawElectroscope(cageX + cageW / 2, cageY + cageH / 2 + 30);
+            
+            ctx.fillStyle = '#ef4444';
+            ctx.font = 'bold 14px Orbitron';
+            ctx.textAlign = 'center';
+            ctx.fillText('FARADAY CAGE', cageX + cageW / 2, cageY - 20);
+            
+            ctx.fillStyle = '#22c55e';
+            ctx.font = '12px Orbitron';
+            ctx.fillText('SAFE ZONE', cageX + cageW / 2, cageY + cageH / 2 - 50);
+            
+            ctx.fillStyle = 'rgba(34,197,94,0.15)';
+            ctx.beginPath();
+            ctx.arc(cageX + cageW / 2, cageY + cageH / 2, 70, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#22c55e';
+            ctx.font = 'bold 10px Orbitron';
+            ctx.fillText('INSIDE', cageX + cageW / 2, cageY + cageH / 2 + 5);
+            
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(cageX - 8, cageY + cageH, 16, 70);
+            ctx.fillRect(cageX + cageW - 8, cageY + cageH, 16, 70);
+            
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px Orbitron';
+            ctx.fillText('SUPPORT', cageX - 25, cageY + cageH + 45);
+            ctx.fillText('SUPPORT', cageX + cageW - 35, cageY + cageH + 45);
+        }
+        
+        function drawBackground() {
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#0f172a');
+            gradient.addColorStop(1, '#1e1b4b');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.strokeStyle = 'rgba(239,68,68,0.05)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 30) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 30) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+        }
+        
+        function drawSurfaceCharges(cageX, cageY, cageW, cageH) {
+            const chargeDensity = (voltage / 200) * thickness;
+            const numCharges = Math.floor(chargeDensity * 15);
+            
+            ctx.fillStyle = '#ef4444';
+            for (let i = 0; i < numCharges; i++) {
+                const side = Math.floor(Math.random() * 4);
+                let x, y;
+                
+                switch(side) {
+                    case 0:
+                        x = cageX + Math.random() * cageW;
+                        y = cageY;
+                        break;
+                    case 1:
+                        x = cageX + cageW;
+                        y = cageY + Math.random() * cageH;
+                        break;
+                    case 2:
+                        x = cageX + Math.random() * cageW;
+                        y = cageY + cageH;
+                        break;
+                    case 3:
+                        x = cageX;
+                        y = cageY + Math.random() * cageH;
+                        break;
+                }
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 3 + Math.random() * 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.shadowColor = '#ef4444';
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+        
+        function drawElectroscope(x, y) {
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            
+            ctx.beginPath();
+            ctx.moveTo(x, y - 40);
+            ctx.lineTo(x, y + 30);
+            ctx.stroke();
+            
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.arc(x, y - 45, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            const leafAngle = electroscopeLeaves;
+            ctx.strokeStyle = electroscopeCharged ? '#ef4444' : '#22c55e';
+            ctx.lineWidth = 3;
+            
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + Math.sin(leafAngle) * 25, y + Math.cos(leafAngle) * 20);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x - Math.sin(leafAngle) * 25, y + Math.cos(leafAngle) * 20);
+            ctx.stroke();
+            
+            ctx.fillStyle = electroscopeCharged ? '#ef4444' : '#22c55e';
+            ctx.font = '10px Orbitron';
+            ctx.textAlign = 'center';
+            ctx.fillText(electroscopeCharged ? 'CHARGED' : 'NEUTRAL', x, y + 50);
+        }
+        
+        function drawFieldLines() {
+            if (!charged || !document.getElementById('showFieldLines').checked) return;
+            
+            ctx.strokeStyle = 'rgba(239,68,68,0.4)';
+            ctx.lineWidth = 1.5;
+            
+            const cageX = 250;
+            const cageY = 80;
+            const cageW = 400;
+            const cageH = 350;
+            
+            for (let i = 0; i < 10; i++) {
+                const startY = 60 + i * 40;
+                
+                ctx.beginPath();
+                ctx.moveTo(80, startY);
+                
+                if (startY > cageY && startY < cageY + cageH) {
+                    ctx.lineTo(cageX, startY);
+                    ctx.moveTo(cageX + cageW, startY);
+                    ctx.lineTo(820, startY);
+                } else {
+                    ctx.lineTo(820, startY);
+                }
+                ctx.stroke();
+                
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(70, startY, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(830, startY, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px Orbitron';
+            ctx.fillText('+ HIGH VOLTAGE', 10, 45);
+            ctx.fillText('- GROUND', 840, 45);
+            
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '10px Orbitron';
+            ctx.fillText('ELECTRIC FIELD BLOCKED', cageX + cageW / 2, cageY + cageH + 90);
+            ctx.fillText('AT CAGE SURFACE', cageX + cageW / 2, cageY + cageH + 105);
+        }
+        
+        function drawEquipotentials() {
+            if (!charged || !document.getElementById('showEquipotentials').checked) return;
+            
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+            
+            const cageX = 250;
+            const cageW = 400;
+            
+            for (let i = 1; i <= 3; i++) {
+                const x = cageX - i * 60;
+                ctx.beginPath();
+                ctx.moveTo(x, 100);
+                ctx.lineTo(x, 400);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '10px JetBrains Mono';
+                ctx.fillText(`${voltage - i * 30} kV`, x - 15, 85);
+            }
+            
+            ctx.setLineDash([]);
+        }
+        
+        function drawParticles() {
+            if (!charged || !document.getElementById('showParticles').checked) return;
+            
+            for (let i = 0; i < 2; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: -10,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: Math.random() * 1.5 + 0.5,
+                    life: 1
+                });
+            }
+            
+            particles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.008;
+                
+                if (p.y > canvas.height || p.life <= 0) {
+                    particles.splice(index, 1);
+                    return;
+                }
+                
+                const cageX = 250;
+                const cageY = 80;
+                const cageW = 400;
+                const cageH = 350;
+                
+                if (p.x > cageX && p.x < cageX + cageW && p.y > cageY && p.y < cageY + cageH) {
+                    ctx.fillStyle = `rgba(34,197,94,${p.life})`;
+                } else {
+                    ctx.fillStyle = `rgba(239,68,68,${p.life})`;
+                }
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.shadowColor = p.x > cageX && p.x < cageX + cageW && p.y > cageY && p.y < cageY + cageH ? '#22c55e' : '#ef4444';
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+        }
+        
+        function drawInsideField() {
+            if (!charged || !document.getElementById('showInsideField').checked) return;
+            
+            const cageX = 250;
+            const cageY = 80;
+            const cageW = 400;
+            const cageH = 350;
+            
+            ctx.fillStyle = '#22d3ee';
+            ctx.font = 'bold 10px JetBrains Mono';
+            ctx.fillText('E = 0 V/m', cageX + 30, cageY + 120);
+            
+            ctx.beginPath();
+            ctx.arc(cageX + 30, cageY + 140, 18, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = '#22d3ee';
+            ctx.font = '9px Orbitron';
+            ctx.fillText('ZERO FIELD', cageX + 20, cageY + 147);
+            
+            ctx.fillStyle = '#22c55e';
+            ctx.font = '10px Orbitron';
+            ctx.fillText('SAFE INSIDE', cageX + cageW / 2 - 35, cageY + 150);
+            
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.1)';
+            ctx.fillRect(cageX + 50, cageY + 50, cageW - 100, cageH - 100);
+            
+            ctx.strokeStyle = 'rgba(34, 197, 94, 0.3)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 5; i++) {
+                const y = cageY + 80 + i * 50;
+                ctx.beginPath();
+                ctx.moveTo(cageX + 60, y);
+                ctx.lineTo(cageX + cageW - 60, y);
+                ctx.stroke();
+            }
+            for (let i = 0; i < 5; i++) {
+                const x = cageX + 60 + i * 60;
+                ctx.beginPath();
+                ctx.moveTo(x, cageY + 80);
+                ctx.lineTo(x, cageY + cageH - 50);
+                ctx.stroke();
+            }
+        }
+        
+        function updateStats() {
+            const externalField = charged ? voltage * 10 : 0;
+            const internalField = charged ? 0 : 0;
+            const surfaceCharge = charged ? voltage * 0.0885 : 0;
+            const efficiency = 100;
+            
+            document.getElementById('externalField').textContent = externalField.toFixed(2) + ' kV/m';
+            document.getElementById('internalField').textContent = internalField.toFixed(2) + ' V/m';
+            document.getElementById('surfaceCharge').textContent = surfaceCharge.toFixed(2) + ' μC/m²';
+            document.getElementById('shieldEfficiency').textContent = efficiency.toFixed(1) + '%';
+        }
+        
+        function animate() {
+            time += 0.03;
+            
+            if (charged) {
+                updateSparks();
+                electroscopeLeaves = 0;
+                electroscopeCharged = false;
+                
+                if (Math.random() > 0.95 && voltage > 50) {
+                    createSpark();
+                }
+            } else {
+                electroscopeLeaves = Math.sin(time * 2) * 0.3;
+                electroscopeCharged = false;
+            }
+            
+            drawCage();
+            drawEquipotentials();
+            drawFieldLines();
+            drawSparks();
+            drawParticles();
+            drawInsideField();
+            updateStats();
+            
+            requestAnimationFrame(animate);
+        }
+        
+        function createSpark() {
+            const cageX = 250;
+            const cageY = 80;
+            const cageW = 400;
+            const cageH = 350;
+            
+            const side = Math.floor(Math.random() * 4);
+            let x1, y1, x2, y2;
+            
+            switch(side) {
+                case 0:
+                    x1 = cageX + Math.random() * cageW;
+                    y1 = cageY - 10 - Math.random() * 30;
+                    x2 = x1;
+                    y2 = cageY;
+                    break;
+                case 1:
+                    x1 = cageX + cageW + 10 + Math.random() * 30;
+                    y1 = cageY + Math.random() * cageH;
+                    x2 = cageX + cageW;
+                    y2 = y1;
+                    break;
+                case 2:
+                    x1 = cageX + Math.random() * cageW;
+                    y1 = cageY + cageH + 10 + Math.random() * 30;
+                    x2 = x1;
+                    y2 = cageY + cageH;
+                    break;
+                case 3:
+                    x1 = cageX - 10 - Math.random() * 30;
+                    y1 = cageY + Math.random() * cageH;
+                    x2 = cageX;
+                    y2 = y1;
+                    break;
+            }
+            
+            sparks.push({
+                x1, y1, x2, y2,
+                life: 1,
+                segments: generateSparkSegments(x1, y1, x2, y2)
+            });
+        }
+        
+        function generateSparkSegments(x1, y1, x2, y2) {
+            const segments = [];
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            const numSegments = Math.max(3, Math.floor(distance / 15));
+            
+            let currentX = 0;
+            let currentY = 0;
+            
+            for (let i = 0; i < numSegments; i++) {
+                const progress = (i + 1) / numSegments;
+                const step = distance / numSegments;
+                
+                segments.push({
+                    dx: (dx / distance) * step + (Math.random() - 0.5) * 8 * (1 - progress),
+                    dy: (dy / distance) * step + (Math.random() - 0.5) * 8 * (1 - progress)
+                });
+                
+                currentX += segments[segments.length - 1].dx;
+                currentY += segments[segments.length - 1].dy;
+            }
+            
+            const finalDx = dx - currentX;
+            const finalDy = dy - currentY;
+            if (Math.abs(finalDx) > 1 || Math.abs(finalDy) > 1) {
+                segments.push({ dx: finalDx, dy: finalDy });
+            }
+            
+            return segments;
+        }
+        
+        function updateSparks() {
+            sparks = sparks.filter(s => s.life > 0);
+            sparks.forEach(s => {
+                s.life -= 0.1;
+            });
+        }
+        
+        function drawSparks() {
+            sparks.forEach(s => {
+                if (s.life <= 0) return;
+                
+                ctx.shadowColor = '#fbbf24';
+                ctx.shadowBlur = 10;
+                ctx.strokeStyle = `rgba(255, 251, 47, ${s.life})`;
+                ctx.lineWidth = Math.max(2, s.life * 4);
+                
+                ctx.beginPath();
+                ctx.moveTo(s.x1, s.y1);
+                
+                let x = s.x1;
+                let y = s.y1;
+                
+                for (let i = 0; i < s.segments.length; i++) {
+                    x += s.segments[i].dx;
+                    y += s.segments[i].dy;
+                    ctx.lineTo(x, y);
+                }
+                
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            });
+        }
+        
+        function resizeCanvas() {
+            const rect = cageCanvas.getBoundingClientRect();
+            cageCanvas.width = rect.width * window.devicePixelRatio;
+            cageCanvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        animate();
+    </script>
+</body>
+</html>

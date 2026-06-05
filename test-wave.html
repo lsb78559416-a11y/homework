@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Wave</title>
+    <style>
+        body { background: #000; color: white; }
+        canvas { border: 1px solid #fff; }
+    </style>
+</head>
+<body>
+    <h1>Test Wave Animation</h1>
+    <canvas id="canvas" width="800" height="400"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let time = 0;
+        
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            const centerY = canvas.height / 2;
+            
+            // Draw grid
+            ctx.strokeStyle = 'rgba(100, 100, 100, 0.3)';
+            for (let x = 0; x < canvas.width; x += 40) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            
+            // Draw electric field (vertical)
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 2;
+            for (let x = 50; x < canvas.width - 50; x += 30) {
+                const wave = Math.sin(0.02 * x - time * 0.05);
+                const amp = 50 * wave;
+                ctx.beginPath();
+                ctx.moveTo(x, centerY + amp);
+                ctx.lineTo(x, centerY - amp);
+                ctx.stroke();
+            }
+            
+            // Draw magnetic field (horizontal)
+            ctx.strokeStyle = '#00ff00';
+            for (let x = 50; x < canvas.width - 50; x += 30) {
+                const wave = Math.cos(0.02 * x - time * 0.05);
+                const amp = 30 * wave;
+                ctx.beginPath();
+                ctx.moveTo(x - amp, centerY);
+                ctx.lineTo(x + amp, centerY);
+                ctx.stroke();
+            }
+            
+            time += 1;
+            requestAnimationFrame(draw);
+        }
+        
+        draw();
+    </script>
+</body>
+</html>

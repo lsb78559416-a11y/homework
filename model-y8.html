@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星际介质磁流体</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#000; color:#f1f5f9; font-family:'Orbitron',sans-serif; overflow:hidden; height:100vh; }
+        .bg { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; background: radial-gradient(ellipse at 30% 40%, rgba(6,182,212,0.3) 0%, transparent 50%), radial-gradient(ellipse at 70% 60%, rgba(8,145,178,0.2) 0%, transparent 50%); animation: pulse 6s infinite; }
+        @keyframes pulse { 0%,100% { opacity:0.6; } 50% { opacity:1; } }
+        header { position:fixed; top:0; left:0; right:0; padding:20px 40px; background:rgba(0,0,0,0.95); border-bottom:2px solid rgba(6,182,212,0.6); display:flex; justify-content:space-between; z-index:10000; box-shadow:0 5px 30px rgba(0,0,0,0.8); }
+        .logo { font-size:24px; color:#06b6d4; text-shadow:0 0 30px rgba(6,182,212,0.8); }
+        .back-btn { color:#06b6d4; text-decoration:none; border:2px solid rgba(6,182,212,0.8); padding:12px 28px; border-radius:8px; transition:all 0.3s; font-weight:700; letter-spacing:2px; background:rgba(0,0,0,0.8); box-shadow:0 0 20px rgba(6,182,212,0.3); position:relative; z-index:10001; }
+        .back-btn:hover { background:rgba(6,182,212,0.2); box-shadow:0 0 40px rgba(6,182,212,0.6); transform:scale(1.05); }
+        main { position:relative; z-index:10; padding:120px 40px 40px; height:100vh; display:grid; grid-template-columns:1fr 350px; gap:30px; }
+        .hero { grid-column:1/-1; text-align:center; padding:20px 0; }
+        .hero h1 { font-size:48px; color:transparent; background:linear-gradient(135deg,#06b6d4,#0891b2,#06b6d4); -webkit-background-clip:text; background-clip:text; animation: glow 3s infinite alternate; }
+        @keyframes glow { from { filter: drop-shadow(0 0 30px rgba(6,182,212,0.8)); } to { filter: drop-shadow(0 0 50px rgba(8,145,178,0.8)); } }
+        .canvas-container { background:rgba(0,0,0,0.6); border:2px solid rgba(6,182,212,0.4); border-radius:15px; padding:20px; position:relative; overflow:hidden; }
+        canvas { width:100%; height:100%; border-radius:10px; display:block; }
+        .controls { background:rgba(0,0,0,0.6); border:2px solid rgba(6,182,212,0.4); border-radius:15px; padding:25px; display:flex; flex-direction:column; gap:20px; overflow-y:auto; max-height:calc(100vh - 200px); }
+        .control-group { background:rgba(6,182,212,0.05); padding:20px; border-radius:10px; border:1px solid rgba(6,182,212,0.2); }
+        .control-label { font-size:14px; color:rgba(255,255,255,0.8); margin-bottom:12px; letter-spacing:1px; }
+        .value-display { color:#06b6d4; font-weight:700; font-size:18px; }
+        input[type="range"] { width:100%; height:8px; background:rgba(6,182,212,0.2); border-radius:4px; -webkit-appearance:none; outline:none; }
+        input[type="range"]::-webkit-slider-thumb { width:20px; height:20px; background:linear-gradient(135deg,#06b6d4,#0891b2); border-radius:50%; cursor:pointer; box-shadow:0 0 20px rgba(6,182,212,0.8); -webkit-appearance:none; }
+        .btn-group { display:flex; gap:10px; flex-wrap:wrap; }
+        .btn { flex:1; min-width:100px; padding:12px 20px; background:linear-gradient(135deg, rgba(6,182,212,0.2), rgba(8,145,178,0.2)); border:2px solid rgba(6,182,212,0.6); border-radius:8px; color:#06b6d4; font-size:14px; font-weight:700; cursor:pointer; transition:all 0.3s; font-family:'Orbitron',sans-serif; letter-spacing:1px; }
+        .btn:hover { background:linear-gradient(135deg, rgba(6,182,212,0.4), rgba(8,145,178,0.4)); box-shadow:0 0 30px rgba(6,182,212,0.5); transform:translateY(-2px); }
+        .btn.active { background:linear-gradient(135deg,#06b6d4,#0891b2); color:#000; box-shadow:0 0 30px rgba(6,182,212,0.8); }
+        .stats { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+        .stat { background:rgba(6,182,212,0.1); padding:15px; border-radius:8px; text-align:center; border:1px solid rgba(6,182,212,0.3); }
+        .stat-label { font-size:11px; color:rgba(255,255,255,0.6); margin-bottom:8px; }
+        .stat-value { font-size:20px; color:#06b6d4; font-weight:700; }
+        .formula-panel { background:rgba(0,0,0,0.7); border:1px solid rgba(8,145,178,0.4); border-radius:10px; padding:20px; }
+        .formula-title { font-size:16px; color:#0891b2; margin-bottom:15px; font-weight:700; }
+        .formula-item { margin-bottom:12px; padding:12px; background:rgba(0,0,0,0.5); border-radius:8px; border-left:3px solid #06b6d4; }
+        .formula { font-size:14px; color:#06b6d4; margin-bottom:5px; font-weight:700; }
+        .formula-desc { font-size:11px; color:rgba(255,255,255,0.7); line-height:1.6; }
+        .info-panel { background:rgba(0,0,0,0.7); border:1px solid rgba(6,182,212,0.3); border-radius:10px; padding:20px; margin-top:15px; }
+        .info-title { font-size:14px; color:#06b6d4; margin-bottom:12px; font-weight:700; display:flex; align-items:center; gap:8px; }
+        .info-content { font-size:12px; color:rgba(255,255,255,0.8); line-height:1.8; }
+        .info-content strong { color:#22d3ee; }
+        .info-content ul { margin:10px 0 10px 20px; }
+        .info-content li { margin-bottom:8px; }
+        .key-point { background:rgba(6,182,212,0.1); padding:10px; border-radius:6px; margin:10px 0; border-left:3px solid #06b6d4; }
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <header><span class="logo">🌌 MHD LAB</span><a href="index.html" class="back-btn">◀ 返回</a></header>
+    <main>
+        <div class="hero"><h1>🌀 星际介质磁流体</h1></div>
+        <div class="canvas-container"><canvas id="canvas"></canvas></div>
+        <div class="controls">
+            <div class="control-group">
+                <div class="control-label">⚡ 阿尔芬速度 <span class="value-display" id="alfven-val">100</span> km/s</div>
+                <input type="range" id="alfven" min="10" max="500" step="10" value="100">
+            </div>
+            <div class="control-group">
+                <div class="control-label">🔗 磁 Reynolds 数 <span class="value-display" id="reynolds-val">1e4</span></div>
+                <input type="range" id="reynolds" min="100" max="1e5" step="100" value="10000">
+            </div>
+            <div class="control-group">
+                <div class="control-label">💫 等离子体 β <span class="value-display" id="beta-val">0.1</span></div>
+                <input type="range" id="beta" min="0.01" max="10" step="0.01" value="0.1">
+            </div>
+            <div class="control-group">
+                <div class="btn-group">
+                    <button class="btn active" id="start-btn">▶ 模拟</button>
+                    <button class="btn" id="reset-btn">↺ 重置</button>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat"><div class="stat-label">磁能密度</div><div class="stat-value" id="energy">1e-11</div></div>
+                <div class="stat"><div class="stat-label">湍流速度</div><div class="stat-value" id="turb">10</div></div>
+                <div class="stat"><div class="stat-label">冻结系数</div><div class="stat-value" id="frozen">0.99</div></div>
+                <div class="stat"><div class="stat-label">波周期</div><div class="stat-value" id="period">100</div></div>
+            </div>
+            <div class="formula-panel">
+                <div class="formula-title">📐 MHD方程</div>
+                <div class="formula-item"><div class="formula">∂ρ/∂t + ∇·(ρv)=0</div><div class="formula-desc">连续性方程</div></div>
+                <div class="formula-item"><div class="formula">ρ(∂v/∂t)=J×B - ∇P</div><div class="formula-desc">运动方程</div></div>
+                <div class="formula-item"><div class="formula">v_A = B/√(μ₀ρ)</div><div class="formula-desc">阿尔芬速度</div></div>
+                <div class="formula-item"><div class="formula">β = P/(B²/2μ₀)</div><div class="formula-desc">等离子体β</div></div>
+            </div>
+            <div class="info-panel">
+                <div class="info-title">🌌 什么是星际介质磁流体？</div>
+                <div class="info-content">
+                    <p><strong>星际介质（ISM）</strong>是恒星之间的稀薄气体、等离子体、尘埃和磁场组成的复杂系统。而<strong>磁流体（MHD）</strong>则是研究导电流体在磁场中运动的物理框架。在ISM中，磁场与物质高度"冻结"在一起，共同塑造了星系中壮丽而多样的结构。</p>
+                    <div class="key-point">
+                        <strong>磁冻结定理：</strong>磁力线如同粘在流体元上，随流体一起拉伸、扭曲、输运。这是理解星际磁场行为的核心原理。
+                    </div>
+                </div>
+            </div>
+            <div class="info-panel">
+                <div class="info-title">⚡ 关键物理概念</div>
+                <div class="info-content">
+                    <ul>
+                        <li><strong>阿尔芬波：</strong>沿磁力线传播的横向波，是磁化等离子体中的基本波动模式</li>
+                        <li><strong>磁压与磁张力：</strong>磁场抵抗压缩（磁压），倾向于拉直弯曲的磁力线（磁张力）</li>
+                        <li><strong>磁雷诺数：</strong>衡量磁场冻结程度的无量纲参数，星际介质中通常很大</li>
+                        <li><strong>等离子体β：</strong>热压力与磁压力之比，决定磁场是否主导动力学</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="info-panel">
+                <div class="info-title">🌟 典型观测现象</div>
+                <div class="info-content">
+                    <ul>
+                        <li><strong>偏振光与尘埃排列：</strong>星际尘埃在弱磁场中会趋向于长轴垂直于磁场方向排列，通过测量偏振可绘制磁力线</li>
+                        <li><strong>丝状分子云：</strong>如"蛇形云"，延伸方向往往垂直于当地磁场，是磁力线引导物质聚集的证据</li>
+                        <li><strong>超新星遗迹的X射线亮条：</strong>被解释为磁重联电流片或磁化激波后粒子加速</li>
+                        <li><strong>法拉第旋转：</strong>来自脉冲星的偏振波经ISM后偏振面旋转，可推断视线方向磁场</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="info-panel">
+                <div class="info-title">🔬 科学意义</div>
+                <div class="info-content">
+                    <ul>
+                        <li><strong>恒星形成：</strong>磁场支撑分子云抵抗引力坍缩，影响恒星形成效率</li>
+                        <li><strong>星系演化：</strong>大尺度螺旋磁场影响星系旋臂结构和气体运动</li>
+                        <li><strong>宇宙线加速：</strong>磁化激波是宇宙线加速的重要场所</li>
+                        <li><strong>星际湍流：</strong>磁流体湍流耗散是星际介质加热的重要机制</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        const canvas = document.getElementById('canvas'); const ctx = canvas.getContext('2d'); let width, height, running=true, time=0;
+        let alfvenSpeed=100, reynolds=1e4, plasmaBeta=0.1; let particles=[], fieldLines=[];
+        function init() { resizeCanvas(); initParticles(); animate(); }
+        function resizeCanvas() { const rect=canvas.getBoundingClientRect(); width=rect.width; height=rect.height; canvas.width=width*window.devicePixelRatio; canvas.height=height*window.devicePixelRatio; ctx.scale(window.devicePixelRatio, window.devicePixelRatio); }
+        function initParticles() {
+            particles=[]; for(let i=0;i<200;i++) particles.push({x:Math.random()*width,y:Math.random()*height,vx:0,vy:0,phase:Math.random()*Math.PI*2});
+            fieldLines=[]; for(let i=0;i<12;i++) { const points=[]; for(let y=0;y<height;y+=20) points.push({x:width*(0.1+i/12),y}); fieldLines.push(points); }
+        }
+        function update() { if(!running) return; time+=0.02; particles.forEach(p=>{ const noiseX=Math.sin(p.x*0.01+time+p.phase)*plasmaBeta; const noiseY=Math.cos(p.y*0.01+time*0.7+p.phase)*plasmaBeta; p.vx+=noiseX*0.1; p.vy+=noiseY*0.1; p.x+=p.vx*alfvenSpeed/200; p.y+=p.vy*alfvenSpeed/200; p.vx*=0.98; p.vy*=0.98; if(p.x<0)p.x=width; if(p.x>width)p.x=0; if(p.y<0)p.y=height; if(p.y>height)p.y=0; }); }
+        function draw() {
+            ctx.fillStyle='rgba(0,0,0,0.2)'; ctx.fillRect(0,0,width,height);
+            ctx.strokeStyle='rgba(6,182,212,0.15)'; ctx.lineWidth=1; for(let x=0;x<width;x+=40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,height); ctx.stroke(); } for(let y=0;y<height;y+=40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(width,y); ctx.stroke(); }
+            drawFieldLines(); drawParticles(); drawEnergyBox(); updateStats();
+        }
+        function drawFieldLines() { fieldLines.forEach((line, idx)=>{ ctx.beginPath(); line.forEach((pt, i)=>{ const offsetX=Math.sin(pt.y*0.01+time+idx*0.5)*30*plasmaBeta; const x=pt.x+offsetX; if(i===0) ctx.moveTo(x, pt.y); else ctx.lineTo(x, pt.y); }); const alpha=0.3+0.2*Math.sin(time+idx); ctx.strokeStyle=`rgba(6,182,212,${alpha})`; ctx.lineWidth=2; ctx.stroke(); }); }
+        function drawParticles() { particles.forEach(p=>{ const size=3+Math.abs(p.vx+p.vy)*2; ctx.beginPath(); ctx.arc(p.x,p.y,size,0,Math.PI*2); const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,size); const hue=180+plasmaBeta*60; g.addColorStop(0,`hsla(${hue}, 90%, 60%, 0.8)`); g.addColorStop(1,`hsla(${hue},90%,60%,0)`); ctx.fillStyle=g; ctx.fill(); }); }
+        function drawEnergyBox() { const x=30,y=30,w=200,h=80; ctx.fillStyle='rgba(0,0,0,0.8)'; ctx.fillRect(x,y,w,h); ctx.strokeStyle='rgba(6,182,212,0.5)'; ctx.strokeRect(x,y,w,h); const energy=Math.sin(time*2)*0.3+0.5; ctx.fillStyle=`rgba(6,182,212,${0.4+energy*0.4})`; ctx.fillRect(x+10,y+30,(w-20)*energy,20); ctx.fillStyle='#06b6d4'; ctx.font='12px Orbitron'; ctx.textAlign='left'; ctx.fillText('能量波动',x+10,y+20); }
+        function updateStats() { const energy=(1e-11*alfvenSpeed*alfvenSpeed/1e4).toExponential(1); const turb=(alfvenSpeed/10).toFixed(1); const frozen=1-1/reynolds; const period=(1000/alfvenSpeed*10).toFixed(0); document.getElementById('energy').textContent=energy+' erg/cm³'; document.getElementById('turb').textContent=turb+' km/s'; document.getElementById('frozen').textContent=frozen.toFixed(3); document.getElementById('period').textContent=period+' s'; }
+        function animate() { resizeCanvas(); update(); draw(); requestAnimationFrame(animate); }
+        document.getElementById('alfven').addEventListener('input',e=>{ alfvenSpeed=parseInt(e.target.value); document.getElementById('alfven-val').textContent=alfvenSpeed; });
+        document.getElementById('reynolds').addEventListener('input',e=>{ reynolds=parseFloat(e.target.value); document.getElementById('reynolds-val').textContent=reynolds.toExponential(0); });
+        document.getElementById('beta').addEventListener('input',e=>{ plasmaBeta=parseFloat(e.target.value); document.getElementById('beta-val').textContent=plasmaBeta.toFixed(2); });
+        document.getElementById('start-btn').addEventListener('click',()=>{ running=!running; document.getElementById('start-btn').classList.toggle('active'); document.getElementById('start-btn').textContent=running?'⏸ 暂停':'▶ 模拟'; });
+        document.getElementById('reset-btn').addEventListener('click',()=>{ time=0; initParticles(); });
+        window.addEventListener('resize',initParticles); init();
+    </script>
+</body></html>

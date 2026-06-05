@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>量子计算机 - 量子计算模拟</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a0a30 50%, #0a0a1a 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        header {
+            padding: 15px 30px;
+            background: rgba(5, 5, 15, 0.95);
+            border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        header h1 {
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #a855f7, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .back-btn {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            color: #a855f7;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .container {
+            padding: 100px 30px 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .bloch-sphere {
+            background: rgba(5, 5, 15, 0.9);
+            border-radius: 16px;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        canvas {
+            width: 100%;
+            height: 400px;
+            border-radius: 12px;
+            background: #020208;
+        }
+        .qubit-controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .qc-btn {
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(59, 130, 246, 0.2));
+            color: #a855f7;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            transition: all 0.3s;
+        }
+        .qc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(168, 85, 247, 0.3);
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .info-card {
+            padding: 20px;
+            background: rgba(15, 10, 30, 0.8);
+            border-radius: 12px;
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+        .info-card h3 {
+            color: #a855f7;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        .prob-display {
+            font-family: monospace;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #3b82f6;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .equation {
+            font-family: serif;
+            font-size: 1.2rem;
+            color: #fbbf24;
+            text-align: center;
+            margin: 10px 0;
+        }
+        @media (max-width: 800px) {
+            .qubit-controls { grid-template-columns: repeat(2, 1fr); }
+            .info-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="back-btn">← 返回实验室</a>
+        <h1>⚛️ 量子计算机</h1>
+        <div style="width: 150px;"></div>
+    </header>
+
+    <div class="container">
+        <div class="bloch-sphere">
+            <canvas id="blochCanvas" width="500" height="400"></canvas>
+        </div>
+
+        <div class="qubit-controls">
+            <button class="qc-btn" onclick="applyGate('hadamard')">H 门</button>
+            <button class="qc-btn" onclick="applyGate('pauliX')">X 门</button>
+            <button class="qc-btn" onclick="applyGate('pauliY')">Y 门</button>
+            <button class="qc-btn" onclick="applyGate('pauliZ')">Z 门</button>
+            <button class="qc-btn" onclick="applyGate('phase')">S 门</button>
+            <button class="qc-btn" onclick="applyGate('tgate')">T 门</button>
+            <button class="qc-btn" onclick="measure()">测量</button>
+            <button class="qc-btn" onclick="resetQubit()">重置</button>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>量子态</h3>
+                <div class="equation" id="state">|0⟩</div>
+                <div style="font-size: 0.9rem; color: #94a3b8; text-align: center;">叠加态表达式</div>
+            </div>
+            <div class="info-card">
+                <h3>|0⟩ 概率</h3>
+                <div class="prob-display" id="prob0">100%</div>
+                <div style="font-size: 0.9rem; color: #94a3b8; text-align: center;">测量结果为0的概率</div>
+            </div>
+            <div class="info-card">
+                <h3>|1⟩ 概率</h3>
+                <div class="prob-display" id="prob1">0%</div>
+                <div style="font-size: 0.9rem; color: #94a3b8; text-align: center;">测量结果为1的概率</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('blochCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let alpha = 1;
+        let beta = 0;
+        let theta = 0;
+        let phi = 0;
+        let animationId = null;
+        
+        function drawBlochSphere() {
+            ctx.fillStyle = '#020208';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const r = 150;
+            
+            ctx.strokeStyle = 'rgba(168, 85, 247, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, Math.PI, 0);
+            ctx.stroke();
+            
+            ctx.strokeStyle = 'rgba(59, 130, 246, 0.3)';
+            ctx.beginPath();
+            ctx.moveTo(cx - r, cy);
+            ctx.lineTo(cx + r, cy);
+            ctx.stroke();
+            
+            ctx.strokeStyle = 'rgba(34, 197, 94, 0.3)';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - r);
+            ctx.lineTo(cx, cy + r);
+            ctx.stroke();
+            
+            ctx.fillStyle = '#06b6d4';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('|0⟩', cx + r + 10, cy + 5);
+            
+            ctx.fillStyle = '#ef4444';
+            ctx.fillText('|1⟩', cx + r + 10, cy + r + 20);
+            
+            const x = r * Math.sin(theta) * Math.cos(phi);
+            const y = r * Math.sin(theta) * Math.sin(phi);
+            const z = r * Math.cos(theta);
+            
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + x, cy - z);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(cx + x, cy - z, 12, 0, Math.PI * 2);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fill();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.strokeStyle = 'rgba(168,

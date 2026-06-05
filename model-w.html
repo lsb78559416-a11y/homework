@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天线辐射方向图 | Electromagnetic Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00f0ff;
+            --neon-purple: #bf00ff;
+            --neon-green: #00ff9d;
+            --dark-void: #000005;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Orbitron', 'Noto Sans SC', sans-serif;
+            background: var(--dark-void);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        .energy-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
+            background: radial-gradient(ellipse at 80% 20%, rgba(191, 0, 255, 0.1) 0%, transparent 50%);
+        }
+
+        .header {
+            position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+            padding: 20px 30px;
+            background: linear-gradient(180deg, rgba(0,0,5,0.9) 0%, transparent 100%);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .subtitle {
+            font-size: 0.9rem;
+            color: #8080aa;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        .panel {
+            position: absolute; top: 120px; right: 20px; width: 340px; z-index: 10;
+            background: rgba(10, 10, 26, 0.9);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(20px);
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+        }
+
+        .control-group { margin-bottom: 20px; }
+
+        .control-label {
+            font-size: 0.85rem;
+            color: #a0a0c0;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 240, 255, 0.2);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-cyan);
+        }
+
+        .value-display {
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .info-box {
+            background: rgba(0, 240, 255, 0.05);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .info-box h4 {
+            font-size: 0.9rem;
+            color: var(--neon-cyan);
+            margin-bottom: 10px;
+        }
+
+        .info-box p {
+            font-size: 0.75rem;
+            color: #a0a0c0;
+            line-height: 1.6;
+        }
+
+        .info-box .highlight {
+            color: var(--neon-green);
+            font-weight: 700;
+        }
+
+        .back-btn {
+            position: absolute; top: 20px; left: 20px; z-index: 10001;
+            padding: 12px 28px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(0, 240, 255, 0.6);
+            border-radius: 10px;
+            color: var(--neon-cyan);
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+        
+        .back-btn:hover {
+            background: rgba(0, 240, 255, 0.2);
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.6);
+            transform: scale(1.05);
+        }
+
+        .status-bar {
+            position: absolute; bottom: 20px; left: 20px; z-index: 10;
+            background: rgba(10, 10, 26, 0.9);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(20px);
+        }
+
+        .status-row {
+            display: flex; gap: 40px;
+            margin-bottom: 10px;
+        }
+
+        .status-item {
+            display: flex; flex-direction: column;
+        }
+
+        .status-label {
+            font-size: 0.75rem;
+            color: #8080aa;
+            letter-spacing: 1px;
+        }
+
+        .status-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+        }
+
+        @media (max-width: 768px) {
+            .panel { width: calc(100% - 40px); right: 20px; top: 100px; }
+            .status-bar { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="energy-bg"></div>
+    <canvas id="canvas"></canvas>
+    
+    <a href="index.html" class="back-btn">← BACK</a>
+    
+    <div class="header">
+        <h1>📡 ANTENNA RADIATION</h1>
+        <p class="subtitle">天线辐射方向图</p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">模拟控制</div>
+        
+        <div class="control-group">
+            <div class="control-label">天线类型</div>
+            <select id="antennaType">
+                <option value="dipole">电偶极子天线</option>
+                <option value="loop">磁偶极子天线</option>
+                <option value="horn">喇叭天线</option>
+                <option value="array">阵列天线</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">频率 (MHz)</div>
+            <input type="range" id="frequency" min="10" max="1000" step="10" value="100">
+            <div class="value-display" id="freqValue">100 MHz</div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">阵列元素数</div>
+            <input type="range" id="arraySize" min="2" max="8" step="1" value="4">
+            <div class="value-display" id="arrayValue">4</div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">波束宽度 (°)</div>
+            <input type="range" id="beamWidth" min="10" max="180" step="5" value="30">
+            <div class="value-display" id="beamValue">30°</div>
+        </div>
+
+        <div class="info-box">
+            <h4>💡 物理原理</h4>
+            <p><span class="highlight">天线辐射方向图</span>描述了天线在空间各个方向上的辐射强度分布。主瓣宽度、旁瓣电平和前后比是评估天线性能的关键指标。</p>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        <div class="status-row">
+            <div class="status-item">
+                <span class="status-label">增益</span>
+                <span class="status-value" id="gain">2.15 dBi</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">主瓣宽度</span>
+                <span class="status-value" id="mainLobe">78°</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">波长</span>
+                <span class="status-value" id="wavelength">3.0 m</span>
+            </div>
+        </div>
+        <div class="status-row">
+            <div class="status-item">
+                <span class="status-label">旁瓣电平</span>
+                <span class="status-value" id="sidelobe">-13.5 dB</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">方向性</span>
+                <span class="status-value" id="directivity">1.64</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let animationId;
+
+        let antennaType = 'dipole';
+        let frequency = 100;
+        let arraySize = 4;
+        let beamWidth = 30;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function calculateParams() {
+            const f = frequency * 1e6;
+            const c = 3e8;
+            const lambda = c / f;
+            
+            let gain, mainLobe, sidelobe, directivity;
+            
+            switch(antennaType) {
+                case 'dipole':
+                    gain = 2.15;
+                    mainLobe = 78;
+                    sidelobe = -13.5;
+                    directivity = 1.64;
+                    break;
+                case 'loop':
+                    gain = 1.5;
+                    mainLobe = 90;
+                    sidelobe = -10;
+                    directivity = 1.5;
+                    break;
+                case 'horn':
+                    gain = 15 + arraySize * 2;
+                    mainLobe = beamWidth;
+                    sidelobe = -25;
+                    directivity = 10 + arraySize * 1.5;
+                    break;
+                case 'array':
+                    gain = 10 + arraySize * 3;
+                    mainLobe = 180 / arraySize;
+                    sidelobe = -15 - arraySize * 2;
+                    directivity = 8 + arraySize * 2;
+                    break;
+                default:
+                    gain = 2.15;
+                    mainLobe = 78;
+                    sidelobe = -13.5;
+                    directivity = 1.64;
+            }
+
+            document.getElementById('gain').textContent = `${gain.toFixed(2)} dBi`;
+            document.getElementById('mainLobe').textContent = `${mainLobe.toFixed(1)}°`;
+            document.getElementById('wavelength').textContent = `${(lambda * 100).toFixed(1)} cm`;
+            document.getElementById('sidelobe').textContent = `${sidelobe.toFixed(1)} dB`;
+            document.getElementById('directivity').textContent = `${directivity.toFixed(2)}`;
+
+            return { lambda, gain, mainLobe };
+        }
+
+        function calculateRadiationPattern(theta, phi) {
+            let pattern;
+            
+            switch(antennaType) {
+                case 'dipole':
+                    pattern = Math.abs(Math.sin(theta));
+                    break;
+                case 'loop':
+                    pattern = Math.abs(Math.cos(theta));
+                    break;
+                case 'horn':
+                    const bwRad = (beamWidth * Math.PI / 180);
+                    const normalizedAngle = Math.abs(theta - Math.PI/2);
+                    pattern = normalizedAngle < bwRad ? Math.cos(normalizedAngle * Math.PI / bwRad) : 0;
+                    break;
+                case 'array':
+                    const d = 0.5;
+                    const psi = (2 * Math.PI / lambda) * d * Math.sin(theta);
+                    pattern = Math.abs(Math.sin(arraySize * psi / 2) / (arraySize * Math.sin(psi / 2)));
+                    break;
+                default:
+                    pattern = Math.abs(Math.sin(theta));
+            }
+            
+            return pattern;
+        }
+
+        let theta = 0;
+
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 5, 10, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const { lambda } = calculateParams();
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const maxRadius = Math.min(canvas.width, canvas.height) * 0.35;
+
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+            for (let r = maxRadius * 0.25; r <= maxRadius; r += maxRadius * 0.25) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, r, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+
+            ctx.beginPath();
+            ctx.moveTo(centerX - maxRadius - 20, centerY);
+            ctx.lineTo(centerX + maxRadius + 20, centerY);
+            ctx.moveTo(centerX, centerY - maxRadius - 20);
+            ctx.lineTo(centerX, centerY + maxRadius + 20);
+            ctx.stroke();
+
+            ctx.fillStyle = '#00f0ff';
+            ctx.font = 'bold 24px Orbitron';
+            ctx.fillText('📡', centerX - 12, centerY + 8);
+
+            ctx.fillStyle = '#00f0ff';
+            ctx.font = '12px Orbitron';
+            ctx.fillText('0°', centerX + maxRadius + 30, centerY + 4);
+            ctx.fillText('180°', centerX - maxRadius - 50, centerY + 4);
+            ctx.fillText('90°', centerX - 8, centerY - maxRadius - 30);
+            ctx.fillText('-90°', centerX - 12, centerY + maxRadius + 20);
+
+            const t = Date.now() * 0.0005;
+
+            for (let i = 0; i < 360; i += 2) {
+                const angle = i * Math.PI / 180;
+                const pattern = calculateRadiationPattern(angle, 0);
+                const radius = maxRadius * pattern * (0.8 + Math.sin(t + i * 0.1) * 0.2);
+                
+                const x = centerX + radius * Math.cos(angle - Math.PI/2);
+                const y = centerY + radius * Math.sin(angle - Math.PI/2);
+                
+                const gradient = ctx.createRadialGradient(x, y, 0, x, y, 5);
+                gradient.addColorStop(0, '#bf00ff');
+                gradient.addColorStop(1, 'rgba(191, 0, 255, 0)');
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.globalAlpha = pattern * 0.8;
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            ctx.strokeStyle = '#bf00ff';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = '#bf00ff';
+            ctx.shadowBlur = 20;
+            ctx.beginPath();
+            
+            for (let i = 0; i <= 360; i += 2) {
+                const angle = i * Math.PI / 180;
+                const pattern = calculateRadiationPattern(angle, 0);
+                const radius = maxRadius * pattern;
+                const x = centerX + radius * Math.cos(angle - Math.PI/2);
+                const y = centerY + radius * Math.sin(angle - Math.PI/2);
+                
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '14px Orbitron';
+            ctx.fillText(`${antennaType === 'dipole' ? '电偶极子' : antennaType === 'loop' ? '磁偶极子' : antennaType === 'horn' ? '喇叭天线' : '阵列天线'}`, centerX - 60, centerY + maxRadius + 45);
+
+            theta += 0.02;
+            animationId = requestAnimationFrame(draw);
+        }
+
+        document.getElementById('antennaType').addEventListener('change', (e) => {
+            antennaType = e.target.value;
+        });
+
+        document.getElementById('frequency').addEventListener('input', (e) => {
+            frequency = parseInt(e.target.value);
+            document.getElementById('freqValue').textContent = `${frequency} MHz`;
+        });
+
+        document.getElementById('arraySize').addEventListener('input', (e) => {
+            arraySize = parseInt(e.target.value);
+            document.getElementById('arrayValue').textContent = `${arraySize}`;
+        });
+
+        document.getElementById('beamWidth').addEventListener('input', (e) => {
+            beamWidth = parseInt(e.target.value);
+            document.getElementById('beamValue').textContent = `${beamWidth}°`;
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        calculateParams();
+        draw();
+    </script>
+</body>
+</html>

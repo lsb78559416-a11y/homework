@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电磁学在武器中的应用</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e0e1dd;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid #ef4444;
+            border-radius: 8px;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .back-btn:hover {
+            background: rgba(239, 68, 68, 0.4);
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #ef4444;
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #778da9;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .weapons-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .weapon-card {
+            background: rgba(13, 27, 42, 0.95);
+            border: 2px solid rgba(239, 68, 68, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .weapon-card:hover {
+            border-color: #ef4444;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .weapon-card.active {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.15);
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.4);
+        }
+
+        .weapon-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .weapon-title {
+            font-size: 18px;
+            color: #ef4444;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .weapon-subtitle {
+            font-size: 12px;
+            color: #a855f7;
+            margin-bottom: 10px;
+        }
+
+        .weapon-desc {
+            font-size: 12px;
+            color: #778da9;
+            line-height: 1.6;
+        }
+
+        .weapon-tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 4px;
+            font-size: 10px;
+            color: #ef4444;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+        }
+
+        .visualization-area {
+            background: rgba(13, 27, 42, 0.95);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .viz-title {
+            font-size: 16px;
+            color: #ef4444;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a1a 100%);
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: rgba(239, 68, 68, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #778da9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ef4444;
+        }
+
+        .detail-panel {
+            background: rgba(13, 27, 42, 0.95);
+            border: 2px solid rgba(239, 68, 68, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .detail-title {
+            font-size: 16px;
+            color: #a855f7;
+            margin-bottom: 15px;
+            font-weight: bold;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+        }
+
+        .detail-label {
+            font-size: 13px;
+            color: #ef4444;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .detail-text {
+            font-size: 12px;
+            color: #778da9;
+            line-height: 1.7;
+        }
+
+        .formula-box {
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .formula {
+            font-family: 'Times New Roman', serif;
+            font-size: 14px;
+            color: #c084fc;
+            font-style: italic;
+            margin-bottom: 5px;
+        }
+
+        .formula-desc {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 3px;
+        }
+
+        .applications {
+            background: rgba(168, 85, 247, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .applications-title {
+            font-size: 12px;
+            color: #a855f7;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .app-item {
+            font-size: 11px;
+            color: #778da9;
+            margin-bottom: 5px;
+        }
+
+        .timeline {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 150, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 150, 255, 0.2);
+        }
+
+        .timeline-title {
+            font-size: 12px;
+            color: #0096ff;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .timeline-item {
+            font-size: 11px;
+            color: #778da9;
+            margin-bottom: 5px;
+            padding-left: 15px;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #0096ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='index.html'">← 返回主页</button>
+            <h1>⚡ 电磁学在武器中的应用</h1>
+            <div style="width: 150px;"></div>
+        </div>
+
+        <div class="subtitle">
+            电磁学原理广泛应用于现代武器系统，从<strong style="color:#ef4444;">电磁炮</strong>到<strong style="color:#ef4444;">激光武器</strong>，
+            利用电磁力、等离子体和高能射线实现精确打击与高效毁伤。
+        </div>
+
+        <div class="weapons-grid">
+            <div class="weapon-card active" id="railgunCard" onclick="showWeapon('railgun')">
+                <div class="weapon-icon">🎯</div>
+                <div class="weapon-title">轨道炮 (Railgun)</div>
+                <div class="weapon-subtitle">利用洛伦兹力加速弹丸</div>
+                <div class="weapon-desc">
+                    两条平行导轨间通电，弹丸在洛伦兹力作用下被加速到7倍音速以上。
+                </div>
+                <div class="weapon-tags">
+                    <span class="tag">洛伦兹力</span>
+                    <span class="tag">7马赫</span>
+                    <span class="tag">舰载</span>
+                </div>
+            </div>
+
+            <div class="weapon-card" id="coilgunCard" onclick="showWeapon('coilgun')">
+                <div class="weapon-icon">🧲</div>
+                <div class="weapon-title">线圈炮 (Coilgun)</div>
+                <div class="weapon-subtitle">利用电磁感应加速弹丸</div>
+                <div class="weapon-desc">
+                    多个线圈依次通电，产生移动磁场推动弹丸，可达20倍音速。
+                </div>
+                <div class="weapon-tags">
+                    <span class="tag">电磁感应</span>
+                    <span class="tag">20马赫</span>
+                    <span class="tag">卫星发射</span>
+                </div>
+            </div>
+
+            <div class="weapon-card" id="laserCard" onclick="showWeapon('laser')">
+                <div class="weapon-icon">💡</div>
+                <div class="weapon-title">激光武器 (Laser)</div>
+                <div class="weapon-subtitle">高能激光束精确打击</div>
+                <div class="weapon-desc">
+                    定向能武器，光速打击，可精确打击无人机、导弹等目标。
+                </div>
+                <div class="weapon-tags">
+                    <span class="tag">高能激光</span>
+                    <span class="tag">光速</span>
+                    <span class="tag">精确打击</span>
+                </div>
+            </div>
+
+            <div class="weapon-card" id="plasmaCard" onclick="showWeapon('plasma')">
+                <div class="weapon-icon">🔥</div>
+                <div class="weapon-title">等离子武器</div>
+                <div class="weapon-subtitle">等离子态物质的能量释放</div>
+                <div class="weapon-desc">
+                    将气体电离为等离子体，利用其高能量密度实现毁伤。
+                </div>
+                <div class="weapon-tags">
+                    <span class="tag">等离子体</span>
+                    <span class="tag">高温</span>
+                    <span class="tag">实验性</span>
+                </div>
+            </div>
+
+            <div class="weapon-card" id="emalsCard" onclick="showWeapon('emals')">
+                <div class="weapon-icon">✈️</div>
+                <div class="weapon-title">电磁弹射 (EMALS)</div>
+                <div class="weapon-subtitle">航母舰载机电磁弹射</div>
+                <div class="weapon-desc">
+                    用直线电机代替蒸汽弹射，精确控制弹射力度，可弹射各种舰载机。
+                </div>
+                <div class="weapon-tags">
+                    <span class="tag">直线电机</span>
+                    <span class="tag">航母</span>
+                    <span class="tag">福特级</span>
+                </div>
+            </div>
+
+            <div class="weapon-card" id="microwaveCard" onclick="showWeapon('microwave')">
+                <div class="weapon-icon">📡</div>
+                <div class="weapon-title">微波武器 (HPM)</div>
+                <div class="weapon-subtitle">高功率微波毁伤电子设备</div>
+                <div class="weapon-desc">
+                    发射高功率微波脉冲，烧毁敌方电子设备，可"不伤人，只毁机"。
+                </div>
+                <div class="weapon-tags">
+                    <span class="tag">微波</span>
+                    <span class="tag">电子战</span>
+                    <span class="tag">非致命</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="visualization-area">
+                <div class="viz-title" id="vizTitle">🎯 轨道炮 (Railgun) 工作原理</div>
+                <canvas id="weaponCanvas" width="700" height="400"></canvas>
+
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-label">射速</div>
+                        <div class="stat-value" id="speed">7 Mach</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">射程</div>
+                        <div class="stat-value" id="range">200 km</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">功率</div>
+                        <div class="stat-value" id="power">32 MW</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">状态</div>
+                        <div class="stat-value" id="status">研发中</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-panel">
+                <div class="detail-title" id="detailTitle">🎯 轨道炮 (Railgun) 详解</div>
+
+                <div class="detail-section">
+                    <div class="detail-label">📖 工作原理</div>
+                    <div class="detail-text" id="basicPrinciple">
+                        轨道炮由两条平行导轨和一枚导电弹丸组成。当强大的直流电流从一根导轨流入，经过弹丸，再从另一根导轨流出时，会在两根导轨之间产生强大的磁场。根据<strong>洛伦兹力公式 F = BIL</strong>，弹丸会受到垂直于电流方向的力，被高速推出。
+                    </div>
+                    <div class="formula-box">
+                        <div class="formula">F = BIL = (μ₀I²)/(2πd)</div>
+                        <div class="formula-desc">F: 洛伦兹力, B: 磁场强度, I: 电流, L: 导轨长度, d: 导轨间距</div>
+                        <div class="formula" style="margin-top:10px;">v = I × √(2L/(m))</div>
+                        <div class="formula-desc">弹丸出口速度</div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-label">🔧 技术挑战</div>
+                    <div class="detail-text" id="challenges">
+                        轨道炮面临三大技术挑战：<strong>超大电流</strong>（需要数十万安培）、<strong>导轨烧蚀</strong>（每次射击都会损伤导轨）、<strong>散热问题</strong>（能量转化效率仅约30%）。
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-label">⚡ 能量计算</div>
+                    <div class="detail-text" id="energyCalc">
+                        以32兆焦耳炮口动能为例：相当于<strong>7.7公斤TNT炸药</strong>的爆炸能量。可将3.2kg的弹丸加速到7马赫（约2380 m/s）。
+                    </div>
+                </div>
+
+                <div class="applications">
+                    <div class="applications-title">🏭 研发项目</div>
+                    <div class="app-item" id="applications">
+                        • 美国DDG-1000朱姆沃尔特驱逐舰<br>
+                        • 中国舰载电磁轨道炮<br>
+                        • 俄罗斯/欧洲研究项目
+                    </div>
+                </div>
+
+                <div class="timeline">
+                    <div class="timeline-title">📅 技术发展历程</div>
+                    <div class="timeline-item" id="timeline">1901年：挪威科学家伯克兰提出轨道炮概念</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('weaponCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let currentWeapon = 'railgun';
+        let animationId;
+        let projectileX = 120;
+        let projectileDirection = 1;
+        let wavePhase = 0;
+        let laserIntensity = 1;
+
+        function clearCanvas() {
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawRailgunVisualization() {
+            clearCanvas();
+
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(50, 180, 50, 80);
+            ctx.fillRect(50, 180, 600, 15);
+            ctx.fillRect(50, 245, 600, 15);
+
+            ctx.fillStyle = '#06b6d4';
+            ctx.fillRect(50, 180, 600, 10);
+            ctx.fillRect(50, 240, 600, 10);
+
+            ctx.fillStyle = '#a855f7';
+            for (let i = 0; i < 15; i++) {
+                ctx.beginPath();
+                ctx.arc(60 + i * 40, 235, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([10, 5]);
+            ctx.beginPath();
+            ctx.moveTo(100, 250);
+            ctx.lineTo(600, 250);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#ef4444';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('I →', 300, 280);
+
+            projectileX += projectileDirection * 2;
+            if (projectileX > 550) {
+                projectileDirection = -1;
+            }
+            if (projectileX < 120) {
+                projectileDirection = 1;
+            }
+
+            const projY = 200;
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(projectileX, projY, 60, 40);
+
+            ctx.strokeStyle = '#ff6b35';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 3]);
+            ctx.beginPath();
+            ctx.moveTo(projectileX + 30, projY);
+            ctx.lineTo(projectileX + 30, projY - 80);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#00ff88';
+            ctx.font = 'bold 12px Arial';
+            ctx.fillText('F (洛伦兹力)', projectileX + 35, projY - 70);
+
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(projectileX + 60, projY + 20);
+            ctx.lineTo(projectileX + 150, projY + 20);
+            ctx.lineTo(projectileX + 130, projY + 15);
+            ctx.lineTo(projectileX + 150, projY + 20);
+            ctx.lineTo(projectileX + 130, projY + 25);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#ff9f9f';
+            ctx.font = '12px Arial';
+            const speed = Math.abs(projectileDirection) * 7;
+            ctx.fillText('v = ' + speed.toFixed(1) + ' Mach', projectileX + 80, projY + 35);
+
+            ctx.fillStyle = '#06b6d4';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('导轨 (Rails)', 100, 170);
+
+            ctx.fillStyle = '#a855f7';
+            ctx.fillText('弹丸 (Projectile)', projectileX + 5, projY + 55);
+
+            ctx.fillStyle = '#778da9';
+            ctx.font = '11px Arial';
+            ctx.fillText('B (磁场方向: 垂直纸面向外)', 520, 160);
+
+            ctx.fillStyle = '#ef4444';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('⚡ 洛伦兹力加速弹丸', 350, 350);
+
+            ctx.fillStyle = '#ff6464';
+            ctx.font = '12px Arial';
+            ctx.fillText('↓ 电流方向', 70, 220);
+        }
+
+        function drawCoilgunVisualization() {
+            clearCanvas();
+
+            const time = Date.now() / 500;
+            const activeCoil = Math.floor(time % 6);
+
+            for (let i = 0; i < 5; i++) {
+                const x = 100 + i * 100;
+
+                if (i === activeCoil) {
+                    ctx.fillStyle = '#ef4444';
+                    ctx.shadowColor = '#ef4444';
+                    ctx.shadowBlur = 20;
+                } else if (i === (activeCoil + 1) % 5 || i === (activeCoil - 1 + 5) % 5) {
+                    ctx.fillStyle = '#ff6b35';
+                    ctx.shadowBlur = 10;
+                } else {
+                    ctx.fillStyle = '#06b6d4';
+                    ctx.shadowBlur = 0;
+                }
+
+                ctx.beginPath();
+                ctx.ellipse(x, 200, 30, 60, 0, 0, Math.PI * 2);
+                ctx.lineWidth = 8;
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = '#64748b';
+                ctx.beginPath();
+                ctx.ellipse(x, 200, 20, 50, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const projX = 180 + (time % 5) * 60;
+            const projY = 200;
+
+            ctx.fillStyle = '#a855f7';
+            ctx.fillRect(projX - 30, projY - 10, 60, 20);
+
+            ctx.fillStyle = '#00ff88';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('弹丸', projX, projY + 35);
+
+            for (let i = 0; i < 5; i++) {
+                const x = 100 + i * 100;
+                const dist = Math.abs(x - projX);
+
+                if (dist < 50) {
+                    ctx.fillStyle = '#00ff88';
+                    ctx.font = '10px Arial';
+                    ctx.fillText('通电!', x, 290);
+                }
+            }
+
+            ctx.strokeStyle = '#00ff88';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            for (let i = 0; i < 5; i++) {
+                const x = 100 + i * 100;
+                const dist = Math.abs(x - projX);
+
+                if (dist > 50) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 260);
+                    ctx.lineTo(x, 300);
+                    ctx.stroke();
+                }
+            }
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#06b6d4';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('线圈 (Coils)', 150, 120);
+
+            ctx.fillStyle = '#ef4444';
+            ctx.fillText('通电线圈 (加速弹丸)', 300, 120);
+
+            ctx.fillStyle = '#ef4444';
+            ctx.font = 'bold 12px Arial';
+            ctx.fillText('磁场推动', projX, projY - 35);
+
+            ctx.fillStyle = '#00ff88';
+            ctx.font = '12px Arial';
+            ctx.fillText('→', projX + 60, projY);
+
+            ctx.fillStyle = '#778da9';
+            ctx.font = '11px Arial';
+            ctx.fillText('移动磁场依次加速弹丸', 350, 350);
+        }
+
+        function drawLaserVisualization() {
+            clearCanvas();
+
+            laserIntensity = 0.7 + 0.3 * Math.sin(Date.now() / 100);
+
+            const beamGradient = ctx.createLinearGradient(100, 200, 600, 200);
+            beamGradient.addColorStop(0, '#ff0000');
+            beamGradient.addColorStop(0.5, `rgba(255, ${Math.floor(100 * laserIntensity)}, ${Math.floor(100 * laserIntensity)}, ${laserIntensity})`);
+            beamGradient.addColorStop(1, '#ff0000');
+
+            ctx.strokeStyle = beamGradient;
+            ctx.lineWidth = 8 * laserIntensity;
+            ctx.shadowColor = '#ff0000';
+            ctx.shadowBlur = 30 * laserIntensity;
+            ctx.beginPath();
+            ctx.moveTo(100, 200);
+            ctx.lineTo(600, 200);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(50, 150, 80, 100);
+
+            ctx.fillStyle = '#06b6d4';
+            ctx.fillRect(55, 155, 70, 90);
+
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(130, 200, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#778da9';
+            ctx.fillRect(600, 180, 50, 40);
+
+            ctx.fillStyle = `rgba(255, ${100 + Math.floor(100 * laserIntensity)}, ${100 + Math.floor(100 * laserIntensity)}, ${laserIntensity})`;
+            ctx.beginPath();
+            ctx.arc(640, 200, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            for (let i = 0; i < 10; i++) {
+                const x = 150 + i * 45;
+                ctx.fillStyle = `rgba(255, 100, 100, ${(0.5 - i * 0.05) * laserIntensity})`;
+                ctx.beginPath();
+                ctx.arc(x, 200, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#00ff88';
+            ctx.font = 'bold 12px Arial';
+            ctx.fillText('激光器', 90, 270);
+            ctx.fillText('目标', 625, 270);
+
+            ctx.fillStyle = '#ff6464';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('光速打击! c = 299,792 km/s', 350, 280);
+
+            ctx.fillStyle = '#ff9f9f';
+            ctx.font = '12px Arial';
+            ctx.fillText('能量密度: ' + (laserIntensity * 100).toFixed(0) + '% GW/cm²', 350, 320);
+
+            ctx.fillStyle = '#06b6d4';
+            ctx.font = '10px Arial';
+            ctx.fillText('波长: 1064nm (Nd:YAG) / 1070nm (光纤)', 350, 350);
+        }
+
+        function drawPlasmaVisualization() {
+            clearCanvas();
+
+            wavePhase += 0.05;
+
+            const time = Date.now() / 1000;
+
+            for (let ring = 0; ring < 5; ring++) {
+                const baseR = 40 + ring * 25;
+                const pulse = Math.sin(wavePhase - ring * 0.5) * 5;
+
+                ctx.strokeStyle = `rgba(6, 182, 212, ${0.3 + ring * 0.1})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let angle = 0; angle <= Math.PI * 2; angle += 0.1) {
+                    const wobble = Math.sin(angle * 3 + wavePhase) * 3;
+                    const r = baseR + pulse + wobble;
+                    const x = 350 + r * Math.cos(angle);
+                    const y = 200 + r * Math.sin(angle);
+                    if (angle === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+
+            for (let i = 0; i < 30; i++) {
+                const angle = (i / 30) * Math.PI * 2 + wavePhase;
+                const r = 50 + 40 * Math.sin(angle * 2 + wavePhase);
+                const x = 350 + r * Math.cos(angle);
+                const y = 200 + r * Math.sin(angle);
+
+                const brightness = 0.5 + 0.5 * Math.sin(angle * 3 + wavePhase);
+                ctx.fillStyle = `rgba(255, 255, 255, ${brightness})`;
+                ctx.beginPath();
+                ctx.arc(x, y, 2 + brightness * 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const gradient = ctx.createRadialGradient(350, 200, 0, 350, 200, 100);
+            gradient.addColorStop(0, `rgba(255, 255, 255, ${0.8 + 0.2 * Math.sin(wavePhase)})`);
+            gradient.addColorStop(0.3, `rgba(255, 200, 100, ${0.7 + 0.2 * Math.sin(wavePhase + 1)})`);
+            gradient.addColorStop(0.6, `rgba(255, 100, 50, ${0.5 + 0.2 * Math.sin(wavePhase + 2)})`);
+            gradient.addColorStop(1, 'rgba(100, 0, 0, 0)');
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(350, 200, 100, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ff6464';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('等离子体火球', 350, 200);
+
+            ctx.fillStyle = '#00ff88';
+            ctx.font = '12px Arial';
+            ctx.fillText('温度: ' + (10000 + Math.floor(10000 * Math.sin(wavePhase))).toLocaleString() + ' K', 350, 240);
+
+            ctx.fillStyle = '#778da9';
+            ctx.font = '11px Arial';
+            ctx.fillText('电离气体: 电子 + 离子', 350, 280);
+
+            ctx.fillStyle = '#a855f7';
+            ctx.fillText('高能等离子体射流', 350, 320);
+        }
+
+        function drawEmalsVisualization() {
+            clearCanvas();
+
+            wavePhase += 0.03;
+            const planeX = 100 + (wavePhase % 5) * 120;
+
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(50, 250, 600, 50);
+
+            ctx.fillStyle = '#06b6d4';
+            for (let i = 0; i < 12; i++) {
+                const x = 80 + i * 50;
+                ctx.fillRect(x, 255, 40, 40);
+
+                ctx.strokeStyle = '#0891b2';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x + 20, 275, 12, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(planeX, 100, 150, 80);
+
+            ctx.fillStyle = '#06b6d4';
+            ctx.beginPath();
+            ctx.moveTo(planeX + 150, 140);
+            ctx.lineTo(planeX + 100, 180);
+            ctx.lineTo(planeX + 100, 100);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillRect(planeX, 120, 100, 5);
+            ctx.fillRect(planeX, 150, 80, 5);
+
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([10, 5]);
+            ctx.beginPath();
+            ctx.moveTo(planeX + 150, 140);
+            ctx.lineTo(550, 140);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const speed = Math.floor(300 * ((planeX - 100) / 600));
+            ctx.fillStyle = '#ff9f9f';
+            ctx.font = '14px Arial';
+            ctx.fillText('→ 弹射速度: ' + speed + ' km/h', 550, 170);
+
+            for (let i = 0; i < 5; i++) {
+                if (planeX > 80 + i * 50 && planeX < 120 + i * 50) {
+                    ctx.fillStyle = '#00ff88';
+                    ctx.font = '10px Arial';
+                    ctx.fillText('通电!', 80 + i * 50, 230);
+                }
+            }
+
+            ctx.fillStyle = '#06b6d4';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('电磁弹射 (EMALS)', 350, 320);
+
+            ctx.fillStyle = '#778da9';
+            ctx.font = '11px Arial';
+            ctx.fillText('替代蒸汽弹射，精确控制弹射曲线', 350, 350);
+        }
+
+        function drawMicrowaveVisualization() {
+            clearCanvas();
+
+            wavePhase += 0.08;
+
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(80, 150, 100, 100);
+
+            ctx.fillStyle = '#a855f7';
+            ctx.fillRect(90, 160, 80, 80);
+
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(130, 200, 20, 0, Math.PI * 2);
+            ctx.stroke();
+
+            for (let x = 200; x < 550; x += 5) {
+                const y = 200 + 30 * Math.sin((x - 200) * 0.05 + wavePhase);
+                const alpha = 1 - (x - 200) / 400;
+
+                ctx.strokeStyle = `rgba(168, 85, 247, ${alpha})`;
+                ctx.lineWidth = 4;
+                if (x === 200) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(550, 170, 60, 60);
+
+            const flashAlpha = 0.5 + 0.5 * Math.sin(wavePhase * 2);
+            ctx.fillStyle = `rgba(255, 100, 100, ${flashAlpha})`;
+            ctx.fillRect(555, 175, 50, 50);
+
+            ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+            ctx.beginPath();
+            ctx.arc(580, 200, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            for (let i = 0; i < 8; i++) {
+                const x = 220 + i * 40;
+                const y = 200 + 30 * Math.sin((x - 200) * 0.05 + wavePhase);
+                ctx.fillStyle = `rgba(255, 100, 100, ${0.6 - i * 0.07})`;
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#00ff88';
+            ctx.font = 'bold 12px Arial';
+            ctx.fillText('微波发射器', 130, 280);
+            ctx.fillText('目标电子设备', 580, 280);
+
+            ctx.fillStyle = '#a855f6';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('高功率微波 (HPM)', 350, 320);
+
+            ctx.fillStyle = '#778da9';
+            ctx.font = '11px Arial';
+            ctx.fillText('频率: 1-100 GHz, 功率: GW级', 350, 350);
+        }
+
+        function animate() {
+            switch(currentWeapon) {
+                case 'railgun':
+                    drawRailgunVisualization();
+                    break;
+                case 'coilgun':
+                    drawCoilgunVisualization();
+                    break;
+                case 'laser':
+                    drawLaserVisualization();
+                    break;
+                case 'plasma':
+                    drawPlasmaVisualization();
+                    break;
+                case 'emals':
+                    drawEmalsVisualization();
+                    break;
+                case 'microwave':
+                    drawMicrowaveVisualization();
+                    break;
+            }
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function showWeapon(weapon) {
+            currentWeapon = weapon;
+
+            document.querySelectorAll('.weapon-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.getElementById(weapon + 'Card').classList.add('active');
+
+            switch(weapon) {
+                case 'railgun':
+                    document.getElementById('vizTitle').textContent = '🎯 轨道炮 (Railgun) 工作原理';
+                    document.getElementById('detailTitle').textContent = '🎯 轨道炮 (Railgun) 详解';
+                    document.getElementById('basicPrinciple').innerHTML = `
+                        轨道炮由两条平行导轨和一枚导电弹丸组成。当强大的直流电流从一根导轨流入，经过弹丸，再从另一根导轨流出时，会在两根导轨之间产生强大的磁场。根据<strong>洛伦兹力公式 F = BIL</strong>，弹丸会受到垂直于电流方向的力，被高速推出。
+                    `;
+                    document.getElementById('challenges').innerHTML = `
+                        轨道炮面临三大技术挑战：<strong>超大电流</strong>（需要数十万安培）、<strong>导轨烧蚀</strong>（每次射击都会损伤导轨）、<strong>散热问题</strong>（能量转化效率仅约30%）。
+                    `;
+                    document.getElementById('energyCalc').innerHTML = `
+                        以32兆焦耳炮口动能为例：相当于<strong>7.7公斤TNT炸药</strong>的爆炸能量。可将3.2kg的弹丸加速到7马赫（约2380 m/s）。
+                    `;
+                    document.getElementById('applications').innerHTML = `
+                        • 美国DDG-1000朱姆沃尔特驱逐舰<br>
+                        • 中国舰载电磁轨道炮<br>
+                        • 俄罗斯/欧洲研究项目
+                    `;
+                    document.getElementById('timeline').textContent = '1901年：挪威科学家伯克兰提出轨道炮概念';
+                    document.getElementById('speed').textContent = '7 Mach';
+                    document.getElementById('range').textContent = '200 km';
+                    document.getElementById('power').textContent = '32 MW';
+                    document.getElementById('status').textContent = '研发中';
+                    drawRailgunVisualization();
+                    break;
+
+                case 'coilgun':
+                    document.getElementById('vizTitle').textContent = '🧲 线圈炮 (Coilgun) 工作原理';
+                    document.getElementById('detailTitle').textContent = '🧲 线圈炮 (Coilgun) 详解';
+                    document.getElementById('basicPrinciple').innerHTML = `
+                        线圈炮（又称磁轨炮、高斯炮）利用<strong>电磁感应原理</strong>。多个线圈沿炮管排列，当弹丸接近某个线圈时，该线圈通电产生磁场，推动弹丸前进。弹丸通过后，线圈断电，下一个线圈通电，如此循环，弹丸被逐步加速。
+                    `;
+                    document.getElementById('challenges').innerHTML = `
+                        主要挑战包括：<strong>精确时序控制</strong>（各线圈必须在正确时刻通电）、<strong>弹丸材料</strong>（需强磁性材料）、<strong>能量密度</strong>（相比轨道炮较低）。
+                    `;
+                    document.getElementById('energyCalc').innerHTML = `
+                        可将弹丸加速到<strong>20马赫以上</strong>（约6800 m/s），理论上可达逃逸速度，适合卫星发射。
+                    `;
+                    document.getElementById('applications').innerHTML = `
+                        • 卫星发射辅助加速<br>
+                        • 航母电磁弹射系统<br>
+                        • 实验性武器研究
+                    `;
+                    document.getElementById('timeline').textContent = '1900年代：早期线圈炮实验开始';
+                    document.getElementById('speed').textContent = '20 Mach';
+                    document.getElementById('range').textContent = '100 km';
+                    document.getElementById('power').textContent = '15 MW';
+                    document.getElementById('status').textContent = '验证中';
+                    drawCoilgunVisualization();
+                    break;
+
+                case 'laser':
+                    document.getElementById('vizTitle').textContent = '💡 激光武器 (Laser) 工作原理';
+                    document.getElementById('detailTitle').textContent = '💡 激光武器 (Laser) 详解';
+                    document.getElementById('basicPrinciple').innerHTML = `
+                        激光武器通过<strong>受激辐射</strong>产生高能相干光束。激光束以<strong>光速</strong>（299,792 km/s）打击目标，能量集中在极小面积上，可在瞬间产生数千度高温，烧穿目标结构。
+                    `;
+                    document.getElementById('challenges').innerHTML = `
+                        主要限制：<strong>大气衰减</strong>（云、雾、雨影响严重）、<strong>能耗巨大</strong>（需要强大电源）、<strong>热晕效应</strong>（长时间照射会导致空气电离）。
+                    `;
+                    document.getElementById('energyCalc').innerHTML = `
+                        典型激光武器功率：<strong>30-100 kW</strong>（战术级），能量密度可达<strong>GW/cm²</strong>，可在数秒内烧穿5mm钢板。
+                    `;
+                    document.getElementById('applications').innerHTML = `
+                        • 美国海军LaWS舰载激光<br>
+                        • 中国"沉默猎手"车载激光<br>
+                        • 以色列"铁束"防空激光
+                    `;
+                    document.getElementById('timeline').textContent = '1960年代：激光发明后开始武器化研究';
+                    document.getElementById('speed').textContent = 'c (光速)';
+                    document.getElementById('range').textContent = '20 km';
+                    document.getElementById('power').textContent = '100 kW';
+                    document.getElementById('status').textContent = '实战部署';
+                    drawLaserVisualization();
+                    break;
+
+                case 'plasma':
+                    document.getElementById('vizTitle').textContent = '🔥 等离子武器原理';
+                    document.getElementById('detailTitle').textContent = '🔥 等离子武器详解';
+                    document.getElementById('basicPrinciple').innerHTML = `
+                        等离子武器将气体<strong>电离</strong>成第四态——等离子体。等离子体由带正电的离子和带负电的电子组成，具有<strong>极高温度</strong>（10,000-100,000K）和能量密度，可对目标造成严重热损伤。
+                    `;
+                    document.getElementById('challenges').innerHTML = `
+                        面临挑战：<strong>约束问题</strong>（等离子体易扩散）、<strong>能量需求</strong>（电离气体需要大量能量）、<strong>传输控制</strong>（难以精确瞄准）。
+                    `;
+                    document.getElementById('energyCalc').innerHTML = `
+                        等离子体温度可达<strong>太阳表面温度</strong>（约6000K）的数倍，能量密度远高于传统爆炸物。
+                    `;
+                    document.getElementById('applications').innerHTML = `
+                        • 实验性研究项目<br>
+                        • 核聚变武器概念<br>
+                        • 推进技术应用
+                    `;
+                    document.getElementById('timeline').textContent = '1950年代：等离子体物理研究开始';
+                    document.getElementById('speed').textContent = '可变';
+                    document.getElementById('range').textContent = '未知';
+                    document.getElementById('power').textContent = '极高';
+                    document.getElementById('status').textContent = '概念阶段';
+                    drawPlasmaVisualization();
+                    break;
+
+                case 'emals':
+                    document.getElementById('vizTitle').textContent = '✈️ 电磁弹射 (EMALS) 工作原理';
+                    document.getElementById('detailTitle').textContent = '✈️ 电磁弹射 (EMALS) 详解';
+                    document.getElementById('basicPrinciple').innerHTML = `
+                        电磁弹射系统（EMALS）用<strong>直线电机</strong>代替蒸汽弹射器。通过电枢在导轨上移动产生电磁力，推动舰载机加速。系统可精确控制弹射曲线，适应不同重量的飞机。
+                    `;
+                    document.getElementById('challenges').innerHTML = `
+                        技术难点：<strong>高功率电源系统</strong>、<strong>电机散热</strong>、<strong>储能系统</strong>（飞轮储能或电容储能）。
+                    `;
+                    document.getElementById('energyCalc').innerHTML = `
+                        一次弹射需要<strong>122兆焦耳</strong>能量，可在3秒内将30吨重的舰载机加速到280 km/h。
+                    `;
+                    document.getElementById('applications').innerHTML = `
+                        • 美国福特号航母<br>
+                        • 中国福建舰<br>
+                        • 英国伊丽莎白女王级
+                    `;
+                    document.getElementById('timeline').textContent = '2010年代：EMALS开始装备航母';
+                    document.getElementById('speed').textContent = '300 km/h';
+                    document.getElementById('range').textContent = '航母甲板';
+                    document.getElementById('power').textContent = '122 MJ';
+                    document.getElementById('status').textContent = '现役';
+                    drawEmalsVisualization();
+                    break;
+
+                case 'microwave':
+                    document.getElementById('vizTitle').textContent = '📡 高功率微波武器 (HPM)';
+                    document.getElementById('detailTitle').textContent = '📡 高功率微波武器详解';
+                    document.getElementById('basicPrinciple').innerHTML = `
+                        高功率微波武器（HPM）发射<strong>高强度微波脉冲</strong>，频率1-100 GHz，功率可达GW级。微波被电子设备的天线接收，产生强大电流，烧毁电子元件，实现"不伤人，只毁机"。
+                    `;
+                    document.getElementById('challenges').innerHTML = `
+                        面临挑战：<strong>定向发射</strong>（需要高增益天线）、<strong>功率限制</strong>（对人也有一定伤害）、<strong>环境敏感性</strong>。
+                    `;
+                    document.getElementById('energyCalc').innerHTML = `
+                        典型HPM武器：<strong>1-10 GW</strong>峰值功率，可使半径数公里内的电子设备失效。
+                    `;
+                    document.getElementById('applications').innerHTML = `
+                        • 反无人机系统<br>
+                        • 电子战平台<br>
+                        • 导弹防御（反导）
+                    `;
+                    document.getElementById('timeline').textContent = '1970年代：HPM效应研究开始';
+                    document.getElementById('speed').textContent = 'c (光速)';
+                    document.getElementById('range').textContent = '数公里';
+                    document.getElementById('power').textContent = 'GW级';
+                    document.getElementById('status').textContent = '研发中';
+                    drawMicrowaveVisualization();
+                    break;
+            }
+        }
+
+        showWeapon('railgun');
+        animate();
+    </script>
+</body>
+</html>

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交流电系统 - 特斯拉遗产</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a1a;
+            color: #f1f5f9;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            overflow-x: hidden;
+        }
+        header {
+            padding: 15px 30px;
+            background: rgba(10, 10, 26, 0.95);
+            border-bottom: 2px solid #8b5cf6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #8b5cf6, hsl(330, 81%, 60%));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .back-btn {
+            color: #8b5cf6;
+            text-decoration: none;
+            border: 1px solid #8b5cf6;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+        main {
+            padding: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .page-title {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .page-title h1 {
+            font-size: 36px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.5)); }
+            to { filter: drop-shadow(0 0 20px rgba(236, 72, 153, 0.8)); }
+        }
+        .page-title p {
+            color: #94a3b8;
+            font-size: 16px;
+        }
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .canvas-container {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #8b5cf6;
+            border-radius: 16px;
+            padding: 15px;
+            position: relative;
+            overflow: hidden;
+            grid-column: 1 / -1;
+        }
+        .canvas-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(139, 92, 246, 0.1), transparent, rgba(6, 182, 212, 0.1), transparent);
+            animation: rotate 10s linear infinite;
+            z-index: 0;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .canvas-title {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            color: #8b5cf6;
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        #acCanvas {
+            width: 100%;
+            height: 450px;
+            background: #0a0a1a;
+            border-radius: 12px;
+            position: relative;
+            z-index: 1;
+        }
+        .stats-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-card.voltage { border-color: #f59e0b; }
+        .stat-card.current { border-color: #06b6d4; }
+        .stat-card.power { border-color: #22c55e; }
+        .stat-card.freq { border-color: #8b5cf6; }
+        .stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            text-shadow: 0 0 15px currentColor;
+        }
+        .stat-card.voltage .stat-value { color: #f59e0b; }
+        .stat-card.current .stat-value { color: #06b6d4; }
+        .stat-card.power .stat-value { color: #22c55e; }
+        .stat-card.freq .stat-value { color: #8b5cf6; }
+        .control-panel {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #ec4899;
+            border-radius: 16px;
+            padding: 25px;
+            grid-column: 1 / -1;
+        }
+        .control-panel h3 {
+            color: #ec4899;
+            margin-bottom: 20px;
+            font-size: 20px;
+            text-align: center;
+        }
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .control-item {
+            margin-bottom: 15px;
+        }
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .control-value {
+            font-family: monospace;
+            color: #22c55e;
+            font-weight: bold;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            outline: none;
+            -webkit-appearance: none;
+            background: rgba(139, 92, 246, 0.2);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.8);
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 30px rgba(139, 92, 246, 0.6);
+        }
+        .btn-secondary {
+            background: rgba(6, 182, 212, 0.2);
+            color: #06b6d4;
+            border: 2px solid #06b6d4;
+        }
+        .btn-secondary:hover {
+            background: rgba(6, 182, 212, 0.3);
+        }
+        .info-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .info-card {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #8b5cf6;
+            border-radius: 16px;
+            padding: 25px;
+        }
+        .info-card h4 {
+            color: #8b5cf6;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .info-card p {
+            color: #94a3b8;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+        .formula-box {
+            background: rgba(15, 23, 42, 0.8);
+            border-left: 4px solid #8b5cf6;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+        .formula {
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            color: #f1f5f9;
+        }
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <span class="logo">⚡ EM LAB</span>
+        <a href="index.html" class="back-btn">← 返回实验室</a>
+    </header>
+    <main>
+        <div class="page-title">
+            <h1>⚡ 三相交流电 · TESLA'S LEGACY ⚡</h1>
+            <p>探索交流电力系统的物理原理与工业应用</p>
+        </div>
+
+        <div class="stats-display">
+            <div class="stat-card voltage">
+                <div class="stat-label">瞬时电压 V(t)</div>
+                <div class="stat-value" id="instantV">0.00</div>
+                <div style="font-size: 12px; color: #94a3b8;">伏特 (V)</div>
+            </div>
+            <div class="stat-card current">
+                <div class="stat-label">有效值 Vrms</div>
+                <div class="stat-value" id="rmsV">0.00</div>
+                <div style="font-size: 12px; color: #94a3b8;">伏特 (V)</div>
+            </div>
+            <div class="stat-card power">
+                <div class="stat-label">瞬时功率</div>
+                <div class="stat-value" id="powerV">0.00</div>
+                <div style="font-size: 12px; color: #94a3b8;">瓦特 (W)</div>
+            </div>
+            <div class="stat-card freq">
+                <div class="stat-label">角频率 ω</div>
+                <div class="stat-value" id="omegaV">0.00</div>
+                <div style="font-size: 12px; color: #94a3b8;">rad/s</div>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div class="canvas-container">
+                <div class="canvas-title">🌊 三相电压波形与旋转磁场</div>
+                <canvas id="acCanvas"></canvas>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <h3>⚙️ 交流电参数控制</h3>
+            <div class="control-grid">
+                <div class="control-item">
+                    <div class="control-label" style="color: #f59e0b;">
+                        <span>⚡ 电压幅值 Vm</span>
+                        <span class="control-value" id="vmVal">220</span>
+                    </div>
+                    <input type="range" id="vm" min="50" max="500" step="10" value="220">
+                </div>
+                <div class="control-item">
+                    <div class="control-label" style="color: #06b6d4;">
+                        <span>🔄 频率 f</span>
+                        <span class="control-value" id="freqVal">50</span>
+                    </div>
+                    <input type="range" id="freq" min="20" max="200" step="5" value="50">
+                </div>
+                <div class="control-item">
+                    <div class="control-label" style="color: #22c55e;">
+                        <span>📏 负载电阻 R</span>
+                        <span class="control-value" id="rVal">100</span>
+                    </div>
+                    <input type="range" id="resistance" min="10" max="1000" step="10" value="100">
+                </div>
+                <div class="control-item">
+                    <div class="control-label" style="color: #ec4899;">
+                        <span>🎨 波形速度</span>
+                        <span class="control-value" id="speedVal">1.0x</span>
+                    </div>
+                    <input type="range" id="speed" min="0.2" max="3" step="0.1" value="1">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary active" id="phase1Btn" onclick="setPhaseCount(1)">1φ 单相</button>
+                <button class="btn btn-secondary" id="phase3Btn" onclick="setPhaseCount(3)">3φ 三相</button>
+                <button class="btn btn-secondary" onclick="toggleRotation()">🔄 磁场旋转</button>
+                <button class="btn btn-secondary" onclick="resetSimulation()">↺ 重置</button>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-card">
+                <h4>📚 交流电压公式</h4>
+                <p>交流电的瞬时值随时间按正弦规律变化。对于单相交流电，电压波形可表示为：</p>
+                <div class="formula-box">
+                    <div class="formula">v(t) = Vm · sin(ωt + φ)</div>
+                    <div class="formula">ω = 2πf</div>
+                    <div class="formula">Vrms = Vm / √2</div>
+                </div>
+            </div>
+            <div class="info-card">
+                <h4>⚙️ 三相系统</h4>
+                <p>三相交流电由三个相位差为120°的正弦波组成，广泛应用于工业电力系统：</p>
+                <div class="formula-box">
+                    <div class="formula">va(t) = Vm sin(ωt)</div>
+                    <div class="formula">vb(t) = Vm sin(ωt - 120°)</div>
+                    <div class="formula">vc(t) = Vm sin(ωt - 240°)</div>
+                </div>
+            </div>
+            <div class="info-card">
+                <h4>💡 功率计算</h4>
+                <p>对于纯电阻负载，功率随时间变化，但平均值恒定：</p>
+                <div class="formula-box">
+                    <div class="formula">p(t) = v(t)² / R</div>
+                    <div class="formula">Pavg = Vrms² / R = Vm²/(2R)</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('acCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = canvas.offsetWidth;
+        canvas.height = 450;
+
+        let params = {
+            Vm: 220,
+            f: 50,
+            R: 100,
+            speed: 1.0,
+            time: 0,
+            phaseCount: 3,
+            showRotation: true,
+            waveData: [[], [], []]
+        };
+
+        let particles = [];
+        let fieldParticles = [];
+
+        function init() {
+            particles = [];
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 1.5,
+                    vy: (Math.random() - 0.5) * 1.5,
+                    life: Math.random(),
+                    phase: Math.floor(Math.random() * 3)
+                });
+            }
+
+            fieldParticles = [];
+            for (let i = 0; i < 80; i++) {
+                const angle = (i / 80) * Math.PI * 2;
+                fieldParticles.push({
+                    angle: angle,
+                    radius: 50 + Math.random() * 80,
+                    speed: 0.005 + Math.random() * 0.01
+                });
+            }
+        }
+
+        function drawGlowBackground() {
+            const time = params.time * params.speed;
+            
+            for (let i = 0; i < 6; i++) {
+                const x = (Math.sin(time * 0.3 + i * 1.5) * 0.4 + 0.5) * canvas.width;
+                const y = (Math.cos(time * 0.25 + i * 1.2) * 0.4 + 0.5) * canvas.height;
+                const radius = 80 + Math.sin(time * 1.5 + i) * 30;
+                const alpha = 0.08 + Math.sin(time + i * 0.7) * 0.04;
+                
+                const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+                const colors = ['#8b5cf6', '#ec4899', '#06b6d4', '#f59e0b', '#22c55e'];
+                gradient.addColorStop(0, colors[i % colors.length] + Math.floor(alpha * 255).toString(16).padStart(2, '0'));
+                gradient.addColorStop(0.5, colors[(i + 1) % colors.length] + Math.floor(alpha * 128).toString(16).padStart(2, '0'));
+                gradient.addColorStop(1, 'transparent');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(139, 92, 246, 0.1)';
+            ctx.lineWidth = 1;
+            
+            for (let x = 0; x < canvas.width; x += 50) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            for (let y = 0; y < canvas.height; y += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function drawWaveforms() {
+            const colors = ['#ef4444', '#22c55e', '#3b82f6'];
+            const omega = 2 * Math.PI * params.f;
+            
+            for (let phase = 0; phase < params.phaseCount; phase++) {
+                const phaseShift = phase * 2 * Math.PI / 3;
+                
+                ctx.strokeStyle = colors[phase];
+                ctx.lineWidth = 3;
+                ctx.shadowColor = colors[phase];
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                
+                for (let x = 0; x < canvas.width - 100; x++) {
+                    const t = params.time + (x / (canvas.width - 100)) * 0.04;
+                    const y = canvas.height * 0.25 + 
+                             (params.Vm / 500) * Math.sin(omega * t + phaseShift) * (canvas.height * 0.18);
+                    
+                    if (x === 0) ctx.moveTo(x + 50, y);
+                    else ctx.lineTo(x + 50, y);
+                }
+                
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function drawRotatingField() {
+            if (!params.showRotation) return;
+            
+            const centerX = canvas.width - 120;
+            const centerY = canvas.height / 2;
+            const radius = 70;
+            const omega = 2 * Math.PI * params.f;
+            
+            ctx.strokeStyle = 'rgba(139, 92, 246, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            const totalAngle = omega * params.time;
+            
+            fieldParticles.forEach(p => {
+                const currentAngle = totalAngle + p.angle;
+                const x = centerX + Math.cos(currentAngle) * p.radius;
+                const y = centerY + Math.sin(currentAngle) * p.radius;
+                
+                const gradient = ctx.createRadialGradient(x, y, 0, x, y, 8);
+                gradient.addColorStop(0, 'rgba(139, 92, 246, 0.8)');
+                gradient.addColorStop(0.5, 'rgba(236, 72, 153, 0.4)');
+                gradient.addColorStop(1, 'transparent');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            ctx.strokeStyle = '#8b5cf6';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = '#8b5cf6';
+            ctx.shadowBlur = 20;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(centerX + Math.cos(totalAngle) * radius, 
+                      centerY + Math.sin(totalAngle) * radius);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            
+            ctx.fillStyle = '#8b5cf6';
+            ctx.beginPath();
+            ctx.arc(centerX + Math.cos(totalAngle) * radius, 
+                   centerY + Math.sin(totalAngle) * radius, 10, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#8b5cf6';
+            ctx.font = '12px "Courier New", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('N', centerX, centerY - radius - 15);
+            ctx.fillText('S', centerX, centerY + radius + 20);
+        }
+
+        function drawParticles() {
+            const omega = 2 * Math.PI * params.f;
+            const colors = ['#ef4444', '#22c55e', '#3b82f6'];
+            
+            particles.forEach(p => {
+                const wave = Math.sin(omega * params.time + p.phase * 2 * Math.PI / 3);
+                p.x += p.vx * params.speed + wave * 0.3;
+                p.y += p.vy * params.speed;
+                
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+                
+                p.life += 0.015 * params.speed;
+                if (p.life > 1) p.life = 0;
+                
+                const alpha = Math.sin(p.life * Math.PI) * 0.7;
+                const size = 2 + Math.abs(wave) * 3;
+                
+                ctx.fillStyle = colors[p.phase % colors.length] + Math.floor(alpha * 255).toString(16).padStart(2, '0');
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawAxisLabels() {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '14px "Segoe UI", sans-serif';
+            
+            ctx.fillText('时间 t →', 60, canvas.height - 20);
+            ctx.textAlign = 'center';
+            ctx.fillText('电压 V(t)', 30, canvas.height / 2);
+            
+            ctx.textAlign = 'left';
+            const colors = ['#ef4444', '#22c55e', '#3b82f6'];
+            const labels = ['Va', 'Vb', 'Vc'];
+            for (let i = 0; i < params.phaseCount; i++) {
+                ctx.fillStyle = colors[i];
+                ctx.font = 'bold 14px "Segoe UI", sans-serif';
+                ctx.fillText(labels[i], canvas.width - 80, 40 + i * 25);
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawGlowBackground();
+            drawGrid();
+            drawWaveforms();
+            drawRotatingField();
+            drawParticles();
+            drawAxisLabels();
+        }
+
+        function update() {
+            params.time += 0.016 * params.speed;
+            
+            const omega = 2 * Math.PI * params.f;
+            const instantV = params.Vm * Math.sin(omega * params.time);
+            const rmsV = params.Vm / Math.sqrt(2);
+            const power = (instantV * instantV) / params.R;
+            
+            document.getElementById('instantV').textContent = instantV.toFixed(2);
+            document.getElementById('rmsV').textContent = rmsV.toFixed(2);
+            document.getElementById('powerV').textContent = power.toFixed(2);
+            document.getElementById('omegaV').textContent = omega.toFixed(1);
+        }
+
+        function animate() {
+            update();
+            draw();
+            requestAnimationFrame(animate);
+        }
+
+        function setPhaseCount(count) {
+            params.phaseCount = count;
+            document.getElementById('phase1Btn').className = count === 1 ? 'btn btn-primary active' : 'btn btn-secondary';
+            document.getElementById('phase3Btn').className = count === 3 ? 'btn btn-primary active' : 'btn btn-secondary';
+        }
+
+        function toggleRotation() {
+            params.showRotation = !params.showRotation;
+        }
+
+        function resetSimulation() {
+            params.Vm = 220;
+            params.f = 50;
+            params.R = 100;
+            params.speed = 1.0;
+            params.time = 0;
+            params.phaseCount = 3;
+            params.showRotation = true;
+            
+            document.getElementById('vm').value = 220;
+            document.getElementById('freq').value = 50;
+            document.getElementById('resistance').value = 100;
+            document.getElementById('speed').value = 1;
+            
+            document.getElementById('vmVal').textContent = '220';
+            document.getElementById('freqVal').textContent = '50';
+            document.getElementById('rVal').textContent = '100';
+            document.getElementById('speedVal').textContent = '1.0x';
+            
+            document.getElementById('phase3Btn').className = 'btn btn-primary active';
+            document.getElementById('phase1Btn').className = 'btn btn-secondary';
+            
+            init();
+        }
+
+        document.getElementById('vm').addEventListener('input', function(e) {
+            params.Vm = parseFloat(e.target.value);
+            document.getElementById('vmVal').textContent = params.Vm;
+        });
+
+        document.getElementById('freq').addEventListener('input', function(e) {
+            params.f = parseFloat(e.target.value);
+            document.getElementById('freqVal').textContent = params.f;
+        });
+
+        document.getElementById('resistance').addEventListener('input', function(e) {
+            params.R = parseFloat(e.target.value);
+            document.getElementById('rVal').textContent = params.R;
+        });
+
+        document.getElementById('speed').addEventListener('input', function(e) {
+            params.speed = parseFloat(e.target.value);
+            document.getElementById('speedVal').textContent = params.speed.toFixed(1) + 'x';
+        });
+
+        window.addEventListener('resize', function() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 450;
+            init();
+        });
+
+        init();
+        animate();
+    </script>
+</body>
+</html>

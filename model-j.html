@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电磁波传播</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #050810 0%, #1a1030 50%, #050810 100%);
+            color: white;
+            margin: 0;
+            min-height: 100vh;
+        }
+        header {
+            padding: 15px 30px;
+            background: rgba(5, 8, 16, 0.95);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-btn {
+            background: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.4);
+            color: #7c3aed;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        h1 {
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #7c3aed, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .container {
+            padding: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        canvas {
+            width: 100%;
+            height: 500px;
+            border-radius: 12px;
+            background: #020408;
+            display: block;
+            margin-bottom: 20px;
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            background: rgba(124, 58, 237, 0.2);
+            color: #7c3aed;
+        }
+        .info {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        .info-item {
+            padding: 15px;
+            background: rgba(20, 30, 50, 0.8);
+            border-radius: 8px;
+            text-align: center;
+        }
+        .info-label { color: #94a3b8; font-size: 0.8rem; }
+        .info-value { font-family: monospace; color: #00d4ff; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="back-btn">← 返回实验室</a>
+        <h1>🌐 电磁波传播</h1>
+        <div style="width: 150px;"></div>
+    </header>
+
+    <div class="container">
+        <canvas id="canvas" width="900" height="500"></canvas>
+        
+        <div class="controls">
+            <button onclick="setWave('sine')">正弦波</button>
+            <button onclick="setWave('square')">方波</button>
+            <button onclick="setWave('gaussian')">高斯波包</button>
+        </div>
+
+        <div class="info">
+            <div class="info-item"><div class="info-label">波长</div><div class="info-value" id="wl">500 nm</div></div>
+            <div class="info-item"><div class="info-label">频率</div><div class="info-value" id="fq">600 THz</div></div>
+            <div class="info-item"><div class="info-label">速度</div><div class="info-value">3.0×10⁸ m/s</div></div>
+            <div class="info-item"><div class="info-label">能流</div><div class="info-value" id="fl">1000 W/m²</div></div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let time = 0;
+        let waveType = 'sine';
+
+        function draw() {
+            ctx.fillStyle = '#020408';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'rgba(0, 212, 255, 0.03)';
+            for (let x = 0; x < canvas.width; x += 40) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += 40) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+
+            const centerY = canvas.height / 2;
+
+            // Electric field (vertical)
+            ctx.strokeStyle = '#00d4ff';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#00d4ff';
+            ctx.shadowBlur = 6;
+            
+            for (let x = 50; x < canvas.width - 50; x += 30) {
+                const wave = getWave(x, time);
+                const amp = 60 * wave;
+                ctx.beginPath();
+                ctx.moveTo(x, centerY + amp);
+                ctx.lineTo(x, centerY - amp);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(x, centerY - amp, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#00d4ff';
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+
+            // Magnetic field (horizontal)
+            ctx.strokeStyle = '#22c55e';
+            ctx.shadowColor = '#22c55e';
+            ctx.shadowBlur = 6;
+            
+            for (let x = 50; x < canvas.width - 50; x += 30) {
+                const wave = getWave(x, time + Math.PI / 2);
+                const amp = 40 * wave;
+                ctx.beginPath();
+                ctx.moveTo(x - amp, centerY);
+                ctx.lineTo(x + amp, centerY);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(x + amp, centerY, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#22c55e';
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+
+            // Wavefronts
+            ctx.strokeStyle = 'rgba(124, 58, 237, 0.6)';
+            ctx.setLineDash([8, 4]);
+            for (let n = -3; n <= 5; n++) {
+                const pos = 200 + n * 10 - 0.5 * time;
+                ctx.beginPath();
+                ctx.moveTo(pos, centerY - 100);
+                ctx.lineTo(pos, centerY + 100);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+
+            time += 1;
+            requestAnimationFrame(draw);
+        }
+
+        function getWave(x, t) {
+            const k = 0.06;
+            const omega = 0.1;
+            const phase = k * x - omega * t;
+            
+            switch(waveType) {
+                case 'sine': return Math.sin(phase);
+                case 'square': return Math.sign(Math.sin(phase));
+                case 'gaussian': return Math.exp(-Math.pow(x - 400, 2) / 5000) * Math.sin(phase);
+                default: return Math.sin(phase);
+            }
+        }
+
+        function setWave(type) {
+            waveType = type;
+        }
+
+        draw();
+    </script>
+</body>
+</html>

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>特斯拉线圈 - 谐振耦合与高压放电</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .container { max-width: 1800px; margin: 0 auto; }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px; padding: 10px;
+            background: rgba(168, 85, 247, 0.1); border-radius: 10px;
+        }
+        .back-btn {
+            padding: 10px 20px;
+            background: rgba(168, 85, 247, 0.2);
+            border: 2px solid #a855f7;
+            border-radius: 8px; color: #a855f7;
+            cursor: pointer; font-size: 14px;
+        }
+        h1 { font-size: 24px; color: #a855f7; text-shadow: 0 0 15px rgba(168, 85, 247, 0.5); }
+        .main-grid { display: grid; grid-template-columns: 350px 1fr 350px; gap: 15px; }
+        .panel {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 10px; padding: 15px;
+        }
+        .section-title {
+            color: #a855f7; font-size: 13px; font-weight: bold;
+            margin-bottom: 12px; padding-bottom: 8px;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+        }
+        .control-group { margin-bottom: 15px; }
+        .control-label {
+            font-size: 11px; color: #94a3b8; margin-bottom: 6px;
+            display: flex; justify-content: space-between;
+        }
+        .control-value { color: #a855f7; font-weight: bold; }
+        input[type="range"] {
+            width: 100%; height: 6px;
+            background: rgba(168, 85, 247, 0.2);
+            border-radius: 3px; appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none; width: 18px; height: 18px;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            border-radius: 50%; cursor: pointer;
+        }
+        .btn {
+            width: 100%; padding: 12px; margin-top: 8px;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            border: none; border-radius: 8px;
+            color: white; font-size: 13px; font-weight: bold;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(168, 85, 247, 0.5); }
+        .btn.danger { background: linear-gradient(135deg, #ef4444, #f97316); }
+        .btn.success { background: linear-gradient(135deg, #10b981, #06b6d4); }
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        canvas {
+            display: block; width: 100%; height: auto;
+            border-radius: 8px; background: #0f172a;
+        }
+        .info-box {
+            margin-top: 15px; padding: 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .info-title { color: #10b981; font-size: 12px; font-weight: bold; margin-bottom: 8px; }
+        .info-text { font-size: 10px; color: #94a3b8; line-height: 1.6; }
+        .status-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-top: 15px;
+        }
+        .status-item {
+            padding: 10px; background: rgba(168, 85, 247, 0.1);
+            border-radius: 6px; text-align: center;
+        }
+        .status-label { font-size: 10px; color: #94a3b8; margin-bottom: 4px; }
+        .status-value { font-size: 16px; font-weight: bold; color: #a855f7; }
+        .radio-group { display: flex; gap: 10px; margin-bottom: 10px; }
+        .radio-btn {
+            flex: 1; padding: 10px;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 6px; color: #94a3b8;
+            font-size: 11px; cursor: pointer; text-align: center;
+            transition: all 0.3s;
+        }
+        .radio-btn:hover { background: rgba(168, 85, 247, 0.2); }
+        .radio-btn.active {
+            background: rgba(168, 85, 247, 0.3);
+            border-color: #a855f7; color: #a855f7; font-weight: bold;
+        }
+        .arc-particle { position: absolute; width: 4px; height: 4px; border-radius: 50%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='index.html'">← 返回主页</button>
+            <h1>⚡ 特斯拉线圈 - 谐振耦合与高压放电</h1>
+            <div style="width: 150px;"></div>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="section-title">🎛️ 参数控制台</div>
+                <div class="control-group">
+                    <div class="control-label"><span>输入电压</span><span class="control-value" id="inputVoltage">120 V</span></div>
+                    <input type="range" id="voltageSlider" min="50" max="200" value="120" step="10">
+                </div>
+                <div class="control-group">
+                    <div class="control-label"><span>初级电容</span><span class="control-value" id="primaryCap">0.1 μF</span></div>
+                    <input type="range" id="capSlider" min="0.01" max="0.5" value="0.1" step="0.01">
+                </div>
+                <div class="control-group">
+                    <div class="control-label"><span>初级线圈匝数</span><span class="control-value" id="primaryTurns">10 匝</span></div>
+                    <input type="range" id="turnsSlider" min="5" max="20" value="10" step="1">
+                </div>
+
+                <div class="section-title">🔧 线圈类型</div>
+                <div class="radio-group">
+                    <div class="radio-btn active" id="sgtc" onclick="setCoilType('sgtc')">SGTC</div>
+                    <div class="radio-btn" id="sstc" onclick="setCoilType('sstc')">SSTC</div>
+                </div>
+
+                <div class="section-title">⚙️ 故障注入</div>
+                <div class="radio-group">
+                    <div class="radio-btn active" id="faultNone" onclick="setFault('none')">正常</div>
+                    <div class="radio-btn" id="faultDetune" onclick="setFault('detune')">失谐</div>
+                </div>
+
+                <div class="section-title">🎵 趣味模式</div>
+                <button class="btn" onclick="toggleMusicMode()">🎵 音乐模式</button>
+                <button class="btn" onclick="toggleLightBulb()">💡 无线输电</button>
+            </div>
+
+            <div class="panel">
+                <canvas id="teslaCanvas" width="800" height="550"></canvas>
+                <div class="btn-group" style="margin-top: 15px;">
+                    <button class="btn success" onclick="startCoil()">▶️ 启动</button>
+                    <button class="btn danger" onclick="stopCoil()">⏹️ 停止</button>
+                </div>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <div class="status-label">次级电压</div>
+                        <div class="status-value" id="secondaryVoltage">0 kV</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">谐振频率</div>
+                        <div class="status-value" id="resonanceFreq">0 kHz</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">能量传递</div>
+                        <div class="status-value" id="energyTransfer">0%</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">状态</div>
+                        <div class="status-value" id="coilStatus">待机</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="section-title">📊 波形显示</div>
+                <canvas id="waveCanvas" width="320" height="180"></canvas>
+
+                <div class="info-box">
+                    <div class="info-title">⚡ 工作原理</div>
+                    <div class="info-text">
+                        <strong>1. 能量累积:</strong><br>
+                        电源对初级电容充电<br><br>
+                        <strong>2. 火花击穿:</strong><br>
+                        电压达到阈值，火花隙击穿<br><br>
+                        <strong>3. 谐振传递:</strong><br>
+                        初级回路与次级回路谐振<br><br>
+                        <strong>4. 高压放电:</strong><br>
+                        顶端产生高压电弧
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-title">🔬 关键部件</div>
+                    <div class="info-text">
+                        • <strong>电源:</strong> 提供初始能量<br>
+                        • <strong>初级线圈:</strong> 产生高频振荡<br>
+                        • <strong>次级线圈:</strong> 升压产生高压<br>
+                        • <strong>火花隙:</strong> 自动开关<br>
+                        • <strong>均压环:</strong> 均匀电场分布
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-title">⚠️ 安全提示</div>
+                    <div class="info-text">
+                        真实特斯拉线圈产生极高电压:<br>
+                        • 请勿触摸工作中的线圈<br>
+                        • 保持安全距离<br>
+                        • 专业人员操作
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('teslaCanvas');
+        const ctx = canvas.getContext('2d');
+        const waveCanvas = document.getElementById('waveCanvas');
+        const waveCtx = waveCanvas.getContext('2d');
+
+        let running = false;
+        let voltage = 120;
+        let primaryCap = 0.1;
+        let primaryTurns = 10;
+        let coilType = 'sgtc';
+        let fault = 'none';
+        let musicMode = false;
+        let lightBulbOn = false;
+
+        let time = 0;
+        let primaryEnergy = 0;
+        let secondaryEnergy = 0;
+        let sparkGapVoltage = 0;
+        let sparks = [];
+        let energyParticles = [];
+        let arcParticles = [];
+
+        function startCoil() {
+            if (!running) {
+                running = true;
+                animate();
+            }
+        }
+
+        function stopCoil() {
+            running = false;
+            document.getElementById('coilStatus').textContent = '已停止';
+        }
+
+        function setCoilType(type) {
+            coilType = type;
+            document.querySelectorAll('.radio-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(type).classList.add('active');
+        }
+
+        function setFault(type) {
+            fault = type;
+            document.querySelectorAll('[id^="fault"]').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('fault' + type.charAt(0).toUpperCase() + type.slice(1)).classList.add('active');
+        }
+
+        function toggleMusicMode() {
+            musicMode = !musicMode;
+        }
+
+        function toggleLightBulb() {
+            lightBulbOn = !lightBulbOn;
+        }
+
+        function drawTeslaCoil() {
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const baseY = canvas.height - 50;
+
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(centerX - 80, baseY, 160, 10);
+
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(centerX - 30, baseY - 60, 60, 60);
+            ctx.fillStyle = '#6b7280';
+            ctx.font = '10px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('电源', centerX, baseY - 30);
+
+            if (running) {
+                ctx.fillStyle = '#10b981';
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 10;
+                ctx.fillRect(centerX - 25, baseY - 55, 50, 5);
+                ctx.shadowBlur = 0;
+            }
+
+            const primaryRadius = 40;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            for (let i = 0; i < primaryTurns; i++) {
+                const r = primaryRadius + i * 3;
+                ctx.arc(centerX, baseY - 80, r, 0, Math.PI, true);
+            }
+            ctx.stroke();
+
+            if (running && fault !== 'detune') {
+                ctx.fillStyle = sparkGapVoltage > 50 ? '#fbbf24' : '#6b7280';
+                ctx.beginPath();
+                ctx.arc(centerX - 25, baseY - 80, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(centerX + 25, baseY - 80, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (sparkGapVoltage > 50) {
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 3;
+                    ctx.shadowColor = '#fbbf24';
+                    ctx.shadowBlur = 20;
+                    ctx.beginPath();
+                    ctx.moveTo(centerX - 25, baseY - 80);
+                    ctx.lineTo(centerX + 25, baseY - 80);
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            const secondaryHeight = 250;
+            const secondaryWidth = 20;
+            ctx.strokeStyle = '#a855f7';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 50; i++) {
+                const y = baseY - 100 - i * (secondaryHeight / 50);
+                ctx.beginPath();
+                ctx.arc(centerX, y, secondaryWidth / 2, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            const toroidRadius = 45;
+            ctx.fillStyle = '#8b5cf6';
+            ctx.shadowColor = '#8b5cf6';
+            ctx.shadowBlur = secondaryEnergy > 10 ? 20 : 5;
+            ctx.beginPath();
+            ctx.ellipse(centerX, baseY - 350, toroidRadius, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            if (secondaryEnergy > 20) {
+                const fieldIntensity = (secondaryEnergy / 100) * 100;
+                for (let i = 0; i < 6; i++) {
+                    const angle = (i / 6) * Math.PI * 2 + time * 2;
+                    const x = centerX + Math.cos(angle) * (toroidRadius + 20);
+                    const y = baseY - 350 + Math.sin(angle) * 30;
+                    const alpha = 0.3 + Math.sin(time * 5 + i) * 0.3;
+                    ctx.fillStyle = `rgba(255, 100, 255, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            sparks.forEach((spark, i) => {
+                spark.update();
+                spark.draw();
+                if (!spark.alive) sparks.splice(i, 1);
+            });
+
+            energyParticles.forEach((p, i) => {
+                p.update();
+                p.draw();
+                if (p.y < baseY - 350) energyParticles.splice(i, 1);
+            });
+
+            if (secondaryEnergy > 30 && Math.random() < 0.3) {
+                sparks.push(new Spark(centerX, baseY - 350));
+            }
+
+            if (running && primaryEnergy > 0 && Math.random() < 0.2) {
+                energyParticles.push(new EnergyParticle(centerX, baseY - 80));
+            }
+
+            if (lightBulbOn && secondaryEnergy > 10) {
+                ctx.fillStyle = '#fbbf24';
+                ctx.shadowColor = '#fbbf24';
+                ctx.shadowBlur = 30;
+                ctx.beginPath();
+                ctx.arc(centerX + 150, baseY - 200, 15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.arc(centerX + 150, baseY - 200, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                for (let i = 0; i < 3; i++) {
+                    ctx.strokeStyle = `rgba(251, 191, 36, ${0.5 + Math.sin(time * 10 + i) * 0.3})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(centerX + 150, baseY - 350);
+                    ctx.lineTo(centerX + 150, baseY - 215);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawWaveform() {
+            waveCtx.fillStyle = '#0f172a';
+            waveCtx.fillRect(0, 0, waveCanvas.width, waveCanvas.height);
+
+            waveCtx.strokeStyle = '#3b82f6';
+            waveCtx.lineWidth = 2;
+            waveCtx.beginPath();
+            for (let x = 0; x < waveCanvas.width; x++) {
+                const y = waveCanvas.height / 2 + Math.sin(x * 0.05 + time * 10) * 30 * (primaryEnergy / 50);
+                if (x === 0) waveCtx.moveTo(x, y);
+                else waveCtx.lineTo(x, y);
+            }
+            waveCtx.stroke();
+
+            waveCtx.strokeStyle = '#a855f7';
+            waveCtx.beginPath();
+            for (let x = 0; x < waveCanvas.width; x++) {
+                const y = waveCanvas.height / 2 + Math.sin(x * 0.05 + time * 10 + Math.PI / 4) * 40 * (secondaryEnergy / 100);
+                if (x === 0) waveCtx.moveTo(x, y);
+                else waveCtx.lineTo(x, y);
+            }
+            waveCtx.stroke();
+
+            waveCtx.fillStyle = '#64748b';
+            waveCtx.font = '10px Arial';
+            waveCtx.fillText('初级', 10, 15);
+            waveCtx.fillText('次级', 10, 30);
+        }
+
+        class Spark {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.targetX = x + (Math.random() - 0.5) * 150;
+                this.targetY = y + 200 + Math.random() * 100;
+                this.progress = 0;
+                this.alive = true;
+                this.branches = [];
+            }
+
+            update() {
+                this.progress += 0.03;
+                if (this.progress > 1) {
+                    this.alive = false;
+                    return;
+                }
+
+                if (this.progress > 0.3 && this.branches.length === 0 && Math.random() < 0.5) {
+                    this.branches.push({ x: this.x, y: this.y, progress: 0, angle: -0.3 });
+                }
+                this.branches.forEach(b => {
+                    b.progress += 0.05;
+                });
+            }
+
+            draw() {
+                const x = this.x + (this.targetX - this.x) * this.progress;
+                const y = this.y + (this.targetY - this.y) * this.progress;
+
+                const gradient = ctx.createLinearGradient(this.x, this.y, x, y);
+                gradient.addColorStop(0, '#a855f7');
+                gradient.addColorStop(0.5, '#fbbf24');
+                gradient.addColorStop(1, '#ef4444');
+
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = 3;
+                ctx.shadowColor = '#fbbf24';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+
+                const points = 10;
+                for (let i = 1; i <= points; i++) {
+                    const t = i / points;
+                    const px = this.x + (this.targetX - this.x) * t;
+                    const py = this.y + (this.targetY - this.y) * t + Math.sin(t * 10) * 5;
+                    ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                this.branches.forEach(b => {
+                    if (b.progress < 1) {
+                        const bx = x + Math.cos(b.angle) * b.progress * 50;
+                        const by = y + Math.sin(b.angle) * b.progress * 50;
+                        ctx.strokeStyle = 'rgba(255, 100, 200, 0.7)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(bx, by);
+                        ctx.stroke();
+                    }
+                });
+            }
+        }
+
+        class EnergyParticle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.speed = 3;
+            }
+
+            update() {
+                this.y -= this.speed;
+            }
+
+            draw() {
+                ctx.fillStyle = '#10b981';
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function animate() {
+            if (!running) return;
+
+            time += 0.016;
+
+            if (running) {
+                sparkGapVoltage += voltage * 0.1;
+                
+                if (fault === 'detune') {
+                    sparkGapVoltage *= 0.95;
+                }
+
+                if (sparkGapVoltage > 50) {
+                    primaryEnergy = sparkGapVoltage * 2;
+                    sparkGapVoltage = 0;
+                }
+
+                const coupling = fault === 'detune' ? 0.1 : 0.5;
+                secondaryEnergy = Math.min(secondaryEnergy + primaryEnergy * coupling * 0.1, 100);
+                primaryEnergy *= 0.9;
+                secondaryEnergy *= 0.95;
+            }
+
+            document.getElementById('secondaryVoltage').textContent = Math.round(secondaryEnergy * 10) + ' kV';
+            document.getElementById('resonanceFreq').textContent = (100 + secondaryEnergy * 2).toFixed(1) + ' kHz';
+            document.getElementById('energyTransfer').textContent = Math.round(secondaryEnergy) + '%';
+            document.getElementById('coilStatus').textContent = running ? '工作中' : '待机';
+
+            drawTeslaCoil();
+            drawWaveform();
+            requestAnimationFrame(animate);
+        }
+
+        document.getElementById('voltageSlider').addEventListener('input', (e) => {
+            voltage = parseInt(e.target.value);
+            document.getElementById('inputVoltage').textContent = voltage + ' V';
+        });
+
+        document.getElementById('capSlider').addEventListener('input', (e) => {
+            primaryCap = parseFloat(e.target.value);
+            document.getElementById('primaryCap').textContent = primaryCap + ' μF';
+        });
+
+        document.getElementById('turnsSlider').addEventListener('input', (e) => {
+            primaryTurns = parseInt(e.target.value);
+            document.getElementById('primaryTurns').textContent = primaryTurns + ' 匝';
+        });
+
+        drawTeslaCoil();
+        drawWaveform();
+    </script>
+</body>
+</html>

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电磁学名人堂 - 电磁学虚拟实验室 | 武汉大学物理科学与技术学院</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #f59e0b;
+            --secondary-color: #8b5cf6;
+            --accent-color: #06b6d4;
+            --gold-color: #fbbf24;
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.9);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: radial-gradient(circle at 20% 20%, rgba(251, 191, 36, 0.08) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 30px;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10000;
+            backdrop-filter: blur(15px);
+        }
+
+        .header-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gold-color), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .back-btn {
+            background: rgba(251, 191, 36, 0.1);
+            border: 2px solid rgba(251, 191, 36, 0.4);
+            color: var(--gold-color);
+            padding: 12px 28px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            z-index: 10001;
+            position: relative;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+        }
+
+        .back-btn:hover {
+            background: rgba(251, 191, 36, 0.2);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.5);
+        }
+
+        .main-content {
+            padding: 100px 20px 50px;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gold-color), #f59e0b, #d97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(251, 191, 36, 0.8)); }
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 8px 20px;
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--gold-color);
+        }
+
+        .timeline-container {
+            position: relative;
+            padding-left: 40px;
+            margin-bottom: 60px;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--gold-color), var(--secondary-color));
+            border-radius: 2px;
+        }
+
+        .scientist-card {
+            position: relative;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .scientist-card:hover {
+            border-color: var(--gold-color);
+            transform: translateX(10px);
+            box-shadow: 0 10px 40px rgba(251, 191, 36, 0.2);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -35px;
+            top: 30px;
+            width: 20px;
+            height: 20px;
+            background: var(--gold-color);
+            border-radius: 50%;
+            border: 3px solid rgba(15, 23, 42, 0.9);
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.6);
+        }
+
+        .scientist-header {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .scientist-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold-color), var(--primary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            box-shadow: 0 0 25px rgba(251, 191, 36, 0.4);
+            flex-shrink: 0;
+        }
+
+        .scientist-info {
+            flex: 1;
+        }
+
+        .scientist-name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .scientist-lifespan {
+            font-size: 0.95rem;
+            color: var(--gold-color);
+            margin-bottom: 8px;
+        }
+
+        .scientist-title {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .scientist-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .story-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 0.95rem;
+            color: var(--gold-color);
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .story-text {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+
+        .achievements-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .achievement-item {
+            padding: 12px 16px;
+            background: rgba(251, 191, 36, 0.08);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            border-left: 3px solid var(--gold-color);
+        }
+
+        .achievement-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .fun-fact {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(6, 182, 212, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 15px;
+        }
+
+        .fun-fact-title {
+            font-size: 0.9rem;
+            color: #a855f7;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .fun-fact-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            border-top: 1px solid rgba(251, 191, 36, 0.1);
+            margin-top: 50px;
+        }
+
+        .footer-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 900px) {
+            .scientist-content {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .scientist-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .timeline-container {
+                padding-left: 25px;
+            }
+
+            .timeline-dot {
+                left: -22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-particles"></div>
+    
+    <div class="header">
+        <a href="index.html" class="back-btn">← 返回实验室</a>
+        <h1 class="header-title">🏆 电磁学名人堂</h1>
+        <div style="width: 150px;"></div>
+    </div>
+
+    <div class="main-content">
+        <div class="hero-section">
+            <h1 class="hero-title">⚡ 电磁学巨匠</h1>
+            <p class="hero-subtitle">致敬那些改变人类文明进程的科学先驱</p>
+            <span class="hero-badge">12位伟大科学家 | 跨越400年科学历程</span>
+        </div>
+
+        <div class="timeline-container">
+            <div class="timeline-line"></div>
+
+            <div class="scientist-card">
+                <div class="timeline-dot"></div>
+                <div class="scientist-header">
+                    <div class="scientist-avatar">W.G</div>
+                    <div class="scientist-info">
+                        <h2 class="scientist-name">威廉·吉尔伯特</h2>
+                        <div class="scientist-lifespan">1544 - 1603</div>
+                        <div class="scientist-title">英国物理学家 | 磁性研究第一人</div>
+                    </div>
+                </div>
+                <div class="scientist-content">
+                    <div class="story-section">
+                        <h3 class="section-title">📖 生平故事</h3>
+                        <p class="story-text">吉尔伯特是伊丽莎白女王的御用医生，也是英国皇家学会的早期成员。他对磁石的研究达到了痴迷的程度，甚至让女王亲自观看他的磁学实验。传说他曾用磁石制作了一个"小地球"，演示地球是一个巨大的磁体。</p>
+                    </div>
+                    <div class="story-section">
+                        <h3 class="section-title">🏅 主要成就</h3>
+                        <ul class="achievements-list">
+                            <li class="achievement-item">出版《论磁》一书，奠定磁学基础</li>
+                            <li class="achievement-item">发现地球本身是一个巨大磁体</li>
+                            <li class="achievement-item">区分电与磁的不同性质</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="fun-fact">
+                    <div class="fun-fact-title">🎭 趣闻轶事</div>
+                    <div class="fun-fact-text">据说吉尔伯特在宫廷表演时，能用磁石让铁针悬浮在空中，让女王和大臣们惊叹不已！</div>
+                </div>
+            </div>
+
+            <div class="scientist-card">
+                <div class="timeline-dot"></div>
+                <div class="scientist-header">
+                    <div class="scientist-avatar">B.F</div>
+                    <div class="scientist-info">
+                        <h2 class="scientist-name">本杰明·富兰克林</h2>
+                        <div class="scientist-lifespan">1706 - 1790</div>
+                        <div class="scientist-title">美国科学家 | 放风筝引雷电的"疯狂"学者</div>
+                    </div>
+                </div>
+                <div class="scientist-content">
+                    <div class="story-section">
+                        <h3 class="section-title">📖 生平故事</h3>
+                        <p class="story-text">富兰克林是个传奇人物——他既是科学家，又是政治家、作家、发明家。最著名的事迹是在雷雨天放风筝，证明闪电是一种电现象。这个实验极其危险，他的儿子威廉在一旁拿着莱顿瓶收集电荷。</p>
+                    </div>
+                    <div class="story-section">
+                        <h3 class="section-title">🏅 主要成就</h3>
+                        <ul class="achievements-list">
+                            <li class="achievement-item">证明闪电是电，发明避雷针</li>
+                            <li class="achievement-item">提出正电负电概念</li>
+                            <li class="achievement-item">发现电荷守恒定律</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="fun-fact">
+                    <div class="fun-fact-title">🎭 趣闻轶事</div>
+                    <div class="fun-fact-text">富兰克林的墓碑上写着："印刷工本杰明·富兰克林"——他始终以出身工匠为荣！</div>
+                </div>
+            </div>
+
+            <div class="scientist-card">
+                <div class="timeline-dot"></div>
+                <div class="scientist-header">
+                    <div class="scientist-avatar">C.A</div>
+                    <div class="scientist-info">
+                        <h2 class="scientist-name">夏尔·库仑</h2>
+                        <div class="scientist-lifespan">1736 - 1806</div>
+                        <div class="scientist-title">法国物理学家 | 扭秤实验高手</div>
+                    </div>
+                </div>
+                <div class="scientist-content">
+                    <div class="story-section">
+                        <h3 class="section-title">📖 生平故事</h3>
+                        <p class="story-text">库仑出身贵族家庭，但他选择了科学研究而非继承爵位。他发明的扭秤堪称精密仪器的杰作，能测量极其微弱的静电力。为了研究，他终身未婚，把一生都献给了科学。</p>
+                    </div>
+                    <div class="story-section">
+                        <h3 class="section-title">🏅 主要成就</h3>
+                        <ul class="achievements-list">
+                            <li class="achievement-item">发现库仑定律（平方反比定律）</li>
+                            <li class="achievement-item">发明扭秤实验装置</li>
+                            <li class="achievement-item">研究摩擦和黏弹性</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="fun-fact">
+                    <div class="fun-fact-title">🎭 趣闻轶事</div>
+                    <div class="fun-fact-text">库仑定律的发现让他一夜成名，据说拿破仑曾亲自接见这位"测量闪电力量的人"！</div>
+                </div>
+            </div>
+
+            <div class="scientist-card">
+                <div class="timeline-dot"></div>
+                <div class="scientist-header">
+                    <div class="scientist-avatar">H.O</div>
+                    <div class="scientist-info">
+                        <h2 class="scientist-name">汉斯·奥斯特</h2>
+                        <div class="scientist-lifespan">1777 - 1851</div>
+                        <div class="scientist-title">丹麦物理学家 | 课堂上的意外发现</div>
+                    </div>
+                </div>
+                <div class="scientist-content">
+                    <div class="story-section">
+                        <h3 class="section-title">📖 生平故事</h3>
+                        <p class="story-text">1820年，奥斯特在哥本哈根大学讲课时，偶然发现通电导线附近的小磁针发生了偏转。这个意外发现震惊了科学界——电和磁竟然可以相互作用！从此开启了电磁学的新纪元。</p>
+                    </div>
+                    <div class="story-section">
+                        <h3 class="section-title">🏅 主要成就</h3>
+                        <ul class="achievements-list">
+                            <li class="achievement-item">发现电流的磁效应（电生磁）</li>
+                            <li class="achievement-item">奠定电磁学统一理论基础</li>
+                            <li class="achievement-item">创立丹麦技术大学</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="fun-fact">
+                    <div class="fun-fact-title">🎭 趣闻轶事</div>
+                    <div class="fun-fact-text">奥斯特的发现纯属偶然！他原本只是想向学生展示电流加热效应，结果磁针意外转动，让他发现了电磁奥秘！</div>
+                </div>
+            </div>
+
+            <div class="scientist-card">
+                <div class="timeline-dot"></div>
+                <div class="scientist-header">
+                    <div class="scientist-avatar">A.M</div>
+                    <div class="scientist-info">
+                        <h2 class="scientist-name">安德烈·安培</h2>
+                        <div class="scientist-lifespan">1775 - 1836</div>
+                        <div class="scientist-title">法国物理学家 | 电磁学之父</div>
+                    </div>
+                </div>
+                <div class="scientist-content">
+                    <div class="story-section">
+                        <h3 class="section-title">📖 生平故事</h3>
+                        <p class="story-text">安培是个数学神童，12岁就能读懂微积分。奥斯特发现电流磁效应后，安培仅用几周时间就完成了一系列开创性研究，提出了安培定律。他的工作如此出色，麦克斯韦称他为"电学中的牛顿"。</p>
+                    </div>
+                    <div class="story-section">
+                        <h3 class="section-title">🏅 主要成就</h3>
+                        <ul class="achievements-list">
+                            <li class="achievement-item">发现安培定律（电流间相互作用）</li>
+                            <li class="achievement-item">提出分子电流假说</li>
+                            <li class="achievement-item">创立电动力学</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="fun-fact">
+                    <div class="fun-fact-title">🎭 趣闻轶事</div>
+                    <div class="fun-fact-text">安培心不在焉是出了名的！有一次他在巴黎街头思考问题，竟然把马车车厢当成黑板演算公式！</div>
+                </div>
+            </div>
+
+            <div class="scientist-card">
+                <div class="timeline-dot"></div>
+                <div class="scientist-header">
+                    <div class="scientist-avatar">M.F</div>
+                    <div class="scientist-info">
+                        <h2 class="scientist-name">迈克尔·法拉第</h2>
+                        <div class="scientist-lifespan">1791 - 1867</div>
+                        <div class="scientist-title">英国物理学家 | 从学徒工到科学巨匠</div>
+                    </div>
+                </div>
+                <div class="scientist-content">
+                    <div class="story-section">
+                        <h3 class="section-title">📖 生平故事</h3>
+                        <p class="story-text">法拉第出身贫寒，14岁当装订学徒时迷上了科学。他听了戴维的演讲后，把笔记整理成一本书寄给戴维，由此获得了进入皇家学会的机会。后来他发现电磁感应，实现了"磁生电"的梦想。</p>
+                    </div>
+                    <div class="story-section">
+                        <h3 class="section-title">🏅 主要成就</h3>
+                        <ul class="achievements-list">
+                            <li class="achievement-item">发现电磁感应定律</li>
+                            <li class="achievement-item">发明第一台发电机和电动机</li>
+                            <li class="achievement-item">提出场的概念</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="fun-fact">
+                    <div class="fun-fact-title">🎭 趣闻轶事</div>
+                    <div class="fun-fact-text">法拉第拒绝了英国皇家学会会长职位和爵士头衔，他说："我出身平民，还是保持平民身份更好！"</div>
+                </div>
+            </div>
+
+            <div class="scientist-card">
+                <div class="timeline-dot"></div>
+                <div class="scientist-header">
+                    <div class="scientist-avatar">J.M</div>
+                    <div class="scientist-info">
+                        <h2 class="scientist-name">詹姆斯·麦克斯韦</h2>
+                        <div class="scientist-lifespan">1831 - 1879</div>
+                        <div class="scientist-title">英国物理学家 | 方程组天才</div>
+                    </div>
+                </div>
+                <div class="scientist-content">
+                    <div class="story-section">
+                        <h3 class="section-title">📖 生平故事</h3>
+                        <p class="story-text">麦克斯韦从小就展现出数学天赋，15岁就发表了数学论文。他把法拉第的场概念数学化，用四个方程统一了电、磁、光。他预言了电磁波的存在，计算出光速，为现代通信奠定基础。</p>
+                    </div>
+                    <div class="story-section">
+                        <h3 class="section-title">🏅 主要成就</h3>
+                        <ul class="achievements-list">
+                            <li class="achievement-item">建立麦克斯韦方程组</li>
+                            <li class="achievement-item">预言电磁波存在</li>
+                            <li class="achievement-item">统一电磁理论</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="fun-fact">
+                    <div class="fun-fact-title">🎭 趣闻轶事</div>
+                    <div class="fun-fact-text">麦克斯韦是个多才多艺的人，他还写过诗歌，甚至尝试过给土星环建模！</div>
+                </div>
+            </div>
+
+            <div class="scientist-card">
+                <div class="timeline-dot"></div>
+                <div class="scientist-header">
+                    <div class="scientist-avatar">H.R</div>
+                    <div class="scientist-info">
+                        <h2 class="scientist-name">海因里希·赫兹</h2>
+                        <div class="scientist-lifespan">1857 - 1894</div>
+                        <div class="scientist-title">德国物理学家 | 用火花证明预言</div>
+                    </div>
+                </div>
+                <div class="scientist-content">
+                    <div class="story-section">
+                        <h3 class="section-title">📖 生平故事</h3>
+                        <p class="story-text">赫兹是亥姆霍兹的学生，他用简陋的电火花装置验证了麦克斯韦的电磁波预言。当他看到接收器上的小火花跳跃时，人类第一次"看到"了电磁波！这项发现直接导致了无线电的发明。</p>
+                    </div>
+                    <div class="story-section">
+                        <h3 class="section-title">🏅 主要成就</h3>
+                        <ul class="achievements-list">
+                            <li class="achievement-item">实验验证电磁波存在</li>
+                            <li class="achievement-item">发现光电效应现象</li>
+                            <li class="achievement-item">开创无线电通信时代</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="fun-fact">
+                    <div class="fun-fact-title">🎭 趣闻轶事</div>
+                    <div class="fun-fact-text">赫兹英年早逝，年仅37岁。他去世后，人们用他的名字命名频率单位——赫兹（Hz）！</div>
+                </div>
+            </div>
+
+            <div class="scientist-card">
+                <div class="timeline-dot"></div>
+                <div class="scientist-header">
+                    <div class="scientist-avatar">N.T</div>
+                    <div class="scientist-info">
+                        <h2 class="scientist-name">尼古拉·特斯拉</h2>
+                        <div class="scientist-lifespan">1856 - 1943</div>
+                        <div class="scientist-title">塞尔维亚裔美籍发明家 | 被遗忘的天才</div>
+                    </div>
+                </div>
+                <div class="scientist-content">
+                    <div class="story-section">
+                        <h3 class="section-title">📖 生平故事</h3>
+                        <p class="story-text">特斯拉是交流电系统的发明者，与爱迪生展开了著名的"电流战争"。他的专利被广泛应用，但他晚年却穷困潦倒。据说他曾制造出球形闪电，还能通过无线电传输能量。</p>
+                    </div>
+                    <div class="story-section">
+                        <h3 class="section-title">🏅 主要成就</h3>
+                        <ul class="achievements-list">
+                            <li class="achievement-item">发明交流电系统</li>
+                            <li class="achievement-item">特斯拉线圈（高频变压器）</li>
+                            <li class="achievement-item">无线通信先驱</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="fun-fact">
+                    <div class="fun-fact-title">🎭 趣闻轶事</div>
+                    <div class="fun-fact-text">特斯拉声称能与外星人通信，还预言了智能手机和Wi-Fi的出现！</div>
+                </div>
+            </div>
+
+            <div class="scientist-card">
+                <div class="timeline-dot"></div>
+                <div class="scientist-header">
+                    <div class="scientist-avatar">H.L</div>
+                    <div class="scientist-info">
+                        <h2 class="scientist-name">亨德里克·洛伦兹</h2>
+                        <div class="scientist-lifespan">1853 - 1928</div>
+                        <div class="scientist-title">荷兰物理学家 | 电子论先驱</div>
+                    </div>
+                </div>
+                <div class="scientist-content">
+                    <div class="story-section">
+                        <h3 class="section-title">📖 生平故事</h3>
+                        <p class="story-text">洛伦兹是经典电子论的创立者，他提出了洛伦兹变换，为爱因斯坦的狭义相对论铺平了道路。爱因斯坦曾说："洛伦兹是我最崇拜的科学家之一。"他还与塞曼共同获得诺贝尔奖。</p>
+                    </div>
+                    <div class="story-section">
+                        <h3 class="section-title">🏅 主要成就</h3>
+                        <ul class="achievements-list">
+                            <li class="achievement-item">创立经典电子论</li>
+                            <li class="achievement-item">提出洛伦兹变换</li>
+                            <li class="achievement-item">解释塞曼效应</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="fun-fact">
+                    <div class="fun-fact-title">🎭 趣闻轶事</div>
+                    <div class="fun-fact-text">洛伦兹的博士论文是关于光的折射和色散，这让他后来能够完美解释塞曼效应！</div>
+                </div>
+            </div>
+
+            <div class="scientist-card">
+                <div class="timeline-dot"></div>
+                <div class="scientist-header">
+                    <div class="scientist-avatar">A.E</div>
+                    <div class="scientist-info">
+                        <h2 class="scientist-name">阿尔伯特·爱因斯坦</h2>
+                        <div class="scientist-lifespan">1879 - 1955</div>
+                        <div class="scientist-title">德裔美籍物理学家 | 现代物理学之父</div>
+                    </div>
+                </div>
+                <div class="scientist-content">
+                    <div class="story-section">
+                        <h3 class="section-title">📖 生平故事</h3>
+                        <p class="story-text">1905年是爱因斯坦的"奇迹年"，他发表了狭义相对论、光电效应、布朗运动等五篇划时代论文。他用相对论完美解释了麦克斯韦方程组的协变性，后来又提出广义相对论，彻底改变了人类对时空的认知。</p>
+                    </div>
+                    <div class="story-section">
+                        <h3 class="section-title">🏅 主要成就</h3>
+                        <ul class="achievements-list">
+                            <li class="achievement-item">狭义相对论（E=mc²）</li>
+                            <li class="achievement-item">广义相对论</li>
+                            <li class="achievement-item">光电效应解释（获诺奖）</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="fun-fact">
+                    <div class="fun-fact-title">🎭 趣闻轶事</div>
+                    <div class="fun-fact-text">爱因斯坦小时候被老师认为"智力迟钝"，因为他说话很晚。后来他却成了人类历史上最伟大的科学家！</div>
+                </div>
+            </div>
+
+            <div class="scientist-card">
+                <div class="timeline-dot"></div>
+                <div class="scientist-header">
+                    <div class="scientist-avatar">P.D</div>
+                    <div class="scientist-info">
+                        <h2 class="scientist-name">保罗·狄拉克</h2>
+                        <div class="scientist-lifespan">1902 - 1984</div>
+                        <div class="scientist-title">英国物理学家 | 反物质预言者</div>
+                    </div>
+                </div>
+                <div class="scientist-content">
+                    <div class="story-section">
+                        <h3 class="section-title">📖 生平故事</h3>
+                        <p class="story-text">狄拉克是量子力学的奠基人之一，他把量子力学和狭义相对论结合，推导出狄拉克方程。这个方程预言了反物质的存在——正电子！他性格孤僻，沉默寡言，但数学天赋惊人。</p>
+                    </div>
+                    <div class="story-section">
+                        <h3 class="section-title">🏅 主要成就</h3>
+                        <ul class="achievements-list">
+                            <li class="achievement-item">建立狄拉克方程</li>
+                            <li class="achievement-item">预言反物质存在</li>
+                            <li class="achievement-item">量子场论先驱</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="fun-fact">
+                    <div class="fun-fact-title">🎭 趣闻轶事</div>
+                    <div class="fun-fact-text">狄拉克非常简洁，有一次有人问他："您觉得数学美吗？"他回答："数学太美了，以至于不可能是错的！"</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p class="footer-text">⚡ 致敬伟大的电磁学先驱们 | 电磁学虚拟实验室 · 武汉大学物理科学与技术学院</p>
+        </div>
+    </div>
+</body>
+</html>

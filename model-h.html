@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运动电偶极子的电磁场 - 电磁学虚拟实验室</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #020617;
+            --accent: #f59e0b;
+            --colorE: #38bdf8;
+            --colorB: #a855f7;
+            --colorP: #f43f5e;
+            --colorS: #22c55e;
+            --text: #f1f5f9;
+            --textMuted: #94a3b8;
+            --glow-cyan: 0 0 20px rgba(56, 189, 248, 0.5);
+            --glow-purple: 0 0 20px rgba(168, 85, 247, 0.5);
+            --glow-orange: 0 0 20px rgba(245, 158, 11, 0.5);
+        }
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #020617 0%, #0a1628 50%, #020817 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .bg-starfield {
+            position: fixed; top:0; left:0; width: 100%; height:100%; z-index:-1;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+                radial-gradient(ellipse at 80% 30%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
+                radial-gradient(ellipse at 50% 80%, rgba(245, 158, 11, 0.05) 0%, transparent 40%);
+        }
+        .grid-overlay {
+            position: fixed; top:0; left:0; width: 100%; height:100%; z-index:-1;
+            background-image: 
+                linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+        header {
+            padding: 20px 40px;
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+            display: flex; justify-content: space-between; align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.5), transparent);
+        }
+        .header-content { display: flex; align-items: center; gap: 24px; }
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.9rem; font-weight: 900;
+            background: linear-gradient(135deg, #f59e0b, #f43f5e, #a855f7);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            text-shadow: 0 0 30px rgba(245, 158, 11, 0.3);
+        }
+        .back-btn {
+            padding: 10px 24px; background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--accent); border-radius: 8px;
+            color: var(--accent); text-decoration: none; font-weight: 600; transition: all 0.3s;
+        }
+        .back-btn:hover { 
+            background: rgba(245, 158, 11, 0.3); 
+            box-shadow: var(--glow-orange); 
+            transform: translateY(-2px); 
+        }
+        main { padding: 30px 40px; max-width: 1900px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 35px; }
+        .page-title h1 { 
+            font-size: 2.5rem; font-weight: 800; 
+            background: linear-gradient(135deg, #f59e0b, #f43f5e, #a855f7); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; 
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+        @keyframes titleGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+        .page-title p { color: var(--textMuted); margin-top: 10px; font-size: 1.05rem; }
+        .main-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px; }
+        .card { 
+            background: rgba(2, 6, 23, 0.95); 
+            border: 1px solid rgba(245, 158, 11, 0.25); 
+            border-radius: 20px; 
+            padding: 28px; 
+            backdrop-filter: blur(16px);
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.5), transparent);
+        }
+        .card-header { display: flex; align-items: center; gap:12px; margin-bottom: 20px; }
+        .card-icon { 
+            width: 48px; height:48px; 
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(168, 85, 247, 0.2)); 
+            border-radius: 14px; 
+            display:flex; align-items:center; justify-content:center; 
+            font-size:1.6rem;
+            box-shadow: inset 0 0 20px rgba(245, 158, 11, 0.1);
+        }
+        .card-title { font-size:1.3rem; font-weight:700; color: var(--accent); }
+        .canvas-container {
+            position: relative;
+            margin: 15px 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            background: linear-gradient(180deg, #020617 0%, #0a1628 100%);
+        }
+        canvas { 
+            display: block; 
+            border-radius: 14px; 
+            width: 100%;
+        }
+        #fieldCanvas { height: 520px; }
+        #retardationCanvas { height: 260px; margin-top: 15px; }
+        #radiationCanvas { height: 280px; margin-top: 15px; }
+        #dopplerCanvas { height: 240px; margin-top: 15px; }
+        .legend { display:flex; justify-content:center; gap:35px; margin-top:18px; flex-wrap: wrap; }
+        .legend-item { display:flex; align-items:center; gap:10px; font-size:0.92rem; color: var(--textMuted); }
+        .legend-dot { width:28px; height:6px; border-radius:3px; }
+        .legend-e { background: var(--colorE); box-shadow: var(--glow-cyan); }
+        .legend-b { background: var(--colorB); box-shadow: var(--glow-purple); }
+        .legend-p { background: var(--colorP); box-shadow: 0 0 10px var(--colorP); }
+        .legend-s { background: var(--colorS); box-shadow: 0 0 10px var(--colorS); }
+        .controls-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+        .control-item { 
+            padding: 16px; 
+            background: rgba(15, 23, 42, 0.9); 
+            border-radius: 12px; 
+            border: 1px solid rgba(245,158,11,0.2);
+            transition: all 0.3s;
+        }
+        .control-item:hover {
+            border-color: rgba(245,158,11,0.4);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.1);
+        }
+        .control-label { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.9rem; }
+        .control-value { font-family: 'Orbitron', monospace; font-weight: 700; }
+        .val-e { color: var(--colorE); }
+        .val-b { color: var(--colorB); }
+        .val-p { color: var(--colorP); }
+        .val-s { color: var(--colorS); }
+        .val-a { color: var(--accent); }
+        input[type="range"] { 
+            width: 100%; 
+            -webkit-appearance: none; 
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(168, 85, 247, 0.2)); 
+            height:8px; 
+            border-radius:4px; 
+            cursor:pointer; 
+        }
+        input[type="range"]::-webkit-slider-thumb { 
+            -webkit-appearance: none; 
+            width: 24px; height:24px; 
+            border-radius:50%; 
+            background: linear-gradient(135deg, #f59e0b, #ea580c); 
+            box-shadow: 0 0 15px rgba(245,158,11,0.7); 
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .btn-group { display: flex; gap: 12px; margin-top:22px; flex-wrap: wrap; }
+        .btn { 
+            padding: 12px 22px; 
+            border: none; 
+            border-radius: 10px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: all 0.3s; 
+            font-size: 0.95rem;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        .btn-primary { 
+            background: linear-gradient(135deg, #f59e0b, #ea580c); 
+            color: #0f172a; 
+        }
+        .btn-primary:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 12px 35px rgba(245, 158, 11, 0.5); 
+        }
+        .btn-secondary { 
+            background: rgba(56, 189, 248, 0.15); 
+            color: var(--colorE); 
+            border: 1px solid var(--colorE); 
+        }
+        .btn-secondary:hover { 
+            background: rgba(56, 189, 248, 0.3);
+            box-shadow: var(--glow-cyan);
+        }
+        .btn-toggle { 
+            background: rgba(168, 85, 247, 0.15); 
+            color: var(--colorB); 
+            border: 1px solid var(--colorB); 
+        }
+        .btn-toggle:hover { 
+            background: rgba(168, 85, 247, 0.3);
+            box-shadow: var(--glow-purple);
+        }
+        .btn-toggle.active { 
+            background: linear-gradient(135deg, #a855f7, #7c3aed); 
+            color: white; 
+            border: none; 
+            box-shadow: 0 8px 30px rgba(168, 85, 247, 0.6); 
+        }
+        .btn-mode {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--colorS);
+            border: 1px solid var(--colorS);
+        }
+        .btn-mode:hover {
+            background: rgba(34, 197, 94, 0.3);
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
+        }
+        .btn-mode.active {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            border: none;
+            box-shadow: 0 8px 30px rgba(34, 197, 94, 0.5);
+        }
+        .info-panel { 
+            margin-top:20px; 
+            padding: 20px; 
+            border-radius: 14px; 
+            background: rgba(15,23,42,0.95); 
+            border: 1px solid rgba(245,158,11,0.25);
+        }
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 16px; 
+            margin-bottom: 20px; 
+        }
+        .stat-item { 
+            padding: 14px; 
+            background: rgba(2, 6, 23, 0.8); 
+            border-radius: 10px; 
+            border: 1px solid rgba(245,158,11,0.15);
+        }
+        .stat-item h4 { font-size: 0.75rem; color: var(--textMuted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-item p { font-family: 'Orbitron', monospace; font-size: 1.05rem; font-weight: 700; }
+        .formula-section { border-top:1px solid rgba(245,158,11,0.2); padding-top:20px; }
+        .formula-title { font-weight:700; color: var(--accent); margin-bottom: 14px; font-size:1.05rem; display: flex; align-items: center; gap: 8px; }
+        .formula-box { 
+            background: rgba(2, 6, 23, 0.9); 
+            border-radius:12px; 
+            padding:18px; 
+            border: 1px solid rgba(245,158,11,0.2);
+            font-size: 0.88rem;
+        }
+        .formula { 
+            font-family: 'Orbitron', monospace; 
+            font-size: 0.82rem; 
+            color: var(--textMuted); 
+            margin-bottom: 10px; 
+            line-height: 2; 
+            padding: 8px;
+            background: rgba(15,23,42,0.6);
+            border-radius: 6px;
+        }
+        .formula strong { color: var(--accent); }
+        .formula .e { color: var(--colorE); }
+        .formula .b { color: var(--colorB); }
+        .formula .p { color: var(--colorP); }
+        .formula .s { color: var(--colorS); }
+        .mode-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid var(--colorS);
+            border-radius: 8px;
+            color: var(--colorS);
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .mode-indicator::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--colorS);
+            border-radius: 50%;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+        .tab-container {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(245,158,11,0.2);
+            padding-bottom: 12px;
+        }
+        .tab-btn {
+            padding: 10px 18px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(245,158,11,0.2);
+            border-radius: 8px;
+            color: var(--textMuted);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+            font-weight: 500;
+        }
+        .tab-btn:hover {
+            border-color: rgba(245,158,11,0.4);
+            color: var(--text);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(168, 85, 247, 0.3));
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .theory-panel {
+            background: rgba(2, 6, 23, 0.95);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .theory-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--colorB);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .theory-content {
+            font-size: 0.88rem;
+            color: var(--textMuted);
+            line-height: 1.8;
+        }
+        .theory-content p { margin-bottom: 10px; }
+        .theory-content strong { color: var(--text); }
+        @media (max-width:1400px) { .main-grid { grid-template-columns:1fr; } }
+        @media (max-width:768px) { 
+            header { padding:15px 20px; } 
+            main { padding:20px; } 
+            .controls-panel { grid-template-columns:1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-starfield"></div>
+    <div class="grid-overlay"></div>
+    <header>
+        <div class="header-content">
+            <div class="logo">⚡ EM LAB</div>
+            <div>
+                <h2 style="font-size:1.15rem; font-weight:600;">运动电偶极子的电磁场</h2>
+                <p style="color: var(--textMuted); font-size:0.85rem; margin-top:4px;">Advanced Electrodynamics · Liénard-Wiechert Potentials</p>
+            </div>
+        </div>
+        <a href="index.html" class="back-btn">← 返回实验室</a>
+    </header>
+    <main>
+        <div class="page-title">
+            <h1>🌀 相对论电动力学：运动电偶极子的电磁辐射</h1>
+            <p>李纳-维谢尔势 · 延迟效应 · 相对论多普勒 · 四维电磁场张量</p>
+        </div>
+        <div class="main-grid">
+            <div class="card">
+                <div class="tab-container">
+                    <button class="tab-btn active" onclick="switchTab('field')">📊 电磁场分布</button>
+                    <button class="tab-btn" onclick="switchTab('radiation')">🌊 辐射图案</button>
+                    <button class="tab-btn" onclick="switchTab('doppler')">📡 多普勒效应</button>
+                    <button class="tab-btn" onclick="switchTab('retardation')">⏱ 延迟可视化</button>
+                </div>
+                <div id="fieldTab" class="tab-content">
+                    <div class="canvas-container">
+                        <canvas id="fieldCanvas"></canvas>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item"><div class="legend-dot legend-e"></div><span>电场 E</span></div>
+                        <div class="legend-item"><div class="legend-dot legend-b"></div><span>磁场 B</span></div>
+                        <div class="legend-item"><div class="legend-dot legend-p"></div><span>电偶极子 p</span></div>
+                        <div class="legend-item"><div class="legend-dot legend-s"></div><span>坡印廷矢量 S</span></div>
+                    </div>
+                </div>
+                <div id="radiationTab" class="tab-content" style="display:none;">
+                    <div class="canvas-container">
+                        <canvas id="radiationCanvas"></canvas>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item"><div class="legend-dot legend-p"></div><span>辐射强度 ∝ |p̈ × n|²</span></div>
+                        <div class="legend-item"><div class="legend-dot legend-s"></div><span>能量流向</span></div>
+                    </div>
+                </div>
+                <div id="dopplerTab" class="tab-content" style="display:none;">
+                    <div class="canvas-container">
+                        <canvas id="dopplerCanvas"></canvas>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item"><span style="color: var(--colorS);">■</span><span>蓝移区域</span></div>
+                        <div class="legend-item"><span style="color: var(--colorP);">■</span><span>红移区域</span></div>
+                        <div class="legend-item"><span style="color: var(--accent);">■</span><span>观测频率</span></div>
+                    </div>
+                </div>
+                <div id="retardationTab" class="tab-content" style="display:none;">
+                    <div class="canvas-container">
+                        <canvas id="retardationCanvas"></canvas>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item"><div class="legend-dot legend-b"></div><span>球面波前</span></div>
+                        <div class="legend-item"><div class="legend-dot legend-s"></div><span>观测方向</span></div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">⚙️</div>
+                        <div class="card-title">物理参数控制</div>
+                    </div>
+                    <div class="mode-indicator" id="modeIndicator">
+                        <span id="modeText">静止电偶极子</span>
+                    </div>
+                    <div class="controls-panel">
+                        <div class="control-item">
+                            <div class="control-label">
+                                <span style="color: var(--colorP);">偶极矩 p</span>
+                                <span class="control-value val-p" id="pVal">1.00 × 10⁻⁸ C·m</span>
+                            </div>
+                            <input type="range" id="dipoleMoment" min="0.1" max="5" step="0.1" value="1">
+                        </div>
+                        <div class="control-item">
+                            <div class="control-label">
+                                <span style="color: var(--accent);">速度 β = v/c</span>
+                                <span class="control-value val-a" id="betaVal">0.00 c</span>
+                            </div>
+                            <input type="range" id="velocity" min="0" max="0.99" step="0.01" value="0">
+                        </div>
+                        <div class="control-item">
+                            <div class="control-label">
+                                <span style="color: var(--colorE);">偶极取向 θ</span>
+                                <span class="control-value val-e" id="thetaVal">90°</span>
+                            </div>
+                            <input type="range" id="theta" min="0" max="180" step="5" value="90">
+                        </div>
+                        <div class="control-item">
+                            <div class="control-label">
+                                <span style="color: var(--colorB);">振荡频率 f</span>
+                                <span class="control-value val-b" id="freqVal">1.00 × 10⁸ Hz</span>
+                            </div>
+                            <input type="range" id="frequency" min="1" max="20" step="0.5" value="1">
+                        </div>
+                        <div class="control-item">
+                            <div class="control-label">
+                                <span>场线密度</span>
+                                <span class="control-value" id="lineVal">20</span>
+                            </div>
+                            <input type="range" id="fieldLines" min="8" max="40" step="2" value="20">
+                        </div>
+                        <div class="control-item">
+                            <div class="control-label">
+                                <span>观测角 φ</span>
+                                <span class="control-value" id="phiVal">45°</span>
+                            </div>
+                            <input type="range" id="phi" min="0" max="180" step="5" value="45">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="playBtn" onclick="togglePlay()">⏸ 暂停</button>
+                        <button class="btn btn-secondary" onclick="resetSimulation()">↺ 重置</button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-mode active" id="modeStaticBtn" onclick="setMode('static')">静止</button>
+                        <button class="btn btn-mode" id="modeOscillateBtn" onclick="setMode('oscillate')">振荡</button>
+                        <button class="btn btn-mode" id="modeAccelerateBtn" onclick="setMode('accelerate')">加速</button>
+                        <button class="btn btn-mode" id="modeCircularBtn" onclick="setMode('circular')">圆周</button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-toggle active" id="showEBtn" onclick="toggleShowE()">E 场</button>
+                        <button class="btn btn-toggle" id="showBBtn" onclick="toggleShowB()">B 场</button>
+                        <button class="btn btn-toggle" id="showSBtn" onclick="toggleShowS()">S 矢量</button>
+                        <button class="btn btn-toggle active" id="showRetardationBtn" onclick="toggleShowRetardation()">延迟</button>
+                    </div>
+                </div>
+                <div class="card" style="margin-top: 25px;">
+                    <div class="card-header">
+                        <div class="card-icon">📈</div>
+                        <div class="card-title">实时物理量</div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <h4>γ 洛伦兹因子</h4>
+                            <p style="color: var(--accent);" id="gammaVal">1.000</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>相对论速度</h4>
+                            <p style="color: var(--colorE);" id="vVal">0.00 × 10⁸ m/s</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>时间 t</h4>
+                            <p style="color: var(--text);" id="timeVal">0.000 ns</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>延迟时间 t'</h4>
+                            <p style="color: var(--colorB);" id="retTimeVal">0.000 ns</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>辐射功率 P</h4>
+                            <p style="color: var(--colorS);" id="radPower">0.00 × 10⁻¹⁵ W</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>多普勒频移</h4>
+                            <p style="color: var(--colorP);" id="dopplerVal">1.000</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>|E| 观测点</h4>
+                            <p style="color: var(--colorE);" id="EfieldVal">0.00 V/m</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>|B| 观测点</h4>
+                            <p style="color: var(--colorB);" id="BfieldVal">0.00 × 10⁻⁹ T</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>加速度 a/c</h4>
+                            <p style="color: var(--accent);" id="accelVal">0.000</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="theory-panel">
+                    <div class="theory-title">📚 理论背景</div>
+                    <div class="theory-content">
+                        <p><strong>李纳-维谢尔势：</strong>运动电荷的电磁势需要考虑延迟效应，φ = q/(4πε₀ R(1−β·n))，其中R是当前时刻观测者到电荷"过去位置"的距离。</p>
+                        <p><strong>辐射场：</strong>加速运动电偶极子辐射电磁波，电场E ∝ (p̈ × n) × n / R，磁场B = (n × E)/c。</p>
+                        <p><strong>相对论多普勒：</strong>f' = f · γ(1−βcosθ)，蓝移和红移取决于观测方向与速度的夹角。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card" style="margin-top: 30px;">
+            <div class="card-header">
+                <div class="card-icon">🔬</div>
+                <div class="card-title">核心公式</div>
+            </div>
+            <div class="formula-box" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="formula">
+                    <strong>李纳-维谢尔标量势:</strong><br>
+                    <span class="p">φ(r,t) = q / [4πε₀ Rₛ(1 − β·n)]</span>
+                </div>
+                <div class="formula">
+                    <strong>李纳-维谢尔矢势:</strong><br>
+                    <span class="b">A(r,t) = (qβc) / [4πε₀ c² Rₛ(1 − β·n)]</span>
+                </div>
+                <div class="formula">
+                    <strong>辐射场(加速度项):</strong><br>
+                    <span class="e">E_rad = (μ₀/4π) [aₜ×n] / Rₛ</span>
+                </div>
+                <div class="formula">
+                    <strong>坡印廷矢量:</strong><br>
+                    <span class="s">S = (E×B) / μ₀ ∝ |p̈×n|²/r²</span>
+                </div>
+                <div class="formula">
+                    <strong>总辐射功率(拉莫尔):</strong><br>
+                    <span class="p">P = μ₀ |p̈|² / (6πc)</span>
+                </div>
+                <div class="formula">
+                    <strong>相对论多普勒:</strong><br>
+                    <span class="b">ω' = γω(1 − βcosθ)</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const ε₀ = 8.854e-12;
+        const μ₀ = 4 * Math.PI * 1e-7;
+        const c = 2.998e8;
+        
+        const fieldCanvas = document.getElementById('fieldCanvas');
+        const fieldCtx = fieldCanvas.getContext('2d');
+        const retardationCanvas = document.getElementById('retardationCanvas');
+        const retardationCtx = retardationCanvas.getContext('2d');
+        const radiationCanvas = document.getElementById('radiationCanvas');
+        const radiationCtx = radiationCanvas.getContext('2d');
+        const dopplerCanvas = document.getElementById('dopplerCanvas');
+        const dopplerCtx = dopplerCanvas.getContext('2d');
+
+        let params = {
+            p: 1e-8,
+            beta: 0.0,
+            theta: Math.PI / 2,
+            phi: Math.PI / 4,
+            freq: 1e8,
+            numLines: 20,
+            showE: true,
+            showB: false,
+            showS: true,
+            showRetardation: true,
+            mode: 'static'
+        };
+
+        let time = 0;
+        let isPlaying = true;
+        let lastFrame = 0;
+        let currentTab = 'field';
+        let observerX, observerY;
+        let dipoleTrajectory = [];
+
+        function resizeCanvases() {
+            const canvases = [
+                [fieldCanvas, fieldCtx],
+                [retardationCanvas, retardationCtx],
+                [radiationCanvas, radiationCtx],
+                [dopplerCanvas, dopplerCtx]
+            ];
+            canvases.forEach(([can, ctx]) => {
+                const rect = can.getBoundingClientRect();
+                can.width = rect.width * window.devicePixelRatio;
+                can.height = rect.height * window.devicePixelRatio;
+                ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            });
+        }
+
+        function gamma() { 
+            return 1 / Math.sqrt(1 - params.beta * params.beta); 
+        }
+
+        function calculateLienardWiechertScalarPotential(R, beta, n_dot_beta) {
+            return 1 / (4 * Math.PI * ε₀) * 1 / (R * (1 - n_dot_beta));
+        }
+
+        function calculateLienardWiechertVectorPotential(R, beta_vec, n_dot_beta) {
+            return beta_vec * c / (4 * Math.PI * ε₀ * c * c) * 1 / (R * (1 - n_dot_beta));
+        }
+
+        function calculateRadiationField(p_ddot, n_vec, R) {
+            const n_cross_p = cross(n_vec, p_ddot);
+            const n_cross_n_cross_p = cross(n_vec, n_cross_p);
+            const E_rad = n_cross_n_cross_p / (4 * Math.PI * ε₀ * c * c) / R;
+            const B_rad = n_cross_p / (4 * Math.PI * ε₀ * c * c * c) / R;
+            return { E: E_rad, B: B_rad };
+        }
+
+        function cross(a, b) {
+            return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+        }
+
+        function dot(a, b) {
+            return a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+        }
+
+        function magnitude(a) {
+            return Math.sqrt(a[0]*a[0] + a[1]*a[1] + a[2]*a[2]);
+        }
+
+        function normalize(a) {
+            const mag = magnitude(a);
+            return mag > 0 ? [a[0]/mag, a[1]/mag, a[2]/mag] : [0, 0, 0];
+        }
+
+        function getDipolePosition(t) {
+            const v = params.beta * c;
+            const w = 2 * Math.PI * params.freq;
+            
+            switch(params.mode) {
+                case 'static':
+                    return { pos: [0, 0, 0], vel: [0, 0, 0], acc: [0, 0, 0] };
+                    
+                case 'oscillate':
+                    const x = v * t * 0.5;
+                    const px = params.p * Math.cos(params.theta) * Math.cos(w * t);
+                    const py = params.p * Math.sin(params.theta) * Math.cos(w * t);
+                    const pdx = -params.p * Math.cos(params.theta) * w * Math.sin(w * t);
+                    const pdy = -params.p * Math.sin(params.theta) * w * Math.sin(w * t);
+                    const pddx = -params.p * Math.cos(params.theta) * w * w * Math.cos(w * t);
+                    const pddy = -params.p * Math.sin(params.theta) * w * w * Math.cos(w * t);
+                    return {
+                        pos: [x, 0, 0],
+                        dipole: [px, py, 0],
+                        p_dot: [pdx, pdy, 0],
+                        p_ddot: [pddx, pddy, 0],
+                        vel: [v, 0, 0],
+                        acc: [0, 0, 0]
+                    };
+                    
+                case 'accelerate':
+                    const a0 = 0.3 * c * (1 - Math.exp(-t * 0.5));
+                    const newBeta = a0 / c;
+                    const newGamma = 1 / Math.sqrt(1 - newBeta * newBeta);
+                    return {
+                        pos: [newBeta * c * t * 0.3, 0, 0],
+                        vel: [newBeta * c, 0, 0],
+                        acc: [a0 * (1 - newBeta * newBeta) * (1 - newBeta * newBeta), 0, 0],
+                        dipole: [params.p * Math.cos(params.theta), params.p * Math.sin(params.theta), 0],
+                        p_ddot: [0, 0, 0]
+                    };
+                    
+                case 'circular':
+                    const R_orbit = 0.3 * c / (params.freq);
+                    const omega_ang = params.freq * 2 * Math.PI;
+                    const cx = Math.cos(omega_ang * t) * R_orbit;
+                    const cy = Math.sin(omega_ang * t) * R_orbit;
+                    const vcx = -Math.sin(omega_ang * t) * omega_ang * R_orbit;
+                    const vcy = Math.cos(omega_ang * t) * omega_ang * R_orbit;
+                    const acx = -Math.cos(omega_ang * t) * omega_ang * omega_ang * R_orbit;
+                    const acy = -Math.sin(omega_ang * t) * omega_ang * omega_ang * R_orbit;
+                    const beta_circ = Math.sqrt(vcx*vcx + vcy*vcy) / c;
+                    return {
+                        pos: [cx, cy, 0],
+                        vel: [vcx, vcy, 0],
+                        acc: [acx, acy, 0],
+                        dipole: [params.p * Math.cos(params.theta), params.p * Math.sin(params.theta), 0],
+                        p_ddot: [0, 0, 0],
+                        beta: beta_circ
+                    };
+            }
+        }
+
+        function calculateTotalField(obsPos, t) {
+            const dipole = getDipolePosition(t);
+            const dx = obsPos[0] - dipole.pos[0];
+            const dy = obsPos[1] - dipole.pos[1];
+            const dz = obsPos[2] - dipole.pos[2];
+            const R = Math.sqrt(dx*dx + dy*dy + dz*dz);
+            const n_vec = normalize([dx, dy, dz]);
+            
+            let totalE = [0, 0, 0];
+            let totalB = [0, 0, 0];
+            
+            if (R > 0.01) {
+                const p_ddot = dipole.p_ddot || [0, 0, 0];
+                const radField = calculateRadiationField(p_ddot, n_vec, R);
+                
+                totalE = radField.E;
+                totalB = radField.B;
+                
+                if (dipole.dipole) {
+                    const nearField = [
+                        3 * dot(dipole.dipole, n_vec) * n_vec[0] - dipole.dipole[0],
+                        3 * dot(dipole.dipole, n_vec) * n_vec[1] - dipole.dipole[1],
+                        3 * dot(dipole.dipole, n_vec) * n_vec[2] - dipole.dipole[2]
+                    ];
+                    const nearFactor = 1 / (4 * Math.PI * ε₀ * R * R * R);
+                    totalE[0] += nearFactor * nearField[0];
+                    totalE[1] += nearFactor * nearField[1];
+                    totalE[2] += nearFactor * nearField[2];
+                }
+                
+                const gm = 1;
+                const beta_vec = dipole.vel.map(v => v / c);
+                const n_dot_beta = dot(n_vec, beta_vec);
+                const denom = 1 - n_dot_beta;
+                const factor = gm * gm / (R * R * R * denom * denom * denom);
+                
+                if (dipole.dipole) {
+                    totalE[0] *= factor * 0.001;
+                    totalE[1] *= factor * 0.001;
+                    totalE[2] *= factor * 0.001;
+                }
+            }
+            
+            return { E: totalE, B: totalB, R: R };
+        }
+
+        function calculateRadiationPower() {
+            const gm = gamma();
+            let p_ddot_mag = 0;
+            
+            switch(params.mode) {
+                case 'oscillate':
+                    const w = 2 * Math.PI * params.freq;
+                    p_ddot_mag = params.p * w * w;
+                    break;
+                case 'accelerate':
+                    const a = 0.3 * c;
+                    p_ddot_mag = params.p * a / (c * c);
+                    break;
+                case 'circular':
+                    const w_c = 2 * Math.PI * params.freq;
+                    const R_o = 0.3 * c / params.freq;
+                    p_ddot_mag = params.p * w_c * w_c * R_o;
+                    break;
+            }
+            
+            return μ₀ * p_ddot_mag * p_ddot_mag / (6 * Math.PI * c);
+        }
+
+        function calculateDopplerShift(obsAngle) {
+            const gm = gamma();
+            const cosTheta = Math.cos(obsAngle);
+            return gm * (1 - params.beta * cosTheta);
+        }
+
+        function drawArrow(ctx, x1, y1, x2, y2, color, headLen=10, alpha=1, lineWidth=2) {
+            const dx = x2 - x1, dy = y2 - y1;
+            const len = Math.sqrt(dx*dx + dy*dy);
+            if (len < 5) return;
+            const nx = dx/len, ny = dy/len;
+            
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = lineWidth;
+            
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen*nx - headLen*ny*0.4, y2 - headLen*ny + headLen*nx*0.4);
+            ctx.lineTo(x2 - headLen*nx + headLen*ny*0.4, y2 - headLen*ny - headLen*nx*0.4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+
+        function drawFieldLines() {
+            const w = fieldCanvas.width / window.devicePixelRatio;
+            const h = fieldCanvas.height / window.devicePixelRatio;
+            
+            fieldCtx.fillStyle = '#020617';
+            fieldCtx.fillRect(0, 0, w, h);
+            
+            const cx = w / 2;
+            const cy = h / 2;
+            const dipole = getDipolePosition(time);
+            
+            const gridStep = 50;
+            fieldCtx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+            fieldCtx.lineWidth = 1;
+            for (let x = 0; x <= w; x += gridStep) {
+                fieldCtx.beginPath();
+                fieldCtx.moveTo(x, 0);
+                fieldCtx.lineTo(x, h);
+                fieldCtx.stroke();
+            }
+            for (let y = 0; y <= h; y += gridStep) {
+                fieldCtx.beginPath();
+                fieldCtx.moveTo(0, y);
+                fieldCtx.lineTo(w, y);
+                fieldCtx.stroke();
+            }
+            
+            const px = cx + dipole.pos[0] * 0.002;
+            const py = cy + dipole.pos[1] * 0.002;
+            
+            dipoleTrajectory.push({ x: px, y: py });
+            if (dipoleTrajectory.length > 200) dipoleTrajectory.shift();
+            
+            fieldCtx.strokeStyle = 'rgba(245, 158, 11, 0.15)';
+            fieldCtx.lineWidth = 1;
+            fieldCtx.beginPath();
+            dipoleTrajectory.forEach((p, i) => {
+                if (i === 0) fieldCtx.moveTo(p.x, p.y);
+                else fieldCtx.lineTo(p.x, p.y);
+            });
+            fieldCtx.stroke();
+            
+            if (params.showE) {
+                for (let i = 0; i < params.numLines; i++) {
+                    const startAngle = (i / params.numLines) * Math.PI * 2;
+                    let x = px + Math.cos(startAngle) * 25;
+                    let y = py + Math.sin(startAngle) * 25;
+                    let steps = 0;
+                    
+                    fieldCtx.beginPath();
+                    fieldCtx.moveTo(x, y);
+                    
+                    while (steps < 2000) {
+                        const field = calculateTotalField([(x - cx) * 0.5, (y - cy) * 0.5, 0], time);
+                        const E = field.E;
+                        const eMag = magnitude(E);
+                        
+                        if (eMag < 1e-10) break;
+                        
+                        const step = Math.min(2, 15 / Math.sqrt(eMag));
+                        x += (E[0] / eMag) * step * 1.5;
+                        y += (E[1] / eMag) * step * 1.5;
+                        
+                        if (x < -20 || x > w + 20 || y < -20 || y > h + 20) break;
+                        
+                        const distToDipole = Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
+                        if (distToDipole < 20 && steps > 5) break;
+                        
+                        fieldCtx.lineTo(x, y);
+                        steps++;
+                    }
+                    
+                    const intensity = 0.3 + 0.7 * Math.min(steps / 100, 1);
+                    fieldCtx.strokeStyle = `rgba(56, 189, 248, ${intensity * 0.8})`;
+                    fieldCtx.shadowBlur = 8;
+                    fieldCtx.shadowColor = '#38bdf8';
+                    fieldCtx.lineWidth = 2;
+                    fieldCtx.stroke();
+                }
+            }
+            
+            if (params.showB) {
+                for (let i = 0; i < params.numLines / 2; i++) {
+                    const startAngle = (i / (params.numLines / 2)) * Math.PI * 2 + time * 0.2;
+                    let x = px + Math.cos(startAngle) * 30;
+                    let y = py + Math.sin(startAngle) * 30;
+                    let steps = 0;
+                    
+                    fieldCtx.beginPath();
+                    fieldCtx.moveTo(x, y);
+                    
+                    while (steps < 1500) {
+                        const field = calculateTotalField([(x - cx) * 0.5, (y - cy) * 0.5, 0], time);
+                        const B = field.B;
+                        const bMag = magnitude(B);
+                        
+                        if (bMag < 1e-15) break;
+                        
+                        const step = Math.min(2, 12 / Math.sqrt(bMag));
+                        x += (B[1] / bMag) * step * 1.5;
+                        y -= (B[0] / bMag) * step * 1.5;
+                        
+                        if (x < -20 || x > w + 20 || y < -20 || y > h + 20) break;
+                        
+                        fieldCtx.lineTo(x, y);
+                        steps++;
+                    }
+                    
+                    fieldCtx.strokeStyle = 'rgba(168, 85, 247, 0.6)';
+                    fieldCtx.shadowBlur = 8;
+                    fieldCtx.shadowColor = '#a855f7';
+                    fieldCtx.lineWidth = 1.8;
+                    fieldCtx.stroke();
+                }
+            }
+            
+            if (params.showS) {
+                const numArrows = 12;
+                for (let i = 0; i < numArrows; i++) {
+                    const angle = (i / numArrows) * Math.PI * 2 + time * 0.5;
+                    const r = 60 + 40 * Math.sin(time * 2 + i);
+                    const ax = px + Math.cos(angle) * r;
+                    const ay = py + Math.sin(angle) * r;
+                    
+                    const field = calculateTotalField([(ax - cx) * 0.5, (ay - cy) * 0.5, 0], time);
+                    const E = field.E;
+                    const B = field.B;
+                    const S = cross(E, B).map(v => v / μ₀);
+                    const sMag = magnitude(S);
+                    
+                    if (sMag > 1e-5) {
+                        const sDir = normalize(S);
+                        const arrowLen = 15 + Math.min(sMag * 1e10, 25);
+                        const ex = ax + sDir[0] * arrowLen;
+                        const ey = ay + sDir[1] * arrowLen;
+                        
+                        drawArrow(fieldCtx, ax, ay, ex, ey, '#22c55e', 6, 0.7, 1.5);
+                    }
+                }
+            }
+            
+            fieldCtx.shadowBlur = 0;
+            
+            const chargeSize = 14;
+            fieldCtx.beginPath();
+            fieldCtx.arc(px + 8, py, chargeSize, 0, Math.PI * 2);
+            fieldCtx.fillStyle = '#f43f5e';
+            fieldCtx.shadowBlur = 20;
+            fieldCtx.shadowColor = '#f43f5e';
+            fieldCtx.fill();
+            
+            fieldCtx.beginPath();
+            fieldCtx.arc(px - 8, py, chargeSize, 0, Math.PI * 2);
+            fieldCtx.fillStyle = '#38bdf8';
+            fieldCtx.shadowBlur = 20;
+            fieldCtx.shadowColor = '#38bdf8';
+            fieldCtx.fill();
+            fieldCtx.shadowBlur = 0;
+            
+            if (dipole.dipole) {
+                drawArrow(fieldCtx, px, py, 
+                    px + dipole.dipole[0] * 0.0005, 
+                    py + dipole.dipole[1] * 0.0005, 
+                    '#f59e0b', 8, 0.9, 3);
+            }
+            
+            observerX = cx + w * 0.35 * Math.cos(params.phi);
+            observerY = cy - h * 0.35 * Math.sin(params.phi);
+            
+            fieldCtx.beginPath();
+            fieldCtx.arc(observerX, observerY, 10, 0, Math.PI * 2);
+            fieldCtx.fillStyle = '#22c55e';
+            fieldCtx.shadowBlur = 15;
+            fieldCtx.shadowColor = '#22c55e';
+            fieldCtx.fill();
+            fieldCtx.shadowBlur = 0;
+            
+            fieldCtx.strokeStyle = 'rgba(34, 197, 94, 0.3)';
+            fieldCtx.setLineDash([5, 5]);
+            fieldCtx.beginPath();
+            fieldCtx.moveTo(px, py);
+            fieldCtx.lineTo(observerX, observerY);
+            fieldCtx.stroke();
+            fieldCtx.setLineDash([]);
+            
+            fieldCtx.fillStyle = 'rgba(241, 245, 249, 0.8)';
+            fieldCtx.font = '12px Noto Sans SC';
+            fieldCtx.textAlign = 'center';
+            fieldCtx.fillText('观测者', observerX, observerY - 20);
+            fieldCtx.fillText('+q', px + 8, py - 22);
+            fieldCtx.fillText('−q', px - 8, py - 22);
+        }
+
+        function drawRetardation() {
+            const w = retardationCanvas.width / window.devicePixelRatio;
+            const h = retardationCanvas.height / window.devicePixelRatio;
+            
+            retardationCtx.fillStyle = '#020617';
+            retardationCtx.fillRect(0, 0, w, h);
+            
+            const cx = w / 2;
+            const cy = h / 2;
+            const dipole = getDipolePosition(time);
+            const px = cx + dipole.pos[0] * 0.002;
+            const py = cy;
+            
+            retardationCtx.strokeStyle = 'rgba(168, 85, 247, 0.1)';
+            retardationCtx.lineWidth = 1;
+            for (let r = 40; r < Math.min(w, h) * 0.4; r += 40) {
+                retardationCtx.beginPath();
+                retardationCtx.arc(px, py, r, 0, Math.PI * 2);
+                retardationCtx.stroke();
+            }
+            
+            if (params.showRetardation) {
+                const numWavefronts = 5;
+                for (let i = 1; i <= numWavefronts; i++) {
+                    const delay = i * 0.15;
+                    const t_prev = time - delay;
+                    const oldDipole = getDipolePosition(Math.max(0, t_prev));
+                    
+                    const ox = cx + oldDipole.pos[0] * 0.002;
+                    const oy = cy;
+                    
+                    const r = i * 50;
+                    const alpha = 0.6 - i * 0.1;
+                    
+                    retardationCtx.beginPath();
+                    retardationCtx.arc(ox, oy, r, 0, Math.PI * 2);
+                    retardationCtx.strokeStyle = `rgba(168, 85, 247, ${alpha})`;
+                    retardationCtx.lineWidth = 2;
+                    retardationCtx.stroke();
+                    
+                    retardationCtx.fillStyle = `rgba(168, 85, 247, ${alpha * 0.3})`;
+                    retardationCtx.fill();
+                }
+                
+                retardationCtx.strokeStyle = 'rgba(245, 158, 11, 0.4)';
+                retardationCtx.setLineDash([8, 4]);
+                retardationCtx.beginPath();
+                retardationCtx.moveTo(px, py);
+                retardationCtx.lineTo(observerX, observerY);
+                retardationCtx.stroke();
+                retardationCtx.setLineDash([]);
+                
+                const R_actual = Math.sqrt((observerX - px) * (observerX - px) + (observerY - py) * (observerY - py));
+                const R_units = R_actual / 50;
+                const t_retard = R_units * 50 / c * 1e9;
+                
+                retardationCtx.fillStyle = 'rgba(245, 158, 11, 0.9)';
+                retardationCtx.font = '12px Orbitron';
+                retardationCtx.textAlign = 'left';
+                retardationCtx.fillText(`R = ${R_units.toFixed(1)} m`, observerX + 15, observerY - 10);
+                retardationCtx.fillText(`t_ret = ${t_retard.toFixed(2)} ns`, observerX + 15, observerY + 8);
+            }
+            
+            retardationCtx.beginPath();
+            retardationCtx.arc(px, py, 12, 0, Math.PI * 2);
+            retardationCtx.fillStyle = '#f59e0b';
+            retardationCtx.shadowBlur = 16;
+            retardationCtx.shadowColor = '#f59e0b';
+            retardationCtx.fill();
+            retardationCtx.shadowBlur = 0;
+            
+            retardationCtx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+            retardationCtx.font = '14px Noto Sans SC';
+            retardationCtx.textAlign = 'center';
+            retardationCtx.fillText('t', px, py + 30);
+            retardationCtx.fillText('t-R/c', observerX, observerY + 25);
+        }
+
+        function drawRadiationPattern() {
+            const w = radiationCanvas.width / window.devicePixelRatio;
+            const h = radiationCanvas.height / window.devicePixelRatio;
+            
+            radiationCtx.fillStyle = '#020617';
+            radiationCtx.fillRect(0, 0, w, h);
+            
+            const cx = w / 2;
+            const cy = h / 2;
+            const maxRadius = Math.min(w, h) * 0.38;
+            
+            for (let r = maxRadius * 0.25; r <= maxRadius; r += maxRadius * 0.25) {
+                radiationCtx.beginPath();
+                radiationCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                radiationCtx.strokeStyle = 'rgba(168, 85, 247, 0.15)';
+                radiationCtx.lineWidth = 1;
+                radiationCtx.stroke();
+            }
+            
+            for (let angle = 0; angle < 360; angle += 30) {
+                const rad = angle * Math.PI / 180;
+                radiationCtx.beginPath();
+                radiationCtx.moveTo(cx, cy);
+                radiationCtx.lineTo(cx + maxRadius * Math.cos(rad), cy - maxRadius * Math.sin(rad));
+                radiationCtx.strokeStyle = 'rgba(168, 85, 247, 0.1)';
+                radiationCtx.stroke();
+                
+                radiationCtx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                radiationCtx.font = '10px Arial';
+                radiationCtx.textAlign = 'center';
+                radiationCtx.fillText(angle + '°', cx + (maxRadius + 18) * Math.cos(rad), cy - (maxRadius + 18) * Math.sin(rad));
+            }
+            
+            const w_ang = 2 * Math.PI * params.freq;
+            
+            radiationCtx.beginPath();
+            for (let theta = 0; theta <= 360; theta += 2) {
+                const thetaRad = theta * Math.PI / 180;
+                let intensity;
+                
+                if (params.mode === 'oscillate') {
+                    const p_amp = params.p * w_ang * w_ang;
+                    const sin_theta = Math.sin(thetaRad - params.theta);
+                    intensity = p_amp * p_amp * sin_theta * sin_theta;
+                } else if (params.mode === 'static' || params.mode === 'accelerate') {
+                    const sin_theta = Math.sin(thetaRad - params.theta);
+                    intensity = Math.pow(Math.abs(sin_theta), 1.5);
+                } else if (params.mode === 'circular') {
+                    intensity = Math.pow(Math.sin(thetaRad / 2), 2) * (1 + Math.cos(params.beta * Math.PI) * Math.cos(thetaRad));
+                }
+                
+                const r = maxRadius * Math.sqrt(intensity) / (params.p * w_ang * w_ang) * 0.5;
+                const x = cx + r * Math.cos(thetaRad);
+                const y = cy - r * Math.sin(thetaRad);
+                
+                if (theta === 0) radiationCtx.moveTo(x, y);
+                else radiationCtx.lineTo(x, y);
+            }
+            radiationCtx.closePath();
+            
+            const gradient = radiationCtx.createRadialGradient(cx, cy, 0, cx, cy, maxRadius);
+            gradient.addColorStop(0, 'rgba(245, 158, 11, 0.4)');
+            gradient.addColorStop(0.5, 'rgba(244, 63, 94, 0.3)');
+            gradient.addColorStop(1, 'rgba(168, 85, 247, 0.1)');
+            radiationCtx.fillStyle = gradient;
+            radiationCtx.fill();
+            
+            radiationCtx.strokeStyle = '#f59e0b';
+            radiationCtx.lineWidth = 2.5;
+            radiationCtx.shadowBlur = 10;
+            radiationCtx.shadowColor = '#f59e0b';
+            radiationCtx.stroke();
+            radiationCtx.shadowBlur = 0;
+            
+            radiationCtx.beginPath();
+            radiationCtx.arc(cx, cy, 6, 0, Math.PI * 2);
+            radiationCtx.fillStyle = '#f59e0b';
+            radiationCtx.fill();
+        }
+
+        function drawDopplerEffect() {
+            const w = dopplerCanvas.width / window.devicePixelRatio;
+            const h = dopplerCanvas.height / window.devicePixelRatio;
+            
+            dopplerCtx.fillStyle = '#020617';
+            dopplerCtx.fillRect(0, 0, w, h);
+            
+            const cx = w / 2;
+            const cy = h / 2;
+            const maxRadius = Math.min(w, h) * 0.35;
+            
+            const dipole = getDipolePosition(time);
+            const px = cx + dipole.pos[0] * 0.003;
+            const py = cy;
+            
+            dopplerCtx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
+            dopplerCtx.lineWidth = 1;
+            for (let r = maxRadius * 0.25; r <= maxRadius; r += maxRadius * 0.25) {
+                dopplerCtx.beginPath();
+                dopplerCtx.arc(px, py, r, 0, Math.PI * 2);
+                dopplerCtx.stroke();
+            }
+            
+            for (let angle = 0; angle < 360; angle += 15) {
+                const rad = angle * Math.PI / 180;
+                const shift = calculateDopplerShift(rad);
+                
+                let color;
+                if (shift > 1.05) {
+                    color = 'rgba(34, 197, 94, 0.6)';
+                } else if (shift < 0.95) {
+                    color = 'rgba(244, 63, 94, 0.6)';
+                } else {
+                    color = 'rgba(245, 158, 11, 0.4)';
+                }
+                
+                const innerR = maxRadius * 0.3;
+                const outerR = maxRadius * 0.3 + (maxRadius * 0.7) * Math.abs(shift - 1) * 5;
+                
+                dopplerCtx.beginPath();
+                dopplerCtx.moveTo(px + innerR * Math.cos(rad), py - innerR * Math.sin(rad));
+                dopplerCtx.lineTo(px + outerR * Math.cos(rad), py - outerR * Math.sin(rad));
+                dopplerCtx.strokeStyle = color;
+                dopplerCtx.lineWidth = 3;
+                dopplerCtx.stroke();
+            }
+            
+            const vAngle = Math.atan2(dipole.vel[1], dipole.vel[0]);
+            drawArrow(dopplerCtx, px, py, 
+                px + maxRadius * 0.4 * Math.cos(vAngle), 
+                py + maxRadius * 0.4 * Math.sin(vAngle), 
+                '#38bdf8', 10, 1, 3);
+            
+            dopplerCtx.fillStyle = 'rgba(56, 189, 248, 0.9)';
+            dopplerCtx.font = '12px Orbitron';
+            dopplerCtx.textAlign = 'left';
+            dopplerCtx.fillText('v', px + maxRadius * 0.45 * Math.cos(vAngle), py + maxRadius * 0.45 * Math.sin(vAngle));
+            
+            dopplerCtx.beginPath();
+            dopplerCtx.arc(px, py, 8, 0, Math.PI * 2);
+            dopplerCtx.fillStyle = '#f59e0b';
+            dopplerCtx.shadowBlur = 12;
+            dopplerCtx.shadowColor = '#f59e0b';
+            dopplerCtx.fill();
+            dopplerCtx.shadowBlur = 0;
+            
+            dopplerCtx.fillStyle = 'rgba(241, 245, 249, 0.7)';
+            dopplerCtx.font = '11px Noto Sans SC';
+            dopplerCtx.textAlign = 'left';
+            dopplerCtx.fillText('■ 蓝移 (f\' > f)', 20, 30);
+            dopplerCtx.fillStyle = 'rgba(244, 63, 94, 0.9)';
+            dopplerCtx.fillText('■ 红移 (f\' < f)', 20, 50);
+            dopplerCtx.fillStyle = 'rgba(245, 158, 11, 0.9)';
+            dopplerCtx.fillText('■ 无频移', 20, 70);
+        }
+
+        function updateDisplay() {
+            document.getElementById('pVal').textContent = params.p.toExponential(2) + ' C·m';
+            document.getElementById('betaVal').textContent = params.beta.toFixed(3) + ' c';
+            document.getElementById('thetaVal').textContent = Math.round(params.theta * 180 / Math.PI) + '°';
+            document.getElementById('phiVal').textContent = Math.round(params.phi * 180 / Math.PI) + '°';
+            document.getElementById('freqVal').textContent = params.freq.toExponential(2) + ' Hz';
+            document.getElementById('lineVal').textContent = params.numLines;
+            
+            const gm = gamma();
+            document.getElementById('gammaVal').textContent = gm.toFixed(3);
+            
+            const v = params.beta * c;
+            document.getElementById('vVal').textContent = v.toExponential(2) + ' m/s';
+            
+            document.getElementById('timeVal').textContent = (time * 1e9).toFixed(3) + ' ns';
+            
+            const R_obs = 1.0;
+            document.getElementById('retTimeVal').textContent = ((time - R_obs / c) * 1e9).toFixed(3) + ' ns';
+            
+            const radPower = calculateRadiationPower();
+            document.getElementById('radPower').textContent = radPower.toExponential(2) + ' W';
+            
+            const doppler = calculateDopplerShift(params.phi);
+            document.getElementById('dopplerVal').textContent = doppler.toFixed(4);
+            
+            if (observerX && observerY) {
+                const field = calculateTotalField([(observerX - fieldCanvas.width / 2 / window.devicePixelRatio) * 0.5, 
+                                                   (observerY - fieldCanvas.height / 2 / window.devicePixelRatio) * 0.5, 0], time);
+                document.getElementById('EfieldVal').textContent = magnitude(field.E).toExponential(2) + ' V/m';
+                document.getElementById('BfieldVal').textContent = (magnitude(field.B) * 1e9).toExponential(2) + ' × 10⁻⁹ T';
+            }
+            
+            const dipole = getDipolePosition(time);
+            const accel_mag = magnitude(dipole.acc) / c;
+            document.getElementById('accelVal').textContent = accel_mag.toFixed(4);
+            
+            const modeNames = {
+                'static': '静止电偶极子',
+                'oscillate': '振荡电偶极子',
+                'accelerate': '加速电偶极子',
+                'circular': '圆周运动电偶极子'
+            };
+            document.getElementById('modeText').textContent = modeNames[params.mode];
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.getElementById(tab + 'Tab').style.display = 'block';
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function setMode(mode) {
+            params.mode = mode;
+            document.querySelectorAll('.btn-mode').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('mode' + mode.charAt(0).toUpperCase() + mode.slice(1) + 'Btn').classList.add('active');
+            dipoleTrajectory = [];
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            document.getElementById('playBtn').textContent = isPlaying ? '⏸ 暂停' : '▶ 播放';
+        }
+
+        function resetSimulation() {
+            time = 0;
+            dipoleTrajectory = [];
+        }
+
+        function toggleShowE() {
+            params.showE = !params.showE;
+            const btn = document.getElementById('showEBtn');
+            btn.classList.toggle('active', params.showE);
+        }
+
+        function toggleShowB() {
+            params.showB = !params.showB;
+            const btn = document.getElementById('showBBtn');
+            btn.classList.toggle('active', params.showB);
+        }
+
+        function toggleShowS() {
+            params.showS = !params.showS;
+            const btn = document.getElementById('showSBtn');
+            btn.classList.toggle('active', params.showS);
+        }
+
+        function toggleShowRetardation() {
+            params.showRetardation = !params.showRetardation;
+            const btn = document.getElementById('showRetardationBtn');
+            btn.classList.toggle('active', params.showRetardation);
+        }
+
+        document.getElementById('dipoleMoment').addEventListener('input', e => {
+            params.p = parseFloat(e.target.value) * 1e-8;
+        });
+        document.getElementById('velocity').addEventListener('input', e => {
+            params.beta = parseFloat(e.target.value);
+        });
+        document.getElementById('theta').addEventListener('input', e => {
+            params.theta = parseFloat(e.target.value) * Math.PI / 180;
+        });
+        document.getElementById('phi').addEventListener('input', e => {
+            params.phi = parseFloat(e.target.value) * Math.PI / 180;
+        });
+        document.getElementById('frequency').addEventListener('input', e => {
+            params.freq = parseFloat(e.target.value) * 1e8;
+        });
+        document.getElementById('fieldLines').addEventListener('input', e => {
+            params.numLines = parseInt(e.target.value);
+        });
+
+        function animate(currentTime) {
+            if (!lastFrame) lastFrame = currentTime;
+            const dt = (currentTime - lastFrame) / 1000;
+            lastFrame = currentTime;
+            
+            if (isPlaying) time += dt * 0.3;
+            
+            if (currentTab === 'field' || true) drawFieldLines();
+            if (currentTab === 'retardation' || true) drawRetardation();
+            if (currentTab === 'radiation') drawRadiationPattern();
+            if (currentTab === 'doppler') drawDopplerEffect();
+            
+            updateDisplay();
+            
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>

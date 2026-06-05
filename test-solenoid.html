@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>螺线管测试</title>
+</head>
+<body>
+    <h1>螺线管测试页面</h1>
+    <canvas id="testCanvas" width="400" height="300"></canvas>
+    <script>
+        const canvas = document.getElementById('testCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 绘制一个简单的螺线管
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, 400, 300);
+            
+            ctx.strokeStyle = '#f60';
+            ctx.lineWidth = 3;
+            
+            // 绘制5个线圈
+            for (let i = 0; i < 5; i++) {
+                const x = 50 + i * 60;
+                ctx.beginPath();
+                ctx.ellipse(x, 150, 30, 10, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            
+            // 绘制磁场线
+            ctx.strokeStyle = '#0ff';
+            ctx.beginPath();
+            ctx.moveTo(50, 150);
+            ctx.lineTo(350, 150);
+            ctx.stroke();
+        }
+        
+        draw();
+    </script>
+</body>
+</html>

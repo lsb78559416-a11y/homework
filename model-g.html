@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LC振荡电路 - 电磁学虚拟实验室</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #020617;
+            --bg-secondary: #0a1628;
+            --accent-cyan: #06b6d4;
+            --accent-green: #22c55e;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-purple: #a855f7;
+            --energy-electric: #f97316;
+            --energy-magnetic: #a855f7;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-primary) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .bg-particles {
+            position: fixed; top:0; left:0; width: 100%; height:100%; z-index:-1;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.08) 0%, transparent 50%);
+        }
+        header {
+            padding: 20px 40px;
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(6, 182, 212, 0.3);
+            display: flex; justify-content: space-between; align-items: center;
+            position: relative;
+        }
+        header::before {
+            content: '';
+            position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.5), transparent);
+        }
+        .header-content { display: flex; align-items: center; gap: 24px; }
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.9rem; font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green), var(--accent-purple));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .header-text h2 { font-size: 1.15rem; font-weight: 600; }
+        .header-text p { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
+        .back-btn {
+            padding: 10px 24px; 
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid var(--accent-cyan); 
+            border-radius: 10px;
+            color: var(--accent-cyan); 
+            text-decoration: none; 
+            font-weight: 600; 
+            transition: all 0.3s;
+        }
+        .back-btn:hover { 
+            background: rgba(6, 182, 212, 0.3); 
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.5); 
+            transform: translateY(-2px); 
+        }
+        main { padding: 30px 40px; max-width: 1900px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 35px; }
+        .page-title h1 { 
+            font-size: 2.5rem; font-weight: 800; 
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green), var(--accent-purple)); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .page-title p { color: var(--text-muted); margin-top: 10px; font-size: 1.05rem; }
+        .main-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px; }
+        .card { 
+            background: rgba(2, 6, 23, 0.95); 
+            border: 1px solid rgba(6, 182, 212, 0.25); 
+            border-radius: 20px; 
+            padding: 28px; 
+            backdrop-filter: blur(16px);
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.5), transparent);
+        }
+        .card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+        .card-icon { 
+            width: 50px; height:50px; 
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(34, 197, 94, 0.2)); 
+            border-radius: 14px; 
+            display:flex; align-items:center; justify-content:center; 
+            font-size:1.7rem;
+        }
+        .card-title { font-size:1.3rem; font-weight:700; color: var(--accent-cyan); }
+        .canvas-container {
+            position: relative;
+            margin: 15px 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            background: linear-gradient(180deg, #020617 0%, #0a1628 100%);
+        }
+        canvas { display: block; border-radius: 14px; width: 100%; }
+        #circuitCanvas { height: 350px; }
+        #oscilloscopeCanvas { height: 200px; margin-top: 15px; }
+        #frequencyCanvas { height: 200px; margin-top: 15px; }
+        .controls-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+        .control-item { 
+            padding: 16px; 
+            background: rgba(10, 22, 40, 0.9); 
+            border-radius: 12px; 
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            transition: all 0.3s;
+        }
+        .control-item:hover {
+            border-color: rgba(6, 182, 212, 0.4);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.1);
+        }
+        .control-label { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.9rem; }
+        .control-value { font-family: 'Orbitron', monospace; font-weight: 700; }
+        .val-cyan { color: var(--accent-cyan); }
+        .val-green { color: var(--accent-green); }
+        .val-orange { color: var(--accent-orange); }
+        .val-red { color: var(--accent-red); }
+        .val-purple { color: var(--accent-purple); }
+        input[type="range"] { 
+            width: 100%; 
+            -webkit-appearance: none; 
+            background: linear-gradient(90deg, rgba(6, 182, 212, 0.2), rgba(34, 197, 94, 0.2)); 
+            height:8px; 
+            border-radius:4px; 
+            cursor:pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb { 
+            -webkit-appearance: none; 
+            width: 24px; height:24px; 
+            border-radius:50%; 
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); 
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.7); 
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+        .btn-group { display: flex; gap: 12px; margin-top:22px; flex-wrap: wrap; }
+        .btn { 
+            padding: 12px 22px; 
+            border: none; 
+            border-radius: 10px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: all 0.3s; 
+            font-size: 0.95rem;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        .btn-primary { 
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); 
+            color: var(--bg-primary); 
+        }
+        .btn-primary:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 12px 35px rgba(6, 182, 212, 0.5); 
+        }
+        .btn-secondary { 
+            background: rgba(168, 85, 247, 0.15); 
+            color: var(--accent-purple); 
+            border: 1px solid var(--accent-purple); 
+        }
+        .btn-secondary:hover { 
+            background: rgba(168, 85, 247, 0.3);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+        }
+        .btn-mode {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+        .btn-mode:hover {
+            background: rgba(34, 197, 94, 0.3);
+        }
+        .btn-mode.active {
+            background: linear-gradient(135deg, var(--accent-green), #16a34a);
+            color: white;
+            border: none;
+            box-shadow: 0 8px 30px rgba(34, 197, 94, 0.5);
+        }
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 14px; 
+            margin-bottom: 22px; 
+        }
+        .stat-item { 
+            padding: 14px; 
+            background: rgba(10, 22, 40, 0.9); 
+            border-radius: 10px; 
+            border: 1px solid rgba(6, 182, 212, 0.15);
+            text-align: center;
+        }
+        .stat-item h4 { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-item p { font-family: 'Orbitron', monospace; font-size: 1.05rem; font-weight: 700; }
+        .energy-bar { height: 10px; background: rgba(6, 182, 212, 0.15); border-radius: 5px; margin-top: 12px; overflow: hidden; }
+        .energy-fill { height: 100%; transition: width 0.05s linear; }
+        .electric-fill { background: linear-gradient(90deg, var(--energy-electric), #fbbf24); }
+        .magnetic-fill { background: linear-gradient(90deg, var(--energy-magnetic), #6366f1); }
+        .formula-section { border-top:1px solid rgba(6, 182, 212, 0.2); padding-top:20px; }
+        .formula-title { font-weight:700; color: var(--accent-cyan); margin-bottom: 14px; font-size:1.05rem; }
+        .formula-box { 
+            background: rgba(2, 6, 23, 0.9); 
+            border-radius:12px; 
+            padding:18px; 
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            font-size: 0.88rem;
+        }
+        .formula { 
+            font-family: 'Orbitron', monospace; 
+            font-size: 0.82rem; 
+            color: var(--text-muted); 
+            margin-bottom: 10px; 
+            line-height: 2; 
+            padding: 8px;
+            background: rgba(10, 22, 40, 0.6);
+            border-radius: 6px;
+        }
+        .formula strong { color: var(--accent-cyan); }
+        .formula .green { color: var(--accent-green); }
+        .formula .orange { color: var(--accent-orange); }
+        .formula .purple { color: var(--accent-purple); }
+        @media (max-width:1400px) { .main-grid { grid-template-columns:1fr; } }
+        @media (max-width:768px) { 
+            header { padding:15px 20px; } 
+            main { padding:20px; } 
+            .controls-panel { grid-template-columns:1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-particles"></div>
+    <header>
+        <div class="header-content">
+            <div class="logo">⚡ EM LAB</div>
+            <div class="header-text">
+                <h2>LC振荡电路</h2>
+                <p>RLC Circuit · Resonance · Quality Factor</p>
+            </div>
+        </div>
+        <a href="index.html" class="back-btn">← 返回实验室</a>
+    </header>
+    <main>
+        <div class="page-title">
+            <h1>🔋 LC/RLC振荡电路模拟</h1>
+            <p>电容器与电感器之间能量的周期性转换 · 阻尼振荡 · 谐振现象</p>
+        </div>
+        <div class="main-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🔌</div>
+                    <div class="card-title">电路可视化</div>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="circuitCanvas"></canvas>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="oscilloscopeCanvas"></canvas>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="frequencyCanvas"></canvas>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">⚙️</div>
+                        <div class="card-title">参数控制</div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-mode active" id="modeLCBtn" onclick="setCircuitMode('LC')">LC电路</button>
+                        <button class="btn btn-mode" id="modeRLCSBtn" onclick="setCircuitMode('RLC-S')">RLC串联</button>
+                        <button class="btn btn-mode" id="modeRLCPBtn" onclick="setCircuitMode('RLC-P')">RLC并联</button>
+                    </div>
+                    <div class="controls-panel">
+                        <div class="control-item">
+                            <div class="control-label">
+                                <span style="color: var(--accent-cyan);">电容 C</span>
+                                <span class="control-value val-cyan" id="capacitanceVal">500 μF</span>
+                            </div>
+                            <input type="range" id="capacitance" min="100" max="1000" step="50" value="500">
+                        </div>
+                        <div class="control-item">
+                            <div class="control-label">
+                                <span style="color: var(--accent-purple);">电感 L</span>
+                                <span class="control-value val-purple" id="inductanceVal">500 mH</span>
+                            </div>
+                            <input type="range" id="inductance" min="100" max="1000" step="50" value="500">
+                        </div>
+                        <div class="control-item">
+                            <div class="control-label">
+                                <span style="color: var(--accent-orange);">电阻 R</span>
+                                <span class="control-value val-orange" id="resistanceVal">0 Ω</span>
+                            </div>
+                            <input type="range" id="resistance" min="0" max="2000" step="20" value="0">
+                        </div>
+                        <div class="control-item">
+                            <div class="control-label">
+                                <span style="color: var(--accent-green);">初始电荷 Q₀</span>
+                                <span class="control-value val-green" id="initialChargeVal">100 μC</span>
+                            </div>
+                            <input type="range" id="initialCharge" min="20" max="200" step="10" value="100">
+                        </div>
+                        <div class="control-item">
+                            <div class="control-label">
+                                <span>频率扫描范围</span>
+                                <span class="control-value" id="freqRangeVal">0-200 Hz</span>
+                            </div>
+                            <input type="range" id="freqRange" min="100" max="500" step="50" value="200">
+                        </div>
+                        <div class="control-item">
+                            <div class="control-label">
+                                <span>时间倍速</span>
+                                <span class="control-value" id="speedVal">0.3x</span>
+                            </div>
+                            <input type="range" id="speed" min="0.05" max="2" step="0.05" value="0.3">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="playBtn" onclick="togglePlay()">⏸ 暂停</button>
+                        <button class="btn btn-secondary" onclick="resetSimulation()">↺ 重置</button>
+                    </div>
+                </div>
+                <div class="card" style="margin-top: 25px;">
+                    <div class="card-header">
+                        <div class="card-icon">📊</div>
+                        <div class="card-title">实时物理量</div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item" style="grid-column: 1 / span 2;">
+                            <h4>电场能 (电容器)</h4>
+                            <p style="color: var(--energy-electric); font-size: 1.3rem;" id="electricEnergy">0.00 μJ</p>
+                            <div class="energy-bar">
+                                <div class="energy-fill electric-fill" id="electricFill" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item" style="grid-column: 3;">
+                            <h4>磁场能 (电感器)</h4>
+                            <p style="color: var(--energy-magnetic); font-size: 1.3rem;" id="magneticEnergy">0.00 μJ</p>
+                            <div class="energy-bar">
+                                <div class="energy-fill magnetic-fill" id="magneticFill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <h4>振荡频率</h4>
+                            <p style="color: var(--accent-cyan);" id="frequency">0.00 Hz</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>周期</h4>
+                            <p style="color: var(--accent-green);" id="period">0.00 s</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>角频率 ω</h4>
+                            <p style="color: var(--accent-orange);" id="omega">0.00 rad/s</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>品质因数 Q</h4>
+                            <p style="color: var(--accent-purple);" id="qualityFactor">∞</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>阻尼系数 ζ</h4>
+                            <p style="color: var(--accent-red);" id="dampingRatio">0.00</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>总能量守恒</h4>
+                            <p style="color: var(--accent-green);" id="totalEnergy">0.00 μJ</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>相位差 φ</h4>
+                            <p style="color: var(--accent-cyan);" id="phaseDiff">90°</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top: 25px;">
+                    <div class="formula-section">
+                        <div class="formula-title">🔬 核心物理公式</div>
+                        <div class="formula-box">
+                            <div class="formula">
+                                <strong>谐振角频率:</strong><br>
+                                <span class="green">ω₀ = 1/√(LC)</span>
+                            </div>
+                            <div class="formula">
+                                <strong>品质因数:</strong><br>
+                                <span class="orange">Q = ω₀L/R = 1/(ω₀CR)</span>
+                            </div>
+                            <div class="formula">
+                                <strong>阻尼系数:</strong><br>
+                                <span class="purple">ζ = R/(2√(L/C))</span>
+                            </div>
+                            <div class="formula">
+                                <strong>RLC方程:</strong><br>
+                                LQ'' + RQ' + Q/C = 0
+                            </div>
+                            <div class="formula">
+                                <strong>能量守恒:</strong><br>
+                                U = U<sub>E</sub> + U<sub>B</sub> = Q²/(2C) + (1/2)LI²
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const circuitCanvas = document.getElementById('circuitCanvas');
+        const circuitCtx = circuitCanvas.getContext('2d');
+        const oscilloscopeCanvas = document.getElementById('oscilloscopeCanvas');
+        const oscilloscopeCtx = oscilloscopeCanvas.getContext('2d');
+        const frequencyCanvas = document.getElementById('frequencyCanvas');
+        const frequencyCtx = frequencyCanvas.getContext('2d');
+
+        let L = 0.5;
+        let C = 0.0005;
+        let R = 0;
+        let Q0 = 0.0001;
+        let timeSpeed = 0.3;
+        let time = 0;
+        let running = true;
+        let circuitMode = 'LC';
+        
+        let voltageHistory = [];
+        let currentHistory = [];
+        let maxHistoryLength = 500;
+
+        function resizeCanvases() {
+            const canvases = [[circuitCanvas, circuitCtx], [oscilloscopeCanvas, oscilloscopeCtx], [frequencyCanvas, frequencyCtx]];
+            canvases.forEach(([can, ctx]) => {
+                const rect = can.getBoundingClientRect();
+                can.width = rect.width * window.devicePixelRatio;
+                can.height = rect.height * window.devicePixelRatio;
+                ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            });
+        }
+
+        function calculateAlpha() { return R / (2 * L); }
+        function calculateOmega0() { return 1 / Math.sqrt(L * C); }
+        function calculateOmegaD() {
+            const omega0 = calculateOmega0();
+            const alpha = calculateAlpha();
+            const discriminant = omega0 * omega0 - alpha * alpha;
+            return discriminant > 0 ? Math.sqrt(discriminant) : 0;
+        }
+        function calculateFrequency() { return calculateOmegaD() / (2 * Math.PI); }
+        function calculatePeriod() { return calculateOmegaD() > 0 ? 2 * Math.PI / calculateOmegaD() : Infinity; }
+        function calculateQualityFactor() {
+            if (R === 0) return Infinity;
+            return calculateOmega0() * L / R;
+        }
+        function calculateDampingRatio() { return calculateAlpha() / calculateOmega0(); }
+
+        function calculateQ(t) {
+            const alpha = calculateAlpha();
+            const omega0 = calculateOmega0();
+            const omegaD = calculateOmegaD();
+            const zeta = calculateDampingRatio();
+            
+            if (zeta < 1) {
+                return Q0 * Math.exp(-alpha * t) * Math.cos(omegaD * t);
+            } else if (zeta === 1) {
+                return Q0 * (1 + alpha * t) * Math.exp(-alpha * t);
+            } else {
+                const omega = Math.sqrt(alpha * alpha - omega0 * omega0);
+                return Q0 * Math.exp(-alpha * t) * Math.cosh(omega * t);
+            }
+        }
+
+        function calculateI(t) {
+            const alpha = calculateAlpha();
+            const omega0 = calculateOmega0();
+            const omegaD = calculateOmegaD();
+            const zeta = calculateDampingRatio();
+            
+            if (zeta < 1) {
+                return -Q0 * Math.exp(-alpha * t) * (alpha * Math.cos(omegaD * t) + omegaD * Math.sin(omegaD * t));
+            } else if (zeta === 1) {
+                return -Q0 * alpha * alpha * t * Math.exp(-alpha * t);
+            } else {
+                const omega = Math.sqrt(alpha * alpha - omega0 * omega0);
+                return -Q0 * Math.exp(-alpha * t) * (alpha * Math.cosh(omega * t) + omega * Math.sinh(omega * t));
+            }
+        }
+
+        function calculateUE(q) { return q * q / (2 * C); }
+        function calculateUB(i) { return 0.5 * L * i * i; }
+
+        function updateDisplay() {
+            const q = calculateQ(time);
+            const i = calculateI(time);
+            const uE = calculateUE(q);
+            const uB = calculateUB(i);
+            
+            document.getElementById('electricEnergy').textContent = (uE * 1e6).toFixed(2) + ' μJ';
+            document.getElementById('magneticEnergy').textContent = (uB * 1e6).toFixed(2) + ' μJ';
+            document.getElementById('frequency').textContent = calculateFrequency().toFixed(2) + ' Hz';
+            document.getElementById('period').textContent = (calculatePeriod() < 1e10 ? calculatePeriod().toFixed(3) : '∞') + ' s';
+            document.getElementById('omega').textContent = calculateOmegaD().toFixed(2) + ' rad/s';
+            document.getElementById('qualityFactor').textContent = (calculateQualityFactor() < 1e10 ? calculateQualityFactor().toFixed(1) : '∞');
+            document.getElementById('dampingRatio').textContent = calculateDampingRatio().toFixed(3);
+            document.getElementById('totalEnergy').textContent = ((uE + uB) * 1e6).toFixed(2) + ' μJ';
+            
+            const total = uE + uB + 1e-10;
+            document.getElementById('electricFill').style.width = ((uE / total) * 100) + '%';
+            document.getElementById('magneticFill').style.width = ((uB / total) * 100) + '%';
+            
+            voltageHistory.push(q / C);
+            currentHistory.push(i);
+            if (voltageHistory.length > maxHistoryLength) {
+                voltageHistory.shift();
+                currentHistory.shift();
+            }
+        }
+
+        function drawCircuit() {
+            const w = circuitCanvas.width / window.devicePixelRatio;
+            const h = circuitCanvas.height / window.devicePixelRatio;
+            circuitCtx.fillStyle = '#020617';
+            circuitCtx.fillRect(0, 0, w, h);
+            
+            const cx = w / 2;
+            const cy = h / 2;
+            const scale = Math.min(w, h) / 400;
+            
+            circuitCtx.save();
+            circuitCtx.translate(cx, cy);
+            circuitCtx.scale(scale, scale);
+            
+            circuitCtx.strokeStyle = '#64748b';
+            circuitCtx.lineWidth = 4;
+            circuitCtx.lineCap = 'round';
+            
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(-180, -80);
+            circuitCtx.lineTo(180, -80);
+            circuitCtx.lineTo(180, 80);
+            circuitCtx.lineTo(-180, 80);
+            circuitCtx.lineTo(-180, -80);
+            circuitCtx.stroke();
+            
+            const q = calculateQ(time);
+            drawCapacitor(0, -80, q);
+            
+            if (circuitMode !== 'RLC-P') {
+                drawInductor(0, 80);
+            }
+            
+            if (R > 0) {
+                drawResistor(circuitMode === 'RLC-P' ? 0 : -100, circuitMode === 'RLC-P' ? 80 : 0);
+            }
+            
+            if (circuitMode === 'RLC-P') {
+                drawInductorParallel(-80, 80);
+                drawCapacitorParallel(80, 80, q);
+            }
+            
+            const i = calculateI(time);
+            drawCurrentFlow(i);
+            
+            circuitCtx.restore();
+        }
+
+        function drawCapacitor(x, y, q) {
+            const plateW = 80, plateH = 10, gap = 30;
+            const chargeScale = Math.abs(q) / Q0;
+            
+            circuitCtx.fillStyle = '#f97316';
+            circuitCtx.fillRect(x - plateW/2, y - gap/2 - plateH, plateW, plateH);
+            circuitCtx.fillStyle = '#38bdf8';
+            circuitCtx.fillRect(x - plateW/2, y + gap/2, plateW, plateH);
+            
+            circuitCtx.fillStyle = '#fbbf24';
+            for (let i = 0; i < 6; i++) {
+                const px = x - plateW/2 + 12 + i * 11;
+                circuitCtx.beginPath();
+                circuitCtx.arc(px, y - gap/2 - plateH/2, 3 * chargeScale, 0, Math.PI * 2);
+                circuitCtx.fill();
+            }
+            circuitCtx.fillStyle = '#22d3ee';
+            for (let i = 0; i < 6; i++) {
+                const px = x - plateW/2 + 12 + i * 11;
+                circuitCtx.beginPath();
+                circuitCtx.arc(px, y + gap/2 + plateH/2, 3 * chargeScale, 0, Math.PI * 2);
+                circuitCtx.fill();
+            }
+            
+            circuitCtx.fillStyle = '#f97316';
+            circuitCtx.font = 'bold 12px Noto Sans SC';
+            circuitCtx.textAlign = 'center';
+            circuitCtx.fillText('C = ' + (C * 1e6).toFixed(0) + ' μF', x, y - gap/2 - plateH - 20);
+        }
+
+        function drawCapacitorParallel(x, y, q) {
+            const plateW = 50, plateH = 8, gap = 20;
+            const chargeScale = Math.abs(q) / Q0;
+            
+            circuitCtx.fillStyle = '#f97316';
+            circuitCtx.fillRect(x - plateW/2, y - gap/2 - plateH, plateW, plateH);
+            circuitCtx.fillStyle = '#38bdf8';
+            circuitCtx.fillRect(x - plateW/2, y + gap/2, plateW, plateH);
+            
+            circuitCtx.fillStyle = '#fbbf24';
+            for (let i = 0; i < 4; i++) {
+                const px = x - plateW/2 + 8 + i * 10;
+                circuitCtx.beginPath();
+                circuitCtx.arc(px, y - gap/2 - plateH/2, 2 * chargeScale, 0, Math.PI * 2);
+                circuitCtx.fill();
+            }
+            
+            circuitCtx.fillStyle = '#f97316';
+            circuitCtx.font = 'bold 10px Noto Sans SC';
+            circuitCtx.textAlign = 'center';
+            circuitCtx.fillText('C', x, y - gap/2 - plateH - 15);
+        }
+
+        function drawInductor(x, y) {
+            const coilW = 100, coilTurns = 5;
+            circuitCtx.strokeStyle = '#a855f7';
+            circuitCtx.lineWidth = 5;
+            
+            circuitCtx.beginPath();
+            for (let i = 0; i < coilTurns; i++) {
+                const turnX = x - coilW/2 + (coilW / (coilTurns - 1)) * i;
+                circuitCtx.arc(turnX + coilW / (coilTurns - 1) / 2, y, 12, Math.PI, 0);
+            }
+            circuitCtx.stroke();
+            
+            circuitCtx.strokeStyle = 'rgba(168, 85, 247, 0.3)';
+            circuitCtx.lineWidth = 12;
+            circuitCtx.beginPath();
+            for (let i = 0; i < coilTurns; i++) {
+                const turnX = x - coilW/2 + (coilW / (coilTurns - 1)) * i;
+                circuitCtx.arc(turnX + coilW / (coilTurns - 1) / 2, y, 15, Math.PI, 0);
+            }
+            circuitCtx.stroke();
+            
+            circuitCtx.fillStyle = '#a855f7';
+            circuitCtx.font = 'bold 12px Noto Sans SC';
+            circuitCtx.textAlign = 'center';
+            circuitCtx.fillText('L = ' + (L * 1e3).toFixed(0) + ' mH', x, y + 35);
+        }
+
+        function drawInductorParallel(x, y) {
+            const coilW = 60, coilTurns = 4;
+            circuitCtx.strokeStyle = '#a855f7';
+            circuitCtx.lineWidth = 4;
+            
+            circuitCtx.beginPath();
+            for (let i = 0; i < coilTurns; i++) {
+                const turnX = x - coilW/2 + (coilW / (coilTurns - 1)) * i;
+                circuitCtx.arc(turnX + coilW / (coilTurns - 1) / 2, y, 10, Math.PI, 0);
+            }
+            circuitCtx.stroke();
+            
+            circuitCtx.fillStyle = '#a855f7';
+            circuitCtx.font = 'bold 10px Noto Sans SC';
+            circuitCtx.textAlign = 'center';
+            circuitCtx.fillText('L', x, y + 28);
+        }
+
+        function drawResistor(x, y) {
+            const len = 50;
+            circuitCtx.strokeStyle = '#ef4444';
+            circuitCtx.lineWidth = 4;
+            
+            circuitCtx.beginPath();
+            const angle = Math.PI / 6;
+            circuitCtx.moveTo(x - len/2, y);
+            circuitCtx.lineTo(x - len/2 + len * Math.cos(angle), y + len * Math.sin(angle));
+            circuitCtx.lineTo(x + len/2 - len * Math.cos(angle), y - len * Math.sin(angle));
+            circuitCtx.lineTo(x + len/2, y);
+            circuitCtx.stroke();
+            
+            circuitCtx.fillStyle = '#ef4444';
+            circuitCtx.font = 'bold 10px Noto Sans SC';
+            circuitCtx.textAlign = 'center';
+            circuitCtx.fillText('R=' + R + 'Ω', x, y + 25);
+        }
+
+        function drawCurrentFlow(i) {
+            const numDots = 10;
+            circuitCtx.fillStyle = i >= 0 ? '#22d3ee' : '#f97316';
+            
+            for (let j = 0; j < numDots; j++) {
+                const pos = ((j / numDots) + (i >= 0 ? 1 : -1) * (time * timeSpeed * calculateFrequency() % 1)) % 1;
+                let px, py;
+                
+                if (pos < 0.25) {
+                    px = -180 + pos / 0.25 * 360;
+                    py = -80;
+                } else if (pos < 0.5) {
+                    px = 180;
+                    py = -80 + (pos - 0.25) / 0.25 * 160;
+                } else if (pos < 0.75) {
+                    px = 180 - (pos - 0.5) / 0.25 * 360;
+                    py = 80;
+                } else {
+                    px = -180;
+                    py = 80 - (pos - 0.75) / 0.25 * 160;
+                }
+                
+                circuitCtx.beginPath();
+                circuitCtx.arc(px, py, 4, 0, Math.PI * 2);
+                circuitCtx.fill();
+            }
+        }
+
+        function drawOscilloscope() {
+            const w = oscilloscopeCanvas.width / window.devicePixelRatio;
+            const h = oscilloscopeCanvas.height / window.devicePixelRatio;
+            
+            oscilloscopeCtx.fillStyle = '#020617';
+            oscilloscopeCtx.fillRect(0, 0, w, h);
+            
+            oscilloscopeCtx.strokeStyle = 'rgba(6, 182, 212, 0.15)';
+            oscilloscopeCtx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const y = h * i / 5;
+                oscilloscopeCtx.beginPath();
+                oscilloscopeCtx.moveTo(0, y);
+                oscilloscopeCtx.lineTo(w, y);
+                oscilloscopeCtx.stroke();
+            }
+            
+            oscilloscopeCtx.strokeStyle = 'rgba(6, 182, 212, 0.3)';
+            oscilloscopeCtx.lineWidth = 2;
+            oscilloscopeCtx.beginPath();
+            oscilloscopeCtx.moveTo(0, h/2);
+            oscilloscopeCtx.lineTo(w, h/2);
+            oscilloscopeCtx.stroke();
+            
+            if (voltageHistory.length > 1) {
+                oscilloscopeCtx.strokeStyle = '#f97316';
+                oscilloscopeCtx.lineWidth = 2.5;
+                oscilloscopeCtx.beginPath();
+                
+                const maxV = Q0 / C;
+                for (let i = 0; i < voltageHistory.length; i++) {
+                    const x = (i / (voltageHistory.length - 1)) * w;
+                    const normV = voltageHistory[i] / maxV;
+                    const y = h/2 - normV * (h / 2 - 20);
+                    if (i === 0) oscilloscopeCtx.moveTo(x, y);
+                    else oscilloscopeCtx.lineTo(x, y);
+                }
+                oscilloscopeCtx.stroke();
+            }
+            
+            if (currentHistory.length > 1) {
+                oscilloscopeCtx.strokeStyle = '#a855f7';
+                oscilloscopeCtx.lineWidth = 2.5;
+                oscilloscopeCtx.beginPath();
+                
+                const maxI = Q0 * calculateOmega0();
+                for (let i = 0; i < currentHistory.length; i++) {
+                    const x = (i / (currentHistory.length - 1)) * w;
+                    const normI = currentHistory[i] / maxI;
+                    const y = h/2 - normI * (h / 2 - 20);
+                    if (i === 0) oscilloscopeCtx.moveTo(x, y);
+                    else oscilloscopeCtx.lineTo(x, y);
+                }
+                oscilloscopeCtx.stroke();
+            }
+            
+            oscilloscopeCtx.fillStyle = 'rgba(8, 15, 26, 0.8)';
+            oscilloscopeCtx.fillRect(10, 10, 120, 40);
+            oscilloscopeCtx.fillStyle = '#f97316';
+            oscilloscopeCtx.font = '11px Noto Sans SC';
+            oscilloscopeCtx.fillText('V(t)', 20, 26);
+            oscilloscopeCtx.fillStyle = '#a855f7';
+            oscilloscopeCtx.fillText('I(t)', 20, 38);
+        }
+
+        function drawFrequencyResponse() {
+            const w = frequencyCanvas.width / window.devicePixelRatio;
+            const h = frequencyCanvas.height / window.devicePixelRatio;
+            
+            frequencyCtx.fillStyle = '#020617';
+            frequencyCtx.fillRect(0, 0, w, h);
+            
+            const padding = 30;
+            const graphW = w - padding * 2;
+            const graphH = h - padding * 2;
+            
+            frequencyCtx.strokeStyle = 'rgba(6, 182, 212, 0.15)';
+            frequencyCtx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const y = padding + (graphH / 5) * i;
+                frequencyCtx.beginPath();
+                frequencyCtx.moveTo(padding, y);
+                frequencyCtx.lineTo(w - padding, y);
+                frequencyCtx.stroke();
+            }
+            
+            const omega0 = calculateOmega0();
+            const f0 = omega0 / (2 * Math.PI);
+            const Q = calculateQualityFactor();
+            
+            frequencyCtx.beginPath();
+            const numPoints = 200;
+            for (let i = 0; i < numPoints; i++) {
+                const f = (i / numPoints) * 3 * f0;
+                const omega = 2 * Math.PI * f;
+                let magnitude;
+                
+                if (circuitMode === 'RLC-S') {
+                    const XL = omega * L;
+                    const XC = 1 / (omega * C);
+                    const X = XL - XC;
+                    const Z = Math.sqrt(R * R + X * X);
+                    magnitude = 1 / Z;
+                } else if (circuitMode === 'RLC-P') {
+                    const BL = 1 / (omega * L);
+                    const BC = omega * C;
+                    const B = BC - BL;
+                    const Y = Math.sqrt(Math.pow(1/R, 2) + B * B);
+                    magnitude = Y;
+                } else {
+                    magnitude = f === f0 ? 1 : 0.5;
+                }
+                
+                const x = padding + (i / numPoints) * graphW;
+                const y = padding + graphH - (magnitude / 0.01) * graphH * 0.8;
+                
+                if (i === 0) frequencyCtx.moveTo(x, y);
+                else frequencyCtx.lineTo(x, y);
+            }
+            
+            frequencyCtx.strokeStyle = '#22c55e';
+            frequencyCtx.lineWidth = 2.5;
+            frequencyCtx.stroke();
+            
+            frequencyCtx.fillStyle = 'rgba(245, 158, 11, 0.8)';
+            frequencyCtx.beginPath();
+            frequencyCtx.arc(padding + (f0 / (3 * f0)) * graphW, padding + graphH, 6, 0, Math.PI * 2);
+            frequencyCtx.fill();
+            
+            frequencyCtx.fillStyle = 'rgba(241, 245, 249, 0.8)';
+            frequencyCtx.font = '10px Orbitron';
+            frequencyCtx.textAlign = 'center';
+            frequencyCtx.fillText('f₀', padding + (f0 / (3 * f0)) * graphW, padding + graphH + 15);
+            frequencyCtx.fillText('频率响应 |H(f)|', padding + 10, padding - 5);
+        }
+
+        function draw() {
+            drawCircuit();
+            drawOscilloscope();
+            drawFrequencyResponse();
+        }
+
+        function animate(currentTime) {
+            if (running) {
+                time += 0.002 * timeSpeed;
+            }
+            
+            updateDisplay();
+            draw();
+            
+            requestAnimationFrame(animate);
+        }
+
+        function togglePlay() {
+            running = !running;
+            document.getElementById('playBtn').textContent = running ? '⏸ 暂停' : '▶ 播放';
+        }
+
+        function resetSimulation() {
+            time = 0;
+            voltageHistory = [];
+            currentHistory = [];
+        }
+
+        function setCircuitMode(mode) {
+            circuitMode = mode;
+            document.querySelectorAll('.btn-mode').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('mode' + mode.replace('-', '') + 'Btn').classList.add('active');
+        }
+
+        document.getElementById('capacitance').addEventListener('input', e => {
+            C = parseFloat(e.target.value) * 1e-6;
+            document.getElementById('capacitanceVal').textContent = e.target.value + ' μF';
+        });
+
+        document.getElementById('inductance').addEventListener('input', e => {
+            L = parseFloat(e.target.value) * 1e-3;
+            document.getElementById('inductanceVal').textContent = e.target.value + ' mH';
+        });
+
+        document.getElementById('resistance').addEventListener('input', e => {
+            R = parseFloat(e.target.value);
+            document.getElementById('resistanceVal').textContent = e.target.value + ' Ω';
+        });
+
+        document.getElementById('initialCharge').addEventListener('input', e => {
+            Q0 = parseFloat(e.target.value) * 1e-6;
+            document.getElementById('initialChargeVal').textContent = e.target.value + ' μC';
+        });
+
+        document.getElementById('speed').addEventListener('input', e => {
+            timeSpeed = parseFloat(e.target.value);
+            document.getElementById('speedVal').textContent = timeSpeed.toFixed(2) + 'x';
+        });
+
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>

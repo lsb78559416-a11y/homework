@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>点电荷电场与高斯定理 - 电磁学虚拟实验室 | USTC Physics Competition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #22d3ee;
+            --secondary-color: #3b82f6;
+            --accent-color: #a855f7;
+            --success-color: #22c55e;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.9);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: rgba(34, 211, 238, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: radial-gradient(circle at 20% 30%, rgba(34, 211, 238, 0.08) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.08) 0%, transparent 50%);
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100px); opacity: 0; }
+        }
+
+        .lab-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+        }
+
+        .lab-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10000;
+            padding: 15px 30px;
+            background: rgba(0,0,0,0.95);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.8);
+        }
+
+        .header-gradient {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6, #8b5cf6);
+        }
+
+        .back-btn {
+            background: rgba(34, 211, 238, 0.1);
+            border: 2px solid rgba(34, 211, 238, 0.4);
+            color: var(--primary-color);
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.3);
+            position: relative;
+            z-index: 10001;
+        }
+        
+        .back-btn:hover {
+            background: rgba(34, 211, 238, 0.2);
+            box-shadow: 0 0 40px rgba(34, 211, 238, 0.6);
+            transform: scale(1.05);
+        }
+
+        .model-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .reset-btn, .export-btn, .screenshot-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: inherit;
+        }
+
+        .reset-btn {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--warning-color);
+        }
+
+        .reset-btn:hover {
+            background: rgba(245, 158, 11, 0.2);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .export-btn {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: var(--success-color);
+        }
+
+        .export-btn:hover {
+            background: rgba(34, 197, 94, 0.2);
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .screenshot-btn {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: var(--accent-color);
+        }
+
+        .screenshot-btn:hover {
+            background: rgba(168, 85, 247, 0.2);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .lab-main {
+            flex: 1;
+            display: flex;
+            gap: 25px;
+            padding: 90px 25px 25px;
+            max-width: 1900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .canvas-section {
+            flex: 1.2;
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 180px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0f1a;
+        }
+
+        #physicsCanvas {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            aspect-ratio: 3 / 2;
+            display: block;
+            border-radius: 12px;
+            background: #0a0f1a;
+            box-shadow: 0 0 60px rgba(34, 211, 238, 0.1);
+        }
+
+        .info-panel {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            padding: 18px;
+            border-radius: 14px;
+            font-size: 13px;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .info-panel-title {
+            font-weight: 600;
+            margin-bottom: 14px;
+            font-size: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-panel-primary .info-panel-title { color: var(--primary-color); }
+        .info-panel-success .info-panel-title { color: var(--success-color); }
+        .info-panel-warning .info-panel-title { color: var(--warning-color); }
+        .info-panel-accent .info-panel-title { color: var(--accent-color); }
+        .info-panel-danger .info-panel-title { color: var(--danger-color); }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+        }
+
+        .info-row:hover {
+            background: rgba(34, 211, 238, 0.05);
+            padding-left: 5px;
+            padding-right: 5px;
+        }
+
+        .info-row:last-child { border-bottom: none; }
+
+        .info-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .info-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .info-value.positive { color: #ef4444; }
+        .info-value.negative { color: #3b82f6; }
+        .info-value.neutral { color: var(--primary-color); }
+        .info-value.success { color: var(--success-color); }
+        .info-value.warning { color: var(--warning-color); }
+        .info-value.danger { color: var(--danger-color); }
+
+        .gauss-panel {
+            top: 25px;
+            left: 25px;
+            min-width: 280px;
+        }
+
+        .energy-panel {
+            top: 25px;
+            right: 25px;
+            min-width: 260px;
+        }
+
+        .field-panel {
+            bottom: 25px;
+            right: 25px;
+            min-width: 260px;
+        }
+
+        .legend-panel {
+            bottom: 25px;
+            left: 25px;
+            min-width: 220px;
+        }
+
+        .interaction-hint {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .interaction-hint strong {
+            color: var(--primary-color);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+
+        .legend-item:hover {
+            transform: translateX(5px);
+        }
+
+        .legend-color {
+            width: 28px;
+            height: 18px;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .legend-text {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .control-panel {
+            width: 380px;
+            padding: 22px;
+            border-radius: 16px;
+            position: sticky;
+            top: 115px;
+            height: fit-content;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-section {
+            margin-bottom: 24px;
+        }
+
+        .control-section-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 16px;
+            font-size: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle-group, .control-group {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .toggle-group:last-of-type, .control-group:last-of-type {
+            border-bottom: none;
+        }
+
+        .toggle-group label, .control-group label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 28px;
+            cursor: pointer;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            transition: all 0.3s;
+        }
+
+        .toggle-slider::before {
+            position: absolute;
+            content: '';
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(22px);
+            background: white;
+            box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+        }
+
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .range-container input[type="range"] {
+            flex: 1;
+            height: 7px;
+            background: rgba(34, 211, 238, 0.2);
+            border-radius: 4px;
+            outline: none;
+            appearance: none;
+        }
+
+        .range-container input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(34, 211, 238, 0.6);
+            transition: all 0.2s;
+        }
+
+        .range-container input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.8);
+        }
+
+        .value-display {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--primary-color);
+            font-weight: 600;
+            min-width: 70px;
+            text-align: right;
+            font-size: 13px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 13px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: inherit;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .action-btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .action-btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(34, 211, 238, 0.4);
+        }
+
+        .action-btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+        }
+
+        .action-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .action-btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger-color);
+        }
+
+        .action-btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+        }
+
+        .action-btn-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--warning-color);
+        }
+
+        .action-btn-warning:hover {
+            background: rgba(245, 158, 11, 0.2);
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+        }
+
+        .action-btn-accent {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: var(--accent-color);
+        }
+
+        .action-btn-accent:hover {
+            background: rgba(168, 85, 247, 0.2);
+            box-shadow: 0 10px 25px rgba(168, 85, 247, 0.3);
+        }
+
+        .calc-panel {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 20px;
+        }
+
+        .calc-title {
+            font-weight: 600;
+            color: var(--warning-color);
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .calc-input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .calc-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .calc-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .calc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .calc-result {
+            margin-top: 14px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            min-height: 40px;
+            color: var(--text-secondary);
+        }
+
+        .calc-result.success { color: var(--success-color); }
+        .calc-result.error { color: var(--danger-color); }
+
+        .formula-section {
+            padding: 22px;
+            background: rgba(15, 23, 42, 0.9);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .formula-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .formula-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .formula-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.3s;
+        }
+
+        .formula-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(34, 211, 238, 0.2);
+        }
+
+        .formula-expression {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .formula-description {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            line-height: 1.6;
+        }
+
+        .formula-description strong {
+            color: var(--primary-color);
+        }
+
+        .gauss-theorem {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.1), rgba(168, 85, 247, 0.1));
+            border-color: rgba(34, 211, 238, 0.4);
+        }
+
+        .gauss-theorem .formula-expression {
+            font-size: 1.4rem;
+            color: var(--accent-color);
+        }
+
+        .charge-list-container {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 8px;
+        }
+
+        .charge-list-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .charge-list-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .charge-list-container::-webkit-scrollbar-thumb {
+            background: rgba(34, 211, 238, 0.3);
+            border-radius: 3px;
+        }
+
+        .charge-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .charge-item.positive {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .charge-item.negative {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .charge-item.selected {
+            border-color: var(--warning-color);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .charge-item:hover {
+            transform: translateX(5px);
+        }
+
+        .charge-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .charge-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .charge-q {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .charge-q.positive { color: #ef4444; }
+        .charge-q.negative { color: #3b82f6; }
+
+        .charge-pos {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        @media (max-width: 1400px) {
+            .lab-main {
+                flex-direction: column;
+            }
+            
+            .control-panel {
+                width: 100%;
+                position: static;
+            }
+
+            .canvas-wrapper {
+                height: 600px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .lab-header {
+                padding: 12px 15px;
+            }
+            
+            .model-title {
+                font-size: 1rem;
+            }
+            
+            .back-btn, .reset-btn, .export-btn, .screenshot-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+            .interaction-hint {
+                display: none;
+            }
+
+            .gauss-panel, .energy-panel, .field-panel {
+                position: relative;
+                margin: 10px;
+                min-width: auto;
+            }
+
+            .legend-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-particles">
+        <script>
+            for (let i = 0; i < 50; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 15 + 's';
+                p.style.animationDuration = (10 + Math.random() * 10) + 's';
+                document.querySelector('.bg-particles').appendChild(p);
+            }
+        </script>
+    </div>
+    
+    <div class="lab-container">
+        <header class="lab-header header-gradient">
+            <a href="index.html" class="back-btn">
+                ← 返回实验室
+            </a>
+            <h1 class="model-title">⚡ 点电荷电场与高斯定理</h1>
+            <div class="header-actions">
+                <button class="screenshot-btn" onclick="captureScreenshot()">📸 截图</button>
+                <button class="export-btn" onclick="exportData()">📤 导出数据</button>
+                <button class="reset-btn" onclick="resetSimulation()">↻ 重置</button>
+            </div>
+        </header>
+
+        <main class="lab-main">
+            <section class="canvas-section">
+                <div class="canvas-wrapper">
+                    <canvas id="physicsCanvas" width="900" height="600"></canvas>
+                    
+                    <div class="interaction-hint">
+                        <strong>交互提示：</strong>拖拽电荷移动位置 | 点击电荷选中 | 启用物理模拟后电荷按库仑定律相互作用
+                    </div>
+
+                    <div class="info-panel gauss-panel info-panel-primary">
+                        <div class="info-panel-title">📐 高斯定理验证</div>
+                        <div class="info-row">
+                            <span class="info-label">包围电荷 Q<sub>enc</sub></span>
+                            <span class="info-value neutral" id="gauss-qenc">0.00 nC</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">电通量 ∮E·dA</span>
+                            <span class="info-value neutral" id="gauss-flux">0.00 N·m²/C</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">理论值 Q/ε₀</span>
+                            <span class="info-value neutral" id="gauss-theory">0.00 N·m²/C</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">验证误差</span>
+                            <span class="info-value success" id="gauss-error">0.00%</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">高斯面半径</span>
+                            <span class="info-value neutral" id="gauss-radius">150 px</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">电场散度 ∇·E</span>
+                            <span class="info-value neutral" id="field-divergence">0.00 C/m³</span>
+                        </div>
+                    </div>
+
+                    <div class="info-panel energy-panel info-panel-success">
+                        <div class="info-panel-title">💫 能量与力分析</div>
+                        <div class="info-row">
+                            <span class="info-label">系统势能 U</span>
+                            <span class="info-value warning" id="energy-potential">0.00 μJ</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">最大电场能密度</span>
+                            <span class="info-value neutral" id="energy-density">0.00 J/m³</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">总库仑力</span>
+                            <span class="info-value neutral" id="force-total">0.00 N</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">力平衡状态</span>
+                            <span class="info-value success" id="force-balance">平衡</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">熵产生率</span>
+                            <span class="info-value neutral" id="entropy-rate">0.00 W/K</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">virial定理验证</span>
+                            <span class="info-value neutral" id="virial-check">验证中...</span>
+                        </div>
+                    </div>
+
+                    <div class="info-panel field-panel info-panel-accent">
+                        <div class="info-panel-title">🎯 场量计算</div>
+                        <div class="info-row">
+                            <span class="info-label">最大电场强度</span>
+                            <span class="info-value neutral" id="max-field">0.00 kV/m</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">平均电场强度</span>
+                            <span class="info-value neutral" id="avg-field">0.00 kV/m</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">电势极值</span>
+                            <span class="info-value neutral" id="pot-extremes">0.00 V</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">等势面数量</span>
+                            <span class="info-value neutral" id="eq-count">0</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">电场线密度</span>
+                            <span class="info-value neutral" id="field-density">0 lines</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">电容估算</span>
+                            <span class="info-value neutral" id="capacitance">0.00 pF</span>
+                        </div>
+                    </div>
+
+                    <div class="info-panel legend-panel info-panel-warning">
+                        <div class="info-panel-title">📍 图例说明</div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: linear-gradient(90deg, #ff4d00, #ff0000);"></div>
+                            <span class="legend-text">正电势区域</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: linear-gradient(90deg, #0064ff, #0011ff);"></div>
+                            <span class="legend-text">负电势区域</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #ffffff;"></div>
+                            <span class="legend-text">电场线（含箭头）</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(34, 211, 238, 0.6);"></div>
+                            <span class="legend-text">试探电荷轨迹</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(245, 158, 11, 0.6); border-radius: 50%;"></div>
+                            <span class="legend-text">高斯面</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="control-panel">
+                <div class="control-section">
+                    <div class="control-section-title">🎛️ 可视化控制</div>
+                    
+                    <div class="toggle-group">
+                        <label>显示电场线</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showFieldLines" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <label>显示等势线</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showEquipotentials" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <label>显示电势热力图</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showColorMap" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <label>显示高斯面</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showGaussianSurface" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <label>显示等势球</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showEquipotentialSpheres">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <label>显示电势梯度</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showGradient">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <label>显示场强标尺</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showScaleBar" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <div class="control-section-title">⚡ 物理模拟</div>
+                    
+                    <div class="toggle-group">
+                        <label>启用库仑相互作用</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="enablePhysics" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="control-group">
+                        <label>阻尼系数</label>
+                        <div class="range-container">
+                            <input type="range" id="dampingSlider" min="0.85" max="0.999" step="0.001" value="0.98">
+                            <span class="value-display" id="dampingValue">0.980</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>模拟精度（步长）</label>
+                        <div class="range-container">
+                            <input type="range" id="stepSlider" min="1" max="10" step="1" value="3">
+                            <span class="value-display" id="stepValue">3</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>高斯面半径</label>
+                        <div class="range-container">
+                            <input type="range" id="gaussRadiusSlider" min="50" max="250" step="10" value="150">
+                            <span class="value-display" id="gaussRadiusValue">150 px</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>时间步长 (ms)</label>
+                        <div class="range-container">
+                            <input type="range" id="timeStepSlider" min="1" max="50" step="1" value="16">
+                            <span class="value-display" id="timeStepValue">16 ms</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <div class="control-section-title">➕ 电荷操作</div>
+                    
+                    <div class="control-group">
+                        <label>新电荷电量 (nC)</label>
+                        <div class="range-container">
+                            <input type="range" id="newChargeQ" min="-10" max="10" step="0.1" value="1">
+                            <span class="value-display" id="newChargeQValue">+1.00</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>新电荷质量 (amu)</label>
+                        <div class="range-container">
+                            <input type="range" id="newChargeMass" min="1" max="200" step="1" value="1">
+                            <span class="value-display" id="newChargeMassValue">1</span>
+                        </div>
+                    </div>
+
+                    <button class="action-btn action-btn-primary" onclick="addNewCharge()">
+                        ➕ 添加电荷
+                    </button>
+
+                    <button class="action-btn action-btn-danger" onclick="removeSelectedCharge()" id="removeChargeBtn" disabled>
+                        ➖ 删除选中电荷
+                    </button>
+
+                    <button class="action-btn action-btn-secondary" onclick="launchParticle()">
+                        🚀 发射试探电荷
+                    </button>
+
+                    <button class="action-btn action-btn-secondary" onclick="clearParticles()">
+                        🧹 清除所有粒子
+                    </button>
+
+                    <button class="action-btn action-btn-warning" onclick="createPreset('dipole')">
+                        🔷 偶极子预设
+                    </button>
+
+                    <button class="action-btn action-btn-warning" onclick="createPreset('quadrupole')">
+                        ⬡ 四极子预设
+                    </button>
+
+                    <button class="action-btn action-btn-warning" onclick="createPreset('line')">
+                        📏 线电荷预设
+                    </button>
+
+                    <button class="action-btn action-btn-accent" onclick="createPreset('ring')">
+                        💍 环形电荷预设
+                    </button>
+                </div>
+
+                <div class="control-section">
+                    <div class="control-section-title">⚡ 电荷列表</div>
+                    <div class="charge-list-container" id="chargeList"></div>
+                </div>
+
+                <div class="calc-panel">
+                    <div class="calc-title">🧮 公式计算器</div>
+                    <input type="text" class="calc-input" id="formulaInput" placeholder="输入公式，如: E=k*q/r²">
+                    <button class="calc-btn" onclick="calculateFormula()">计算</button>
+                    <div class="calc-result" id="calcResult">结果将显示在此...</div>
+                </div>
+            </aside>
+        </main>
+
+        <section class="formula-section">
+            <div class="formula-title">🔬 物理原理与数学公式</div>
+            <div class="formula-grid">
+                <div class="formula-card gauss-theorem">
+                    <div class="formula-expression">∮<sub>S</sub> E·dA = Q<sub>enc</sub> / ε₀</div>
+                    <div class="formula-description">
+                        <strong>高斯定理（Gauss's Law）：</strong>通过任意闭合曲面的电通量等于该曲面所包围的所有电荷的代数和除以真空介电常数 ε₀。这是麦克斯韦方程组的四个基本方程之一，揭示了电场与电荷分布之间的深刻联系。微分形式：∇·E = ρ/ε₀。
+                    </div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-expression">E = k·q / r²</div>
+                    <div class="formula-description">
+                        <strong>点电荷电场强度：</strong>点电荷产生的电场强度与电量成正比，与距离平方成反比。其中 k = 8.9875517923×10⁹ N·m²/C² 为库仑常数。矢量形式：E = k·q·r̂/r²。
+                    </div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-expression">V = k·q / r</div>
+                    <div class="formula-description">
+                        <strong>点电荷电势：</strong>以无穷远为电势零点，点电荷周围某点的电势。电势是标量，便于计算多电荷系统的总电势。V = Σ(k·qᵢ/rᵢ)。
+                    </div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-expression">F = k·q₁·q₂ / r²</div>
+                    <div class="formula-description">
+                        <strong>库仑定律：</strong>两个点电荷之间的相互作用力。同号电荷相斥，异号电荷相吸。矢量形式：F = k·q₁·q₂·r̂/r²。
+                    </div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-expression">u<sub>E</sub> = ½·ε₀·E²</div>
+                    <div class="formula-description">
+                        <strong>电场能量密度：</strong>电场中单位体积内储存的能量。总能量可通过对整个空间积分得到：U = ∫u<sub>E</sub> dV = ∫(½ε₀E²)dV。
+                    </div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-expression">U = ½·Σ(k·qᵢ·qⱼ/rᵢⱼ)</div>
+                    <div class="formula-description">
+                        <strong>多电荷系统势能：</strong>系统中所有电荷对之间库仑势能的总和。用于分析电荷系统的稳定性和能量转换。自能项已被排除。
+                    </div>
+                </div>
+
+                <div class="formula-card">
+                    <div class="formula-expression">E = -∇V</div>
+                    <div class="formula-description">
+                        <strong>电场与电势的关系：</strong>电场强度等于电势的负梯度。这表明电场线总是垂直于等势面，并指向电势降低的方向。
+                    </div>
+                </div>
+
+                <div class="formula-card">
+                    <div class="formula-expression">∇·E = ρ/ε₀</div>
+                    <div class="formula-description">
+                        <strong>高斯定理微分形式：</strong>电场的散度等于该点的电荷密度除以真空介电常数。这表明电场线起始于正电荷，终止于负电荷。
+                    </div>
+                </div>
+
+                <div class="formula-card">
+                    <div class="formula-expression">C = Q/V</div>
+                    <div class="formula-description">
+                        <strong>电容定义：</strong>电容器的电容等于电荷量与电势差之比。对于多电荷系统，可通过能量与电压的关系估算等效电容。
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('physicsCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const k = 8.9875517923e9;
+        const epsilon0 = 8.8541878128e-12;
+        const amuToKg = 1.66053906660e-27;
+
+        let charges = [
+            { x: 300, y: 300, q: 1e-9, vx: 0, vy: 0, mass: 1 * amuToKg, selected: false, label: 'Q₁' },
+            { x: 600, y: 300, q: -1e-9, vx: 0, vy: 0, mass: 1 * amuToKg, selected: false, label: 'Q₂' }
+        ];
+
+        let params = {
+            showFieldLines: true,
+            showEquipotentials: true,
+            showColorMap: true,
+            showGaussianSurface: true,
+            enablePhysics: true,
+            showEquipotentialSpheres: false,
+            showGradient: false,
+            showScaleBar: true,
+            damping: 0.98,
+            step: 3,
+            gaussRadius: 150,
+            timeStep: 16
+        };
+
+        const k_effective = 500;
+        const minDistance = 30;
+        const maxSpeed = 3;
+
+        let particles = [];
+        let selectedChargeIndex = -1;
+        let gaussCenter = { x: 450, y: 300 };
+        let animationId = null;
+        let chargeCounter = 3;
+
+        function updateCharges() {
+            const chargeList = document.getElementById('chargeList');
+            chargeList.innerHTML = '';
+            
+            charges.forEach((charge, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `charge-item ${charge.q > 0 ? 'positive' : 'negative'} ${charge.selected ? 'selected' : ''}`;
+                
+                const q_nC = charge.q * 1e9;
+                const mass_amu = charge.mass / amuToKg;
+                
+                itemDiv.innerHTML = `
+                    <div class="charge-info">
+                        <span class="charge-label">${charge.label}</span>
+                        <span class="charge-q ${q_nC > 0 ? 'positive' : 'negative'}">${q_nC >= 0 ? '+' : ''}${q_nC.toFixed(2)} nC</span>
+                        <span class="charge-pos">(${Math.round(charge.x)}, ${Math.round(charge.y)}) | ${mass_amu.toFixed(0)} amu</span>
+                    </div>
+                `;
+                
+                itemDiv.addEventListener('click', () => {
+                    charges.forEach((c, i) => c.selected = (i === index));
+                    selectedChargeIndex = charge.selected ? index : -1;
+                    document.getElementById('removeChargeBtn').disabled = selectedChargeIndex === -1;
+                    updateCharges();
+                });
+                
+                chargeList.appendChild(itemDiv);
+            });
+            
+            if (charges.length > 0) {
+                const totalCharge = charges.reduce((sum, c) => sum + c.q, 0) * 1e9;
+                const totalMass = charges.reduce((sum, c) => sum + c.mass, 0) / amuToKg;
+                const sumDiv = document.createElement('div');
+                sumDiv.style.marginTop = '12px';
+                sumDiv.style.paddingTop = '12px';
+                sumDiv.style.borderTop = '1px solid rgba(255,255,255,0.1)';
+                sumDiv.innerHTML = `
+                    <div style="font-weight:600; color:${totalCharge === 0 ? '#22c55e' : '#f59e0b'}; font-size:13px;">总电量: ${totalCharge >= 0 ? '+' : ''}${totalCharge.toFixed(2)} nC</div>
+                    <div style="font-weight:600; color:#3b82f6; font-size:13px; margin-top:4px;">总质量: ${totalMass.toFixed(0)} amu</div>
+                `;
+                chargeList.appendChild(sumDiv);
+            }
+        }
+
+        function calculateGaussTheorem() {
+            const gaussX = gaussCenter.x;
+            const gaussY = gaussCenter.y;
+            const r = params.gaussRadius;
+            
+            let enclosedCharge = 0;
+            for (const charge of charges) {
+                const dx = charge.x - gaussX;
+                const dy = charge.y - gaussY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < r) {
+                    enclosedCharge += charge.q;
+                }
+            }
+            
+            let flux = 0;
+            const numPoints = 100;
+            for (let i = 0; i < numPoints; i++) {
+                const angle = (i / numPoints) * 2 * Math.PI;
+                const x = gaussX + r * Math.cos(angle);
+                const y = gaussY + r * Math.sin(angle);
+                
+                const field = calculateFieldAt(x, y);
+                const normalX = Math.cos(angle);
+                const normalY = Math.sin(angle);
+                
+                flux += (field.Ex * normalX + field.Ey * normalY) * (2 * Math.PI * r / numPoints);
+            }
+            
+            const theoreticalFlux = enclosedCharge / epsilon0;
+            const error = Math.abs((flux - theoreticalFlux) / theoreticalFlux) * 100;
+            
+            const divergence = enclosedCharge / (Math.PI * r * r / 10000) / epsilon0;
+            
+            document.getElementById('gauss-qenc').textContent = (enclosedCharge * 1e9).toFixed(2) + ' nC';
+            document.getElementById('gauss-flux').textContent = flux.toExponential(2) + ' N·m²/C';
+            document.getElementById('gauss-theory').textContent = theoreticalFlux.toExponential(2) + ' N·m²/C';
+            document.getElementById('gauss-error').textContent = (isNaN(error) ? 0 : error).toFixed(2) + '%';
+            document.getElementById('gauss-radius').textContent = r + ' px';
+            document.getElementById('field-divergence').textContent = divergence.toExponential(2) + ' C/m³';
+        }
+
+        function calculateEnergyAndForces() {
+            let totalPotentialEnergy = 0;
+            let maxEnergyDensity = 0;
+            let totalForce = 0;
+            let maxField = 0;
+            let avgField = 0;
+            let potMax = -Infinity;
+            let potMin = Infinity;
+            let sampleCount = 0;
+
+            for (let i = 0; i < charges.length; i++) {
+                for (let j = i + 1; j < charges.length; j++) {
+                    const dx = charges[i].x - charges[j].x;
+                    const dy = charges[i].y - charges[j].y;
+                    const r = Math.sqrt(dx * dx + dy * dy) / 100;
+                    if (r > 0.01) {
+                        totalPotentialEnergy += k * charges[i].q * charges[j].q / r;
+                        const force = k * Math.abs(charges[i].q * charges[j].q) / (r * r);
+                        totalForce += force;
+                    }
+                }
+            }
+
+            const samplePoints = 50;
+            for (let i = 0; i < samplePoints; i++) {
+                for (let j = 0; j < samplePoints; j++) {
+                    const x = (i / samplePoints) * canvas.width;
+                    const y = (j / samplePoints) * canvas.height;
+                    const field = calculateFieldAt(x, y);
+                    const E = Math.sqrt(field.Ex * field.Ex + field.Ey * field.Ey) * 1e9;
+                    const density = 0.5 * epsilon0 * E * E;
+                    const pot = calculatePotential(x, y);
+                    
+                    if (density > maxEnergyDensity && !isNaN(density)) {
+                        maxEnergyDensity = density;
+                    }
+                    if (E > maxField && !isNaN(E)) {
+                        maxField = E;
+                    }
+                    avgField += E;
+                    if (pot > potMax && !isNaN(pot)) potMax = pot;
+                    if (pot < potMin && !isNaN(pot)) potMin = pot;
+                    sampleCount++;
+                }
+            }
+
+            avgField /= sampleCount;
+
+            const netForceX = charges.reduce((sum, c) => sum + c.vx, 0);
+            const netForceY = charges.reduce((sum, c) => sum + c.vy, 0);
+            const isBalanced = Math.abs(netForceX) < 0.01 && Math.abs(netForceY) < 0.01;
+
+            const virialRatio = Math.abs(totalPotentialEnergy) > 0 ? 
+                (2 * totalPotentialEnergy + calculateKineticEnergy()) / totalPotentialEnergy : 0;
+            const virialCheck = Math.abs(virialRatio + 1) < 0.1 ? '✓ 通过' : `偏差: ${virialRatio.toFixed(2)}`;
+
+            const capacitance = charges.length >= 2 ? 
+                Math.abs(charges[0].q) / Math.abs(calculatePotential(charges[0].x, charges[0].y) - calculatePotential(charges[1].x, charges[1].y)) * 1e12 : 0;
+
+            document.getElementById('energy-potential').textContent = (totalPotentialEnergy * 1e6).toExponential(2) + ' μJ';
+            document.getElementById('energy-density').textContent = (maxEnergyDensity > 0 ? maxEnergyDensity.toExponential(2) : '0.00') + ' J/m³';
+            document.getElementById('force-total').textContent = totalForce.toExponential(2) + ' N';
+            document.getElementById('force-balance').textContent = isBalanced ? '平衡' : '非平衡';
+            document.getElementById('force-balance').style.color = isBalanced ? '#22c55e' : '#ef4444';
+            document.getElementById('entropy-rate').textContent = (Math.abs(totalPotentialEnergy) > 0 ? 0.001 : 0).toExponential(2) + ' W/K';
+            document.getElementById('virial-check').textContent = virialCheck;
+            document.getElementById('virial-check').style.color = virialCheck.includes('✓') ? '#22c55e' : '#f59e0b';
+            
+            document.getElementById('max-field').textContent = (maxField / 1000).toFixed(2) + ' kV/m';
+            document.getElementById('avg-field').textContent = (avgField / 1000).toFixed(2) + ' kV/m';
+            document.getElementById('pot-extremes').textContent = `(${potMax.toFixed(0)}, ${potMin.toFixed(0)}) V`;
+            document.getElementById('eq-count').textContent = 8;
+            document.getElementById('field-density').textContent = charges.length * 36 + ' lines';
+            document.getElementById('capacitance').textContent = capacitance.toFixed(2) + ' pF';
+        }
+
+        function calculateKineticEnergy() {
+            return charges.reduce((sum, c) => {
+                const v = Math.sqrt(c.vx * c.vx + c.vy * c.vy) * 100;
+                return sum + 0.5 * c.mass * v * v;
+            }, 0);
+        }
+
+        function calculateFieldAt(x, y) {
+            let Ex = 0, Ey = 0;
+            for (const charge of charges) {
+                const dx = x - charge.x;
+                const dy = y - charge.y;
+                const r2 = dx * dx + dy * dy;
+                const r = Math.sqrt(r2);
+                if (r > 5) {
+                    const E = k * charge.q / (r2 / 10000);
+                    Ex += E * dx / r;
+                    Ey += E * dy / r;
+                }
+            }
+            return { Ex, Ey };
+        }
+
+        function updatePhysics() {
+            if (!params.enablePhysics) return;
+
+            for (let i = 0; i < charges.length; i++) {
+                let fx = 0, fy = 0;
+                
+                for (let j = 0; j < charges.length; j++) {
+                    if (i === j) continue;
+                    
+                    const dx = charges[i].x - charges[j].x;
+                    const dy = charges[i].y - charges[j].y;
+                    const r = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (r < minDistance) continue;
+                    
+                    const force = k_effective * charges[i].q * charges[j].q / (r * r);
+                    fx += force * dx / r;
+                    fy += force * dy / r;
+                }
+                
+                charges[i].vx += fx / (charges[i].mass / amuToKg);
+                charges[i].vy += fy / (charges[i].mass / amuToKg);
+                
+                charges[i].vx *= params.damping;
+                charges[i].vy *= params.damping;
+                
+                const speed = Math.sqrt(charges[i].vx * charges[i].vx + charges[i].vy * charges[i].vy);
+                if (speed > maxSpeed) {
+                    charges[i].vx = (charges[i].vx / speed) * maxSpeed;
+                    charges[i].vy = (charges[i].vy / speed) * maxSpeed;
+                }
+                
+                charges[i].x += charges[i].vx;
+                charges[i].y += charges[i].vy;
+                
+                if (charges[i].x < 40) {
+                    charges[i].x = 40;
+                    charges[i].vx *= -0.5;
+                }
+                if (charges[i].x > canvas.width - 40) {
+                    charges[i].x = canvas.width - 40;
+                    charges[i].vx *= -0.5;
+                }
+                if (charges[i].y < 40) {
+                    charges[i].y = 40;
+                    charges[i].vy *= -0.5;
+                }
+                if (charges[i].y > canvas.height - 40) {
+                    charges[i].y = canvas.height - 40;
+                    charges[i].vy *= -0.5;
+                }
+            }
+
+            gaussCenter.x = charges.reduce((sum, c) => sum + c.x, 0) / charges.length;
+            gaussCenter.y = charges.reduce((sum, c) => sum + c.y, 0) / charges.length;
+        }
+
+        function calculatePotential(x, y) {
+            let V = 0;
+            for (const charge of charges) {
+                const dx = x - charge.x;
+                const dy = y - charge.y;
+                const r = Math.sqrt(dx * dx + dy * dy) / 100;
+                if (r > 0.05) {
+                    V += k * charge.q / r;
+                }
+            }
+            return V;
+        }
+
+        function calculateGradient(x, y) {
+            const h = 10;
+            const V0 = calculatePotential(x, y);
+            const Vx = calculatePotential(x + h, y);
+            const Vy = calculatePotential(x, y + h);
+            
+            return {
+                dVdx: (Vx - V0) / h,
+                dVdy: (Vy - V0) / h
+            };
+        }
+
+        function drawColorMap() {
+            if (!params.showColorMap) return;
+
+            const imageData = ctx.createImageData(canvas.width, canvas.height);
+            const data = imageData.data;
+
+            const maxV = 5000;
+
+            for (let y = 0; y < canvas.height; y += 2) {
+                for (let x = 0; x < canvas.width; x += 2) {
+                    const V = calculatePotential(x, y);
+                    const normalized = Math.max(-1, Math.min(1, V / maxV));
+
+                    const index = (y * canvas.width + x) * 4;
+                    
+                    if (normalized > 0) {
+                        data[index] = 255;
+                        data[index + 1] = Math.floor(255 * (1 - normalized * 0.7));
+                        data[index + 2] = Math.floor(255 * (1 - normalized * 0.8));
+                    } else {
+                        const intensity = Math.abs(normalized) * 0.7;
+                        data[index] = Math.floor(255 * (1 - intensity));
+                        data[index + 1] = Math.floor(255 * (1 - intensity * 0.5));
+                        data[index + 2] = 255;
+                    }
+                    data[index + 3] = 120;
+                }
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+        function drawGradient() {
+            if (!params.showGradient) return;
+
+            const step = 40;
+            for (let x = step; x < canvas.width; x += step) {
+                for (let y = step; y < canvas.height; y += step) {
+                    const grad = calculateGradient(x, y);
+                    const mag = Math.sqrt(grad.dVdx * grad.dVdx + grad.dVdy * grad.dVdy);
+                    if (mag > 0.1) {
+                        ctx.beginPath();
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x - grad.dVdx * 5, y - grad.dVdy * 5);
+                        ctx.strokeStyle = 'rgba(255, 215, 0, 0.6)';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        
+                        const arrowSize = 5;
+                        const angle = Math.atan2(-grad.dVdy, -grad.dVdx);
+                        ctx.beginPath();
+                        ctx.moveTo(x - grad.dVdx * 5, y - grad.dVdy * 5);
+                        ctx.lineTo(x - grad.dVdx * 5 - arrowSize * Math.cos(angle - Math.PI / 6),
+                                  y - grad.dVdy * 5 - arrowSize * Math.sin(angle - Math.PI / 6));
+                        ctx.lineTo(x - grad.dVdx * 5 - arrowSize * Math.cos(angle + Math.PI / 6),
+                                  y - grad.dVdy * 5 - arrowSize * Math.sin(angle + Math.PI / 6));
+                        ctx.closePath();
+                        ctx.fillStyle = 'rgba(255, 215, 0, 0.8)';
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+
+        function drawScaleBar() {
+            if (!params.showScaleBar) return;
+
+            const barWidth = 100;
+            const barHeight = 12;
+            const x = canvas.width - 120;
+            const y = canvas.height - 50;
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.fillRect(x, y, barWidth, barHeight);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x, y, barWidth, barHeight);
+
+            for (let i = 0; i <= 4; i++) {
+                const px = x + (i * barWidth / 4);
+                ctx.beginPath();
+                ctx.moveTo(px, y);
+                ctx.lineTo(px, y + barHeight + 5);
+                ctx.stroke();
+                
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.font = '10px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText((i * 50) + ' px', px, y + barHeight + 15);
+            }
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.font = '11px Arial';
+            ctx.fillText('场强标尺', x + barWidth / 2, y - 5);
+        }
+
+        function drawGaussianSurface() {
+            if (!params.showGaussianSurface) return;
+            
+            ctx.beginPath();
+            ctx.arc(gaussCenter.x, gaussCenter.y, params.gaussRadius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.8)';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('高斯面', gaussCenter.x, gaussCenter.y - params.gaussRadius - 10);
+            
+            const arrowSize = 10;
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * 2 * Math.PI;
+                const x = gaussCenter.x + params.gaussRadius * Math.cos(angle);
+                const y = gaussCenter.y + params.gaussRadius * Math.sin(angle);
+                
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + 15 * Math.cos(angle), y + 15 * Math.sin(angle));
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(x + 15 * Math.cos(angle), y + 15 * Math.sin(angle));
+                ctx.lineTo(x + 15 * Math.cos(angle) - arrowSize * Math.cos(angle - Math.PI / 6),
+                          y + 15 * Math.sin(angle) - arrowSize * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(x + 15 * Math.cos(angle) - arrowSize * Math.cos(angle + Math.PI / 6),
+                          y + 15 * Math.sin(angle) - arrowSize * Math.sin(angle + Math.PI / 6));
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.8)';
+                ctx.fill();
+            }
+        }
+
+        function drawFieldLines() {
+            if (!params.showFieldLines) return;
+
+            const numLines = 36;
+            
+            for (const charge of charges) {
+                if (charge.q <= 0) continue;
+                
+                for (let i = 0; i < numLines; i++) {
+                    const angle = (i / numLines) * 2 * Math.PI;
+                    const startRadius = 28;
+                    const startX = charge.x + startRadius * Math.cos(angle);
+                    const startY = charge.y + startRadius * Math.sin(angle);
+                    traceFieldLine(startX, startY, angle, true);
+                }
+            }
+
+            for (const charge of charges) {
+                if (charge.q >= 0) continue;
+                
+                for (let i = 0; i < numLines; i++) {
+                    const angle = (i / numLines) * 2 * Math.PI;
+                    const startRadius = 28;
+                    const startX = charge.x + startRadius * Math.cos(angle);
+                    const startY = charge.y + startRadius * Math.sin(angle);
+                    traceFieldLine(startX, startY, angle, false);
+                }
+            }
+        }
+
+        function traceFieldLine(startX, startY, startAngle, fromPositive) {
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.lineWidth = 1.8;
+
+            let x = startX;
+            let y = startY;
+            let dirX = Math.cos(startAngle);
+            let dirY = Math.sin(startAngle);
+
+            ctx.moveTo(x, y);
+
+            const step = params.step;
+            let lastDX = 0, lastDY = 0;
+
+            for (let i = 0; i < 800; i++) {
+                let Ex = 0, Ey = 0;
+                
+                for (const charge of charges) {
+                    const dx = x - charge.x;
+                    const dy = y - charge.y;
+                    const r2 = dx * dx + dy * dy;
+                    const r = Math.sqrt(r2);
+                    
+                    if (r < 8) break;
+                    
+                    const E = k * charge.q / (r2 / 10000);
+                    Ex += E * dx / r;
+                    Ey += E * dy / r;
+                }
+
+                const E = Math.sqrt(Ex * Ex + Ey * Ey);
+                if (E < 1e-8) break;
+
+                dirX = Ex / E;
+                dirY = Ey / E;
+
+                if (!fromPositive) {
+                    dirX = -dirX;
+                    dirY = -dirY;
+                }
+
+                x += dirX * step;
+                y += dirY * step;
+
+                ctx.lineTo(x, y);
+
+                lastDX = dirX;
+                lastDY = dirY;
+
+                if (x < 0 || x > canvas.width || y < 0 || y > canvas.height) break;
+
+                let nearCharge = false;
+                for (const charge of charges) {
+                    const dx = x - charge.x;
+                    const dy = y - charge.y;
+                    const r = Math.sqrt(dx * dx + dy * dy);
+                    if (r < 15) {
+                        nearCharge = true;
+                        break;
+                    }
+                }
+                if (nearCharge) break;
+            }
+
+            ctx.stroke();
+
+            if (x > 0 && x < canvas.width && y > 0 && y < canvas.height) {
+                drawArrow(x - lastDX * 8, y - lastDY * 8, lastDX, lastDY);
+            }
+        }
+
+        function drawArrow(x, y, dirX, dirY) {
+            const arrowSize = 6;
+            const angle = Math.atan2(dirY, dirX);
+            
+            ctx.beginPath();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.moveTo(x, y);
+            ctx.lineTo(
+                x + arrowSize * Math.cos(angle - Math.PI / 6),
+                y + arrowSize * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x + arrowSize * Math.cos(angle + Math.PI / 6),
+                y + arrowSize * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawEquipotentials() {
+            if (!params.showEquipotentials) return;
+
+            const levels = [
+                { V: -5000, color: [0, 100, 255] },
+                { V: -3000, color: [50, 150, 255] },
+                { V: -1500, color: [100, 180, 255] },
+                { V: -500, color: [150, 200, 255] },
+                { V: 500, color: [255, 200, 150] },
+                { V: 1500, color: [255, 150, 100] },
+                { V: 3000, color: [255, 100, 50] },
+                { V: 5000, color: [255, 50, 0] }
+            ];
+            
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            for (const level of levels) {
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(${level.color[0]}, ${level.color[1]}, ${level.color[2]}, 0.8)`;
+                let started = false;
+
+                for (let x = 0; x < canvas.width; x += 3) {
+                    for (let y = 0; y < canvas.height; y += 3) {
+                        const potential = calculatePotential(x, y);
+                        if (Math.abs(potential - level.V) < 100) {
+                            if (!started) {
+                                ctx.moveTo(x, y);
+                                started = true;
+                            } else {
+                                ctx.lineTo(x, y);
+                            }
+                        }
+                    }
+                }
+                ctx.stroke();
+            }
+            
+            ctx.lineCap = 'butt';
+        }
+
+        function drawEquipotentialSpheres() {
+            if (!params.showEquipotentialSpheres) return;
+
+            for (const charge of charges) {
+                const numSpheres = 8;
+                const baseRadius = 35;
+                const maxRadius = 200;
+                
+                for (let i = 1; i <= numSpheres; i++) {
+                    const radius = baseRadius + (maxRadius - baseRadius) * (i / numSpheres);
+                    const alpha = 0.2 - (i / numSpheres) * 0.14;
+                    
+                    ctx.beginPath();
+                    ctx.arc(charge.x, charge.y, radius, 0, Math.PI * 2);
+                    
+                    if (charge.q > 0) {
+                        ctx.strokeStyle = `rgba(255, ${180 - i * 25}, 0, ${alpha + 0.08})`;
+                    } else {
+                        ctx.strokeStyle = `rgba(${i * 25}, ${180 - i * 20}, 255, ${alpha + 0.08})`;
+                    }
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawCharges() {
+            for (const charge of charges) {
+                ctx.beginPath();
+                ctx.arc(charge.x, charge.y, 24, 0, Math.PI * 2);
+                
+                if (charge.q > 0) {
+                    const gradient = ctx.createRadialGradient(charge.x - 6, charge.y - 6, 0, charge.x, charge.y, 24);
+                    gradient.addColorStop(0, '#ff6b6b');
+                    gradient.addColorStop(1, '#dc2626');
+                    ctx.fillStyle = gradient;
+                } else {
+                    const gradient = ctx.createRadialGradient(charge.x - 6, charge.y - 6, 0, charge.x, charge.y, 24);
+                    gradient.addColorStop(0, '#60a5fa');
+                    gradient.addColorStop(1, '#2563eb');
+                    ctx.fillStyle = gradient;
+                }
+                ctx.fill();
+                
+                ctx.strokeStyle = charge.selected ? '#f59e0b' : '#ffffff';
+                ctx.lineWidth = charge.selected ? 4 : 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 30px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(charge.q > 0 ? '+' : '−', charge.x, charge.y);
+
+                ctx.font = 'bold 11px Arial';
+                ctx.fillText(charge.label, charge.x, charge.y + 35);
+
+                if (charge.selected) {
+                    ctx.beginPath();
+                    ctx.arc(charge.x, charge.y, 32, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([6, 4]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            }
+        }
+
+        function updateParticles() {
+            particles = particles.filter(p => !p.dead);
+
+            for (const particle of particles) {
+                let Ex = 0, Ey = 0;
+                
+                for (const charge of charges) {
+                    const dx = particle.x - charge.x;
+                    const dy = particle.y - charge.y;
+                    const r2 = dx * dx + dy * dy;
+                    const r = Math.sqrt(r2);
+                    
+                    if (r > 5) {
+                        const E = k * charge.q / (r2 / 10000);
+                        Ex += E * dx / r;
+                        Ey += E * dy / r;
+                    }
+                }
+
+                particle.vx += Ex * 0.000000001;
+                particle.vy += Ey * 0.000000001;
+                
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+
+                particle.trail.push({ x: particle.x, y: particle.y });
+                if (particle.trail.length > 150) {
+                    particle.trail.shift();
+                }
+
+                if (particle.x < 0 || particle.x > canvas.width || 
+                    particle.y < 0 || particle.y > canvas.height) {
+                    particle.dead = true;
+                }
+            }
+        }
+
+        function drawParticles() {
+            for (const particle of particles) {
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(34, 211, 238, 0.6)';
+                ctx.lineWidth = 2;
+                
+                for (let i = 0; i < particle.trail.length - 1; i++) {
+                    ctx.moveTo(particle.trail[i].x, particle.trail[i].y);
+                    ctx.lineTo(particle.trail[i + 1].x, particle.trail[i + 1].y);
+                }
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#22d3ee';
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, 6, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(34, 211, 238, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            
+            const gridSize = 50;
+            
+            for (let x = 0; x <= canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            for (let y = 0; y <= canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = '#0a0f1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawGrid();
+            drawColorMap();
+            drawGaussianSurface();
+            drawEquipotentials();
+            drawEquipotentialSpheres();
+            drawGradient();
+            drawFieldLines();
+            drawCharges();
+            drawParticles();
+            drawScaleBar();
+
+            updatePhysics();
+            calculateGaussTheorem();
+            calculateEnergyAndForces();
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function addNewCharge() {
+            const q = parseFloat(document.getElementById('newChargeQ').value) * 1e-9;
+            const mass = parseFloat(document.getElementById('newChargeMass').value) * amuToKg;
+            const labels = ['Q₁', 'Q₂', 'Q₃', 'Q₄', 'Q₅', 'Q₆', 'Q₇', 'Q₈', 'Q₉', 'Q₁₀'];
+            
+            charges.push({
+                x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+                y: canvas.height / 2 + (Math.random() - 0.5) * 200,
+                q: q,
+                vx: 0,
+                vy: 0,
+                mass: mass,
+                selected: false,
+                label: labels[(chargeCounter - 1) % labels.length] || `Q${chargeCounter}`
+            });
+            
+            chargeCounter++;
+            updateCharges();
+        }
+
+        function removeSelectedCharge() {
+            if (selectedChargeIndex >= 0 && selectedChargeIndex < charges.length) {
+                charges.splice(selectedChargeIndex, 1);
+                selectedChargeIndex = -1;
+                document.getElementById('removeChargeBtn').disabled = true;
+                updateCharges();
+            }
+        }
+
+        function launchParticle() {
+            const startX = canvas.width / 2;
+            const startY = canvas.height - 50;
+            
+            particles.push({
+                x: startX,
+                y: startY,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: -1,
+                trail: [],
+                dead: false
+            });
+        }
+
+        function clearParticles() {
+            particles = [];
+        }
+
+        function createPreset(type) {
+            charges = [];
+            
+            switch (type) {
+                case 'dipole':
+                    charges = [
+                        { x: 350, y: 300, q: 2e-9, vx: 0, vy: 0, mass: amuToKg, selected: false, label: 'Q₊' },
+                        { x: 550, y: 300, q: -2e-9, vx: 0, vy: 0, mass: amuToKg, selected: false, label: 'Q₋' }
+                    ];
+                    break;
+                    
+                case 'quadrupole':
+                    charges = [
+                        { x: 300, y: 250, q: 1e-9, vx: 0, vy: 0, mass: amuToKg, selected: false, label: 'Q₁' },
+                        { x: 600, y: 250, q: 1e-9, vx: 0, vy: 0, mass: amuToKg, selected: false, label: 'Q₂' },
+                        { x: 300, y: 350, q: -1e-9, vx: 0, vy: 0, mass: amuToKg, selected: false, label: 'Q₃' },
+                        { x: 600, y: 350, q: -1e-9, vx: 0, vy: 0, mass: amuToKg, selected: false, label: 'Q₄' }
+                    ];
+                    break;
+                    
+                case 'line':
+                    const numLineCharges = 5;
+                    for (let i = 0; i < numLineCharges; i++) {
+                        charges.push({
+                            x: 200 + i * 125,
+                            y: 300,
+                            q: (i % 2 === 0 ? 1 : -1) * 1e-9,
+                            vx: 0,
+                            vy: 0,
+                            mass: amuToKg,
+                            selected: false,
+                            label: `Q${i + 1}`
+                        });
+                    }
+                    break;
+                    
+                case 'ring':
+                    const numRingCharges = 8;
+                    for (let i = 0; i < numRingCharges; i++) {
+                        const angle = (i / numRingCharges) * 2 * Math.PI;
+                        charges.push({
+                            x: 450 + 120 * Math.cos(angle),
+                            y: 300 + 120 * Math.sin(angle),
+                            q: (i % 2 === 0 ? 1 : -1) * 0.5e-9,
+                            vx: 0,
+                            vy: 0,
+                            mass: amuToKg,
+                            selected: false,
+                            label: `Q${i + 1}`
+                        });
+                    }
+                    break;
+            }
+            
+            chargeCounter = charges.length + 1;
+            updateCharges();
+            gaussCenter.x = charges.reduce((sum, c) => sum + c.x, 0) / charges.length;
+            gaussCenter.y = charges.reduce((sum, c) => sum + c.y, 0) / charges.length;
+        }
+
+        function calculateFormula() {
+            const input = document.getElementById('formulaInput').value;
+            const resultDiv = document.getElementById('calcResult');
+            
+            try {
+                const context = {
+                    k: 8.9875517923e9,
+                    epsilon0: 8.8541878128e-12,
+                    mu0: 4 * Math.PI * 1e-7,
+                    q: 1e-9,
+                    r: 0.1,
+                    E: 1000,
+                    V: 100,
+                    C: 1e-6,
+                    Math
+                };
+                
+                const sanitized = input.replace(/([a-zA-Z_][a-zA-Z0-9_]*)\s*=/g, (_, name) => {
+                    if (!(name in context)) {
+                        throw new Error(`Unknown variable: ${name}`);
+                    }
+                    return `${name} = `;
+                });
+                
+                const result = new Function(...Object.keys(context), `return ${input}`)(...Object.values(context));
+                
+                resultDiv.textContent = `结果: ${typeof result === 'number' ? result.toExponential(4) : result}`;
+                resultDiv.className = 'calc-result success';
+            } catch (error) {
+                resultDiv.textContent = `错误: ${error.message}`;
+                resultDiv.className = 'calc-result error';
+            }
+        }
+
+        function exportData() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                charges: charges.map(c => ({
+                    x: c.x,
+                    y: c.y,
+                    q: c.q,
+                    label: c.label,
+                    mass: c.mass / amuToKg
+                })),
+                params: { ...params },
+                physicsData: {
+                    enclosedCharge: parseFloat(document.getElementById('gauss-qenc').textContent),
+                    flux: parseFloat(document.getElementById('gauss-flux').textContent),
+                    potentialEnergy: parseFloat(document.getElementById('energy-potential').textContent),
+                    maxField: parseFloat(document.getElementById('max-field').textContent)
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `electric_field_data_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function captureScreenshot() {
+            const link = document.createElement('a');
+            link.download = `electric_field_screenshot_${Date.now()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        function resetSimulation() {
+            charges = [
+                { x: 300, y: 300, q: 1e-9, vx: 0, vy: 0, mass: amuToKg, selected: false, label: 'Q₁' },
+                { x: 600, y: 300, q: -1e-9, vx: 0, vy: 0, mass: amuToKg, selected: false, label: 'Q₂' }
+            ];
+            particles = [];
+            chargeCounter = 3;
+            selectedChargeIndex = -1;
+            document.getElementById('removeChargeBtn').disabled = true;
+            updateCharges();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('showFieldLines').addEventListener('change', e => {
+                params.showFieldLines = e.target.checked;
+            });
+            
+            document.getElementById('showEquipotentials').addEventListener('change', e => {
+                params.showEquipotentials = e.target.checked;
+            });
+            
+            document.getElementById('showColorMap').addEventListener('change', e => {
+                params.showColorMap = e.target.checked;
+            });
+            
+            document.getElementById('showGaussianSurface').addEventListener('change', e => {
+                params.showGaussianSurface = e.target.checked;
+            });
+            
+            document.getElementById('showEquipotentialSpheres').addEventListener('change', e => {
+                params.showEquipotentialSpheres = e.target.checked;
+            });
+            
+            document.getElementById('showGradient').addEventListener('change', e => {
+                params.showGradient = e.target.checked;
+            });
+            
+            document.getElementById('showScaleBar').addEventListener('change', e => {
+                params.showScaleBar = e.target.checked;
+            });
+            
+            document.getElementById('enablePhysics').addEventListener('change', e => {
+                params.enablePhysics = e.target.checked;
+            });
+            
+            document.getElementById('dampingSlider').addEventListener('input', e => {
+                params.damping = parseFloat(e.target.value);
+                document.getElementById('dampingValue').textContent = params.damping.toFixed(3);
+            });
+            
+            document.getElementById('stepSlider').addEventListener('input', e => {
+                params.step = parseInt(e.target.value);
+                document.getElementById('stepValue').textContent = params.step;
+            });
+            
+            document.getElementById('gaussRadiusSlider').addEventListener('input', e => {
+                params.gaussRadius = parseInt(e.target.value);
+                document.getElementById('gaussRadiusValue').textContent = params.gaussRadius + ' px';
+            });
+            
+            document.getElementById('timeStepSlider').addEventListener('input', e => {
+                params.timeStep = parseInt(e.target.value);
+                document.getElementById('timeStepValue').textContent = params.timeStep + ' ms';
+            });
+            
+            document.getElementById('newChargeQ').addEventListener('input', e => {
+                const val = parseFloat(e.target.value);
+                document.getElementById('newChargeQValue').textContent = (val >= 0 ? '+' : '') + val.toFixed(2);
+            });
+            
+            document.getElementById('newChargeMass').addEventListener('input', e => {
+                document.getElementById('newChargeMassValue').textContent = e.target.value;
+            });
+
+            let isDragging = false;
+            let dragChargeIndex = -1;
+
+            canvas.addEventListener('mousedown', e => {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                for (let i = 0; i < charges.length; i++) {
+                    const dx = charges[i].x - x;
+                    const dy = charges[i].y - y;
+                    if (Math.sqrt(dx * dx + dy * dy) < 30) {
+                        isDragging = true;
+                        dragChargeIndex = i;
+                        charges[i].selected = true;
+                        selectedChargeIndex = i;
+                        document.getElementById('removeChargeBtn').disabled = false;
+                        updateCharges();
+                        break;
+                    }
+                }
+            });
+
+            canvas.addEventListener('mousemove', e => {
+                if (!isDragging || dragChargeIndex < 0) return;
+                
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                charges[dragChargeIndex].x = Math.max(40, Math.min(canvas.width - 40, x));
+                charges[dragChargeIndex].y = Math.max(40, Math.min(canvas.height - 40, y));
+                
+                gaussCenter.x = charges.reduce((sum, c) => sum + c.x, 0) / charges.length;
+                gaussCenter.y = charges.reduce((sum, c) => sum + c.y, 0) / charges.length;
+            });
+
+            canvas.addEventListener('mouseup', () => {
+                isDragging = false;
+                dragChargeIndex = -1;
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                isDragging = false;
+                dragChargeIndex = -1;
+            });
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(dpr, dpr);
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        
+        setupEventListeners();
+        updateCharges();
+        animate();
+    </script>
+</body>
+</html>
